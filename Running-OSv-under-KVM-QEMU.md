@@ -18,7 +18,7 @@ EOF
 ### Start OSv under QEMU
 
 ```text
-sudo qemu-system-x86_64 -vnc :1 -gdb tcp::1234,server,nowait -m 1G -smp 4 \
+sudo qemu-system-x86_64 -vnc :1 -gdb tcp::1234,server,nowait -m 2G -smp 2 \
   -chardev stdio,mux=on,id=stdio -mon chardev=stdio,mode=readline,default \
   -device isa-serial,chardev=stdio -drive file=osv-v0.00.qcow2,if=virtio,cache=unsafe \
   -netdev tap,id=hn0,script=qemu-ifup.sh,vhost=on -device virtio-net-pci,netdev=hn0,id=nic1 \
