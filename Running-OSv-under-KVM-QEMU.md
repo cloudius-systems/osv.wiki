@@ -1,7 +1,7 @@
 ### Download OSv image
 
 ```text
-wget http://cloudius.artifactoryonline.com/cloudius/simple/osv-releases/osv-v0.00.qcow2
+wget http://cloudius.artifactoryonline.com/cloudius/simple/osv-releases/osv-v0.01.qcow2
 ```
 
 ### Create a KVM/QEMU networking bringup script
