@@ -74,3 +74,6 @@ Sep. 2
    removing stats: low, 238798, 229220, 226186
    removing poll after low, 233000,     (doesn’t help)
    read() in one thread and using a queue to transfer batches to threads:
+
+## Example for other C apps:
+https://github.com/cloudius-systems/osv/blob/master/tools/netperf/netperf.txt
