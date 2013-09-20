@@ -7,7 +7,9 @@ To compile memcached on OSV, grab the following three files from this Google Doc
 	build.mk.patch [3]
 
 [1] https://docs.google.com/file/d/0B8i2Dnh_m55KQ2o5NkJ5V095QlE/edit?usp=sharing
+
 [2] https://docs.google.com/file/d/0B8i2Dnh_m55KQzB5VzVLbHRSd2M/edit?usp=sharing
+
 [3] https://docs.google.com/file/d/0B8i2Dnh_m55KcTlKNmkzcHRwaXc/edit?usp=sharing
 
 Open memcached.tgz in the OSV root directory (it will open source files in tools/memcached).
