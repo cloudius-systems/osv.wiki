@@ -9,7 +9,7 @@ sudo yum install libvirt
 On Debian:
 
 ```text
-sudo yum install libvirt
+sudo yum install libvirt0
 ```
 
 **Download OSv image**
