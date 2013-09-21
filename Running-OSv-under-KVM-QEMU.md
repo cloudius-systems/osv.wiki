@@ -30,7 +30,7 @@ EOF
 chmod u+x qemu-ifup.sh
 ```
 
-*Start OSv under QEMU*
+**Start OSv under QEMU**
 
 ```text
 sudo qemu-system-x86_64 -vnc :1 -gdb tcp::1234,server,nowait -m 2G -smp 2 \
