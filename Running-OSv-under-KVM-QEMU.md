@@ -1,10 +1,24 @@
-### Download OSv image
+**Install dependencies**
+
+On Fedora
+
+```text
+sudo yum install libvirt
+```
+
+On Debian:
+
+```text
+sudo yum install libvirt
+```
+
+**Download OSv image**
 
 ```text
 wget http://cloudius.artifactoryonline.com/cloudius/simple/osv-releases/osv-v0.01.qcow2
 ```
 
-### Create a KVM/QEMU networking bringup script
+**Create a KVM/QEMU networking bringup script**
 
 ```text
 cat > qemu-ifup.sh << EOF
@@ -16,7 +30,7 @@ EOF
 chmod u+x qemu-ifup.sh
 ```
 
-### Start OSv under QEMU
+*Start OSv under QEMU*
 
 ```text
 sudo qemu-system-x86_64 -vnc :1 -gdb tcp::1234,server,nowait -m 2G -smp 2 \
