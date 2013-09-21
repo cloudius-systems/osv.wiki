@@ -1,6 +1,6 @@
 **Install dependencies**
 
-On Fedora
+On Fedora:
 
 ```text
 sudo yum install libvirt
