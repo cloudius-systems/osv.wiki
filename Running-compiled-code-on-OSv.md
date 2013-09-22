@@ -15,9 +15,38 @@ There are many ways of getting your application into OSv. You can upload it with
 
 During the build of OSv ("make"), it consults a file bootfs.manifest on which files to copy into the image. For example, we compiled the "Memcached" application to a shared-object memcached.so as described above, and then added it to the built image by adding the following lines to bootfs.manifest:
 
-    /memcached.so: ./tools/memcached/memcached.so
+    /memcached.so: /home/nyh/memcached/memcached.so
     /libevent-2.0.so.5: /usr/lib64/libevent-2.0.so.5.1.6
 
+Note we needed to copy not only memcached.so, but also libevent, a system shared-library that memcached was compiled with and is needed for running it. As shown, we can simply copy an unmodified shared library (64-bit version, of course) straight out of any Linux distribution.
+We put these files in the root directory of the image; If you want to put them in /usr, you'll need to add these lines to usr.manifest instead of bootfs.manifest.
 
+We needed to copy libevent.so, but not the standard C and C++ libraries (libc, libm, libpthread, librt, libdl, libstdc++), as those are already included in the OSv kernel.
+
+Now, to run this new memcached.so, all you need to do is
+
+    scripts/run.py -e "memcached.so ..."
+
+For example, to run memcached on a single vCPU, run
+    scripts/run.py -e "memcached.so -u root -t 1"
 
 # Compiling applications which uses OSv APIs
+
+While initially most applications running on OSv will be Linux applications, OSv is not just a Linux clones, and it has additional non-Linux APIs that applications can use to further improve their performance on OSv.
+
+Currently, our build process does not copy OSv's header files anywhere, so currently the easiest way to compile a program which uses both Linux and OSv APIs is to to just add this program to OSv's makefile ("build.mk") and have it compile together with OSv with all the right include paths.
+As an example, consider a version of Memcached modified to use some OSv APIs. We put the source code into a subdirectory "tools/memcached" of OSv's source tree, and add to build.mk:
+
+    memcachedobjs := assoc.o cache.o daemon.o hash.o items.o memcached.o \
+        slabs.o stats.o thread.o util.o
+    memcachedobjs := $(addprefix tools/memcached/, $(memcachedobjs))
+    tools/memcached/memcached.so: CFLAGS+=-levent
+    tools/memcached/memcached.so: $(memcachedobjs)
+            $(makedir)
+            $(q-build-so)
+    $(memcachedobjs): CFLAGS += -fPIC -DHAVE_CONFIG_H -isystem /usr/include
+    tools += tools/memcached/memcached.so
+
+Now "make", which also builds the "tools" target, will also build tools/memcached/memcached.so.
+
+
