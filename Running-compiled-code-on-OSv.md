@@ -47,6 +47,7 @@ As an example, consider a version of Memcached modified to use some OSv APIs. We
     $(memcachedobjs): CFLAGS += -fPIC -DHAVE_CONFIG_H -isystem /usr/include
     tools += tools/memcached/memcached.so
 
-Now "make", which also builds the "tools" target, will also build tools/memcached/memcached.so.
+Now "make", which also builds the "tools" target, will build tools/memcached/memcached.so, and it can be installed on the image as explained above.
 
+The "-isystem /usr/include" is needed above to allow the memcached to also include system header files - namely those of libevent. Without this option, only OSv header files are available, and those provide the standard libc header files, but not additional header files which might be installed on the system (in this example, /usr/include/event.h).
 
