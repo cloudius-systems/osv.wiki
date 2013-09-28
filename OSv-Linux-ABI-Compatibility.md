@@ -1,9 +1,14 @@
-OSv is **mostly** implements Linux's ABI. This means that most unmodified executable code compiled for Linux can be run in OSv. However, there are a few areas where OSv is known to be imperfectly compatible with Linux, and we will list these cases here. 
+OSv is **mostly** implements Linux's ABI. This means that most unmodified executable code compiled for Linux can be run in OSv. However, there are a few areas where OSv is known to be imperfectly compatible with Linux. This document will list these cases.
 
 # Processes
 OSv supports only a single process. Therefore, **fork()**, **vfork()** and **clone()** are not supported (their use in an executable will cause a crash because of a missing symbol).
 
-Moreover, in OSv there is no isolation between the single process and the kernel - we do not track which memory, and which resources (threads, mutexes, etc.) belong to the process and which to the kernel. So exec() in an attempt to switch only the process but not the kernel, is not supported. So all exec() variants - **execl()**, **execlp()**, **execle()**, **execv()**, **execvp()**, **execvpe()**, and **execve()** - are not supported.
+Moreover, in OSv there is no isolation between the single process and the kernel - we do not track which memory, and which resources (threads, mutexes, etc.) belong to the process and which to the kernel. So exec() in an attempt to switch only the process but not the kernel, is not supported. So all exec() variants - **execl()**, **execlp()**, **execle()**, **execv()**, **execvp()**, **execvpe()**, and **execve()** - are not supported. Instead, if you want to run another executable, you can load it as a new shared object (with dlopen() or equivalent) and run its main() (see also osv::run(3o)), and attempt to free the old shared object's resources, and to unload it.
 
 # Users
+OSv is designed to support a single application on a VM, and with only a single application trying to isolate different _users_ is pointless. Therefore, OSv only supports a single user - with uid=0 and gid=0. Trying to set a different user will fail. Permission bits on files are ignored _(TODO: only the owner/group/other difference, or also the writable bit?)_
+
 # Signals
+In Linux, when a signal is sent to a process with **kill()**, it is delivered to one of this process's threads which hasn't masked this signal - preferably to the main thread but if it masked the signal, then one of the other threads is chosen.
+
+In contrast, in OSv signals are delivered in a _new_ thread, not one of the process's existing threads. The signal handler does not preempt an existing thread, cannot overtake it (e.g., a longjmp() won't do anything), and the signal delivery cannot interrupt a long-running system call (such as sleep() or read()) in a thread.
