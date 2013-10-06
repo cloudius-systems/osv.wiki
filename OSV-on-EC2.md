@@ -10,7 +10,7 @@ However possible to run native Linux HVM images, it is a lot easier to adapt Win
 
 ### OSV AMIs ###
 
-To easy things for you, Cloudius provides ready to use OSV AMIs. To use an OSV AMI, just search for "OSv-v0.01" in the list of available AMIs when you launch a new instance. We have created one copy per zone, so don't worry about that.
+To easy things for you, Cloudius provides ready to use OSV AMIs. To use an OSV AMI, just search for "OSv-v0.01" in [the list of available AMIs](https://aws.amazon.com/amis/osv-v0-01) when you launch a new instance. We have created one copy per zone, so don't worry about that.
 
 First of all, **select t1.small** as the instance type. The default OSv image with management tools still uses quite a lot of memory, so t1.micro can't handle it. [We would love to make it better, though!](https://github.com/cloudius-systems/osv)
 
