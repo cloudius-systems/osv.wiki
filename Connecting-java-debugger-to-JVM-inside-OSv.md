@@ -28,6 +28,11 @@ Because the debugger server is using TCP as transport you need to start OSv with
 sudo scripts/run.py -n -v
 ```
 
+Once the JVM starts the debugger server it will print
+```text
+Listening for transport dt_socket at address: 5005
+```
+
 ### Connecting the debugger
 
 First you need to figure out the IP of your OSv guest. If you don't know what it is, look for the message of the following form in OSv's console:
