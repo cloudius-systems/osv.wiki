@@ -1,6 +1,6 @@
 ### Configuring OSv
 
-First you need to start the JVM with debugger interface exposed by passing the following JVM option:
+First you need to change the command line so that JVM will be started with debugger interface exposed. To do so we need to add the following JVM option:
 ```
 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005
 ```
