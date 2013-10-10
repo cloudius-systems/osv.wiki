@@ -10,7 +10,7 @@ Where:
 * `suspend=n` means the JVM should not wait for a debugger to connect. You can change to `y` if you want to connect a debugger before any java code starts executing.
 * `address=5005` means the server will listen on port `5005` on all interfaces.
 
-To add the JVM option you need to edit the command like this:
+To add the JVM option you need to edit the image like this:
 ```shell
 $ scripts/imgedit.py setargs build/release/usr.img java.so -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005 -jar /usr/mgmt/web-1.0.0.jar app prod
 ```
