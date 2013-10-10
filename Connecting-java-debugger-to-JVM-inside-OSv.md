@@ -15,7 +15,7 @@ To add the JVM option you need to edit the image like this:
 $ scripts/imgedit.py setargs build/release/usr.img java.so -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005 -jar /usr/mgmt/web-1.0.0.jar app prod
 ```
 
-If your image is using default command and you don't know what the default is, you can query it like this:
+If you don't know what are the current arguments you can query them like this:
 ```shell
 $ scripts/imgedit.py getargs build/release/usr.img
 java.so -jar /usr/mgmt/web-1.0.0.jar app prod
