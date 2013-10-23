@@ -15,7 +15,7 @@ sudo yum install libvirt0
 **Download OSv image**
 
 ```text
-wget http://cloudius.artifactoryonline.com/cloudius/simple/osv-releases/osv-v0.01.qcow2
+wget http://osvimage.s3-website-us-east-1.amazonaws.com/qemu-qcow2/osv-v0.01.qcow2
 ```
 
 **Create a KVM/QEMU networking bringup script**
