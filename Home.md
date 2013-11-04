@@ -8,4 +8,5 @@ Welcome to the OSv wiki!
 * [[OSv on EC2|OSv-on-EC2]]
 * [[Running compiled code on OSv]]
 * [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
-
+* Running apps on OSv
+  * [[Apache Tomcat|Running-Apache-Tomcat]]
