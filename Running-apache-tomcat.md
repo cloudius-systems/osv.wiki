@@ -3,8 +3,8 @@
 If you already have one you can skip this step.
 
 * Download core binary package, eg: http://ftp.ps.pl/pub/apache/tomcat/tomcat-7/v7.0.47/bin/apache-tomcat-7.0.47.tar.gz
-* Extract it, eg to ```~/bin/apache-tomcat-7.0.47```.
-* [Optional] Configure tomcat.
+* Extract it, eg to ```~/bin/apache-tomcat-7.0.47```
+* [Optional] Configure it
 
 ### Install inside the guest image
 
