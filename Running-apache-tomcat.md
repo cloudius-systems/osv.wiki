@@ -9,7 +9,7 @@ If you already have one you can skip this step.
 ### Install inside the guest image
 
 You need to put the package under ```/usr/tomcat``` in the guest file system. For development you can leverage ```make``` process to do so:
-* Append the following line to ```usr.manifest``` replacing ```/home/tgrabiec/bin/``` with the directory in which your tomcat is located in the host:
+* Append the following line to ```usr.manifest``` replacing ```/home/tgrabiec/bin/``` with the directory in which your tomcat package is located in the host:
 
 ```text
 /usr/tomcat/**:/home/tgrabiec/bin/apache-tomcat-7.0.42/**
@@ -51,5 +51,5 @@ echo "java.so -cp $CLASSPATH \
 You can now start OSv:
 
 ```
-scripts/run.py -nv -e "`./tomcat-cmd-line.sh`"
+sudo scripts/run.py -nv -e "`./tomcat-cmd-line.sh`"
 ```
