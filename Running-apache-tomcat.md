@@ -37,10 +37,9 @@ CLASSPATH=$CLASSPATH:$CATALINA_HOME/bin/tomcat-juli.jar
 
 CATALINA_TMPDIR=$CATALINA_BASE/temp
 
-echo "java.so -cp $CLASSPATH \
+echo "java.so $JAVA_OPTS -cp $CLASSPATH \
        $LOGGING_CONFIG \
        $LOGGING_MANAGER \
-       $JAVA_OPTS \
        $CATALINA_OPTS \
        -Dcatalina.base=$CATALINA_BASE \
        -Dcatalina.home=$CATALINA_HOME \
