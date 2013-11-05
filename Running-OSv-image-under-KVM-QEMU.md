@@ -24,6 +24,7 @@ wget http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.02.q
 cat > qemu-ifup.sh << EOF
 #!/bin/sh
 echo SCRIPT, \$1
+brctl stp virbr0 off
 brctl addif virbr0 \$1
 ifconfig \$1 up
 EOF
