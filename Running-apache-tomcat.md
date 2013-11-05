@@ -12,7 +12,7 @@ You need to put the package under ```/usr/tomcat``` in the guest file system. Fo
 * Append the following line to ```usr.manifest``` replacing ```/home/tgrabiec/bin/``` with the directory in which your tomcat package is located in the host:
 
 ```text
-/usr/tomcat/**:/home/tgrabiec/bin/apache-tomcat-7.0.42/**
+/usr/tomcat/**:/home/tgrabiec/bin/apache-tomcat-7.0.47/**
 ```
 
 * run ```make```. On incremental build you will need to remove ```build/release/usr.img.d``` before or it will complain about inability to build dependencies.
