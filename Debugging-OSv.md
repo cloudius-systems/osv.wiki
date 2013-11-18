@@ -124,6 +124,7 @@ The vcpu marked with the asterisk (*) is the _current_ one, and commands such as
 
 The fact that our gdb support works with the unit of cpus, not OSV threads, makes it convenient to debug OSV itself, but less convenient to debug application code running inside OSV. 
 Particularly problematic is _single stepping_ support which isn’t currently supported well: The problem is that when you try to look at a single OSV thread (see the next section), a single-step operation (“s” or “n”) makes one step inside the _vcpu_, not the osv _thread_, and this step might include switching to a different thread. One way to work around this problem is to compile OSV with preemption disabled (not recommended, but can be a convenient trick in some debugging situations). A better approach would have been to include a gdb stub into OSV itself, to allow gdb to see OSV threads directly and single-step them. We’ve made some progress in implementing such a stub, but it isn’t ready for prime-time yet.
+
 ## Debugging aborts
 When OSV detects a fatal condition or unexpected fault, it calls the **abort()** function. This prints a message and hangs the system - with the intention that a developer will attach gdb and look at where the abort() was called, how we got there (the stack trace), the values of various variables at the time, and so on.
 
@@ -142,7 +143,7 @@ When the guest has just one vcpu, looking at the cause of the abort() is straigh
 #5  0x0000000000330f38 in sched::cpu::idle (this=0xffffc0003ffea000)
     at ../../core/sched.cc:251
 ...
-</b>
+</pre>
 
 We can see here that the abort (frame #3) was called from sched::cpu::do_idle (sched.cc line 225). We can now, for example, ask gdb to look into the context of frame #4 (with the “fr 4” command), or use any of the usual gdb debugging tools.
 
