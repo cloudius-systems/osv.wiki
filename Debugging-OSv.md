@@ -305,10 +305,10 @@ We currently only support attaching to a running guest - dumping a core file and
 
 
 
-Debug printouts, aborts and assertions 
-Tracepoints
+# Debug printouts, aborts and assertions 
+# Tracepoints
 To add a static tracepoint, use the following code:
-
+```c++
 #include <osv/trace.hh> 
 TRACEPOINT(trace_foo, "x=%x y=%d", u64, int);
  ...
@@ -318,47 +318,54 @@ void foo(u64 x, int y)
    trace_foo(x, y);
    ...
 }
+```
  
 Where
  
-   trace_foo: an internal identifier (normally beings with “trace_”). 
-   "foo": a name for the tracepoint as will be visible in the log
-   u64, int: parameters for the tracepoint
-   "x=%x y=%d": format string for the tracepoint; size modifiers unneeded
+* trace_foo: an internal identifier (normally beings with “trace_”). 
+* "foo": a name for the tracepoint as will be visible in the log
+* u64, int: parameters for the tracepoint
+* "x=%x y=%d": format string for the tracepoint; size modifiers unneeded
  
- To enable tracepoints at runtime, use the --trace= switch:
-   scripts/imgedit.py setargs  build/release/loader.img --trace=sched\* testrunner.so
+To enable tracepoints at runtime, use the --trace= switch:
+<pre>
+scripts/imgedit.py setargs  build/release/loader.img --trace=sched\* testrunner.so
+</pre>
  
- you can use multiple --trace= switches, or a single one with commas.  Shell-style wildcards
- allow enabling multiple tracepoints (as in the example).
+you can use multiple --trace= switches, or a single one with commas.  Shell-style wildcards
+allow enabling multiple tracepoints (as in the example).
  
-  To view a trace, connect with gdb, and:
+To view a trace, connect with gdb, and:
  
-   (gdb) osv syms
-   (gdb) set pagination off
-   (gdb) set logging on
-   (gdb) osv trace
+<pre>
+(gdb) <b>osv syms</b>
+(gdb) <b>set pagination off</b>
+(gdb) <b>set logging on</b>
+(gdb) <b>osv trace</b>
+</pre>
 
- gdb.txt will contain the the trace.
+gdb.txt will contain the the trace.
 
-
-
-Tracepoint counts
-Tracepoint call-graph histograms
-Function tracing
+## Tracepoint counts
+## Tracepoint call-graph histograms
+## Function tracing
 To trace all function entries/returns in the program, build with conf-tracing=1 (clean build
  needed), and enable "function*" tracepoints, with --trace=. 
 
 
-Memory leak detection
+# Memory leak detection
 Memory allocation tracking can be enabled/disabled with the gdb commands
 "osv leak on", "osv leak off", but even easier is to add the "--leak"
 paramter to the loader, to have it start leak detection when entering the
 payload (not during OSv boot). For example:
 
-        scripts/run.py -e "--leak java.so -jar cli.jar"
+<pre>
+scripts/run.py -e "--leak java.so -jar cli.jar"
+</pre>
 
-        scripts/run.py -e "--leak tests/tst-leak.so"
+<pre>
+scripts/run.py -e "--leak tests/tst-leak.so"
+</pre>
 
 Leak detection can be used in either the debug or release build, though
 note that the release builds' optimizations may somewhat modify the
@@ -367,57 +374,56 @@ reported call traces.
 When the run ends, connect to OSV with the debugger to see the where
 the remaining allocation come from:
 
-$ gdb build/release/loader.elf       # or build/debug/loader.elf
-(gdb) connect
-(gdb) osv syms
-(gdb) set logging on    # optional, if you want to save the output to a file
-(gdb) set height 0      # optional, useful if using "set logging on"
-(gdb) osv leak show
+<pre>
+$ <b>gdb build/release/loader.elf</b>       # or build/debug/loader.elf
+(gdb) <b>connect</b>
+(gdb) <b>osv syms</b>
+(gdb) <b>set logging on</b>    # optional, if you want to save the output to a file
+(gdb) <b>set height 0</b>      # optional, useful if using "set logging on"
+(gdb) <b>osv leak show</b>
+</pre>
 
 Please note that "osv leak show" can take a L-O-N-G time - even a few
 minutes, especially when running Java, as it allocates myriads of objects
 that GDB will now have to inspect.
 
-
-
-
-Memory debugging
+# Memory debugging
 Set conf-debug_memory=1 in base.mak, and perform a clean build.  A use-after-free will result
 in an immediate segmentation fault.
 
 Note that the detector requires a lot of memory, so you may need to start a larger guest.
 
-
-
-
-Profiling
+#Profiling
 You can use 'perf kvm' for profiling:
 
-    perf kvm --guestvmlinux=build/release/loader.elf top
+<pre>
+perf kvm --guestvmlinux=build/release/loader.elf top
+</pre>
 
 
-Profiling Java applications
-
-This section describes how to profile a JVM inside OSv using jvisualvm, a standard monitoring tool which ships with the OpenJDK since 1.6
+#Profiling Java applications
+This section describes how to profile a JVM inside OSv using **jvisualvm**, a standard monitoring tool which ships with the OpenJDK since 1.6
 
 First you need to start the JVM in the guest with JMX exposed by passing the following options in the java command line:
 
-         -Djava.rmi.server.hostname=192.168.122.89
-    -Dcom.sun.management.jmxremote
-    -Dcom.sun.management.jmxremote.port=9010
-    -Dcom.sun.management.jmxremote.local.only=false
-    -Dcom.sun.management.jmxremote.authenticate=false
-    -Dcom.sun.management.jmxremote.ssl=false
+<pre>
+-Djava.rmi.server.hostname=<b>192.168.122.89</b>
+-Dcom.sun.management.jmxremote
+-Dcom.sun.management.jmxremote.port=<b>9010</b>
+-Dcom.sun.management.jmxremote.local.only=false
+-Dcom.sun.management.jmxremote.authenticate=false
+-Dcom.sun.management.jmxremote.ssl=false
+</pre>
 
-This assumes that the VM has IP address 192.168.122.89 and JMX server shall listen on port 9010.
+This assumes that the VM has IP address <b>192.168.122.89</b> and JMX server shall listen on port <b>9010</b>.
 
-Then start jvisualvm on the host. It ships with the JDK and should be on the PATH.
+Then start **jvisualvm** on the host. It ships with the JDK and should be on the PATH.
 
- To connect with the JVM inside OSv you need to first configure a connection:
-Right click on "Remote" node from the "Applications" tab on the left, choose "Add Remote Host...". A dialog opens. In the "display name" field type some name, eg "osv" and click "OK"
-Right click on the newly create node representing remote host and choose "Add JMX connection...". A dialog opens. In the "Connection" field enter "192.168.122.89:9010" and click "OK"
-Right click on the newly created node which will have JMX url label and choose "Open". This will create a new tab in the main panel for this JVM.
+To connect with the JVM inside OSv you need to first configure a connection:
+* Right click on "**Remote**" node from the "Applications" tab on the left, choose "**Add Remote Host...**". A dialog opens. In the "display name" field type some name, eg "osv" and click "OK"
+* Right click on the newly create node representing remote host and choose "**Add JMX connection...**". A dialog opens. In the "Connection" field enter "**192.168.122.89:9010**" and click "OK"
+* Right click on the newly created node which will have JMX url label and choose "**Open**". This will create a new tab in the main panel for this JVM.
 
-To start sampling go to the "Sampler" tab and click on "CPU" button. By default thread stacks are sampled every 100ms and the view is updated every second. You can change that in the settings: to do so tick the "Settings" checkbox in the upper right corner.
+To start sampling go to the "**Sampler**" tab and click on "CPU" button. By default thread stacks are sampled every 100ms and the view is updated every second. You can change that in the settings: to do so tick the "**Settings**" checkbox in the upper right corner.
 
-At any time you can create a snapshot by clicking on the “Snapshot” button just above the samples table.
+At any time you can create a snapshot by clicking on the “**Snapshot**” button just above the samples table.
