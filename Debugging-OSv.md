@@ -105,30 +105,33 @@ Here we caught the program running the JVM’s compiler code - note how “osv s
 ## Multiple virtual CPUs
 Gdb sees the OSV guest through Qemu’s eyes. Qemu has one thread per virtual CPU in the guest VM, so this is what we’ll also see in gdb’s native thread commands such as “info threads”. For example, on a 2-vcpu guest we might see:
 
-(gdb) info threads
+<pre>
+(gdb) <b>info threads</b>
   Id   Target Id         Frame
   2    Thread 2 (CPU#1 [running]) 0x0000200000287c97 in ?? ()
 * 1    Thread 1 (CPU#0 [running]) 0x0000200000274e2a in ?? ()
+</pre>
 
 To reiterate, these “threads” are actually vCPUs, not the threads running inside OSV, of which there are probably much more than two. 
 
-The vcpu marked with the asterisk (*) is the current one, and commands such as “where” (to see a call trace) are applied to the code currently running in that vcpu. To switch focus to another vcpu, use the “thread” command:
+The vcpu marked with the asterisk (*) is the _current_ one, and commands such as “where” (to see a call trace) are applied to the code currently running in that vcpu. To switch focus to another vcpu, use the “thread” command:
 
-(gdb) thread 2
+<pre>
+(gdb) <b>thread 2</b>
 [Switching to thread 2 (Thread 2)]
 #0  0x0000200000287c97 in ?? ()
-
- 
+</pre>
 
 The fact that our gdb support works with the unit of cpus, not OSV threads, makes it convenient to debug OSV itself, but less convenient to debug application code running inside OSV. 
-Particularly problematic is single stepping support which isn’t currently supported well: The problem is that when you try to look at a single OSV thread (see the next section), a single-step operation (“s” or “n”) makes one step inside the vcpu, not the osv thread, and this step might include switching to a different thread. One way to work around this problem is to compile OSV with preemption disabled (not recommended, but can be a convenient trick in some debugging situations). A better approach would have been to include a gdb stub into OSV itself, to allow gdb to see OSV threads directly and single-step them. We’ve made some progress in implementing such a stub, but it isn’t ready for prime-time yet.
-Debugging aborts
-When OSV detects a fatal condition or unexpected fault, it calls the abort() function. This prints a message and hangs the system - with the intention that a developer will attach gdb and look at where the abort() was called, how we got there (the stack trace), the values of various variables at the time, and so on.
+Particularly problematic is _single stepping_ support which isn’t currently supported well: The problem is that when you try to look at a single OSV thread (see the next section), a single-step operation (“s” or “n”) makes one step inside the _vcpu_, not the osv _thread_, and this step might include switching to a different thread. One way to work around this problem is to compile OSV with preemption disabled (not recommended, but can be a convenient trick in some debugging situations). A better approach would have been to include a gdb stub into OSV itself, to allow gdb to see OSV threads directly and single-step them. We’ve made some progress in implementing such a stub, but it isn’t ready for prime-time yet.
+## Debugging aborts
+When OSV detects a fatal condition or unexpected fault, it calls the **abort()** function. This prints a message and hangs the system - with the intention that a developer will attach gdb and look at where the abort() was called, how we got there (the stack trace), the values of various variables at the time, and so on.
 
 When the guest has just one vcpu, looking at the cause of the abort() is straightforward. For example:
-(gdb) connect
-(gdb) osv syms
-(gdb) where
+<pre>
+(gdb) <b>connect</b>
+(gdb) <b>osv syms</b>
+(gdb) <b>where</b>
 #0  0x000000000033f872 in halt_no_interrupts () at ../../arch/x64/processor.hh:232
 #1  osv::halt () at ../../core/power.cc:20
 #2  0x0000000000215142 in abort (msg=msg@entry=0x51a3c7 "Aborted\n")
@@ -139,36 +142,42 @@ When the guest has just one vcpu, looking at the cause of the abort() is straigh
 #5  0x0000000000330f38 in sched::cpu::idle (this=0xffffc0003ffea000)
     at ../../core/sched.cc:251
 ...
+</b>
 
 We can see here that the abort (frame #3) was called from sched::cpu::do_idle (sched.cc line 225). We can now, for example, ask gdb to look into the context of frame #4 (with the “fr 4” command), or use any of the usual gdb debugging tools.
 
 When the guest has several vcpus, getting abort()’s stack trace becomes slightly tricker. The problem is that abort() was only called on one vcpu, so we need to switch to that vcpu (with the gdb’s “thread” command) to see abort’s backtrace. On other cpus we won’t see abort(), but rather an NMI handler (abort() sends NMIs to all other cpus to ensure that all CPUs stop). So we basically need to switch to each cpu in sequence, running “where” on each, and stopping when we find the one with the call to abort. For example:
 
-(gdb) connect
-(gdb) osv syms
-(gdb) where
-(gdb) info threads
+<pre>
+(gdb) <b>connect</b>
+(gdb) <b>osv syms</b>
+(gdb) <b>where</b>
+(gdb) <b>info threads</b>
   Id   Target Id         Frame
   2    Thread 2 (CPU#1 [halted ]) 0x000000000031889a in halt_no_interrupts ()
     at ../../arch/x64/processor.hh:232
 * 1    Thread 1 (CPU#0 [halted ]) 0x000000000033f872 in halt_no_interrupts ()
     at ../../arch/x64/processor.hh:232
+</pre>
 
 Note that both cpus are “halted”, but we don’t know yet which was halted by abort() and which was halted by the NMI sent by abort(). Let’s try the first CPU first:
 
-(gdb) where
+<pre>
+(gdb) <b>where</b>
 #0  0x000000000031889a in halt_no_interrupts () at ../../arch/x64/processor.hh:232
 #1  nmi (ef=0xffffc0003ffe7008) at ../../arch/x64/exceptions.cc:195
 #2  <signal handler called>
 ...
+</pre>
 
 No, this one was halted by an NMI. So let’s try the second CPU :
 
-(gdb) thread 2
+<pre>
+(gdb) <b>thread 2</b>
 [Switching to thread 2 (Thread 2)]
 #0  0x000000000031889a in halt_no_interrupts () at ../../arch/x64/processor.hh:232
 232        asm volatile ("cli; hlt" : : : "memory");
-(gdb) where
+(gdb) <b>where</b>
 #0  0x000000000033f872 in halt_no_interrupts () at ../../arch/x64/processor.hh:232
 #1  osv::halt () at ../../core/power.cc:20
 #2  0x0000000000215142 in abort (msg=msg@entry=0x51a3c7 "Aborted\n")
@@ -177,20 +186,22 @@ No, this one was halted by an NMI. So let’s try the second CPU :
 #4  0x000000000032fe17 in sched::cpu::do_idle (this=this@entry=0xffffc0003ffea000)
     at ../../core/sched.cc:225
 ...
+</pre>
 
 So indeed here we can see where abort() was called.
 Note that the “info threads” command in the above example is necessary, even if you already know that there are two cpus, and have no need to list them. This is because, surprisingly, gdb only learns about the existance of the second thread (vcpu) when the “info threads” command is run, and without it the “thread 2” command wouldn’t work.
 
 The above process of finding the CPU on which abort() was called can be easily automated. In the future we’ll add such a function to loader.py.
 
-OSV threads
-As we explained above, gdb sees everything that happens on one vcpu as being one “thread” (it is indeed one thread of Qemu). When we inspect each of these vcpus, we can see which code is running right now on it. But OSV also has many more threads (the OSV threads) that aren’t currently running on any CPU (there are many more threads than CPU). 
+## OSV threads
+As we explained above, gdb sees everything that happens on one vcpu as being one “thread” (it is indeed one thread of Qemu). When we inspect each of these vcpus, we can see which code is running right now on it. But OSV also has many more **threads** (the OSV threads) that aren’t currently running on any CPU (there are many more threads than CPU). 
 
-We want to be able to list the OSV threads, and also to switch to the context of one and inspect what it was last doing. We can’t use the “info threads” or “thread ..” commands, as those deal (as explained above) with cpus. So loader.py gives us two gdb extensions: osv info threads and osv thread.
+We want to be able to list the OSV threads, and also to switch to the context of one and inspect what it was last doing. We can’t use the “info threads” or “thread ..” commands, as those deal (as explained above) with cpus. So loader.py gives us two gdb extensions: `osv info threads` and `osv thread`.
 
 “osv info threads” gives us the full list of osv threads:
 
-(gdb) osv info threads
+<pre>
+(gdb) <b>osv info threads</b>
    0 (0xa297e88) cpu0 waking     mmu::tlb_flush() at core/mmu.cc:337 vruntime            0
    1 (0xffffc0003fea0000) cpu0 waiting    console::console_poll() at drivers/console.cc:88 vruntime            0
    2 (0xffffc0003fe8c000) cpu0 waiting    ?? at arch/x64/entry.S:101 vruntime     10002203
@@ -200,19 +211,21 @@ We want to be able to list the OSV threads, and also to switch to the context of
    5 (0xffffc0003fe3b000) cpu1 waiting    ?? at arch/x64/entry.S:101 vruntime     10011081
   timers: 1378759012.815964699
 ...
+</pre>
 
 For each thread we see:
-A numeric thread id
-The address of the thread structure (can be cast to sched::thread*).
-Which CPU this thread was last running on (or running on now, if it is running now).
-The thread’s state. For example “running” is a currently running thread (there can only be one like this for each cpu), “waiting” means the thread is sleeping until woken - e.g., a thread can be in this state while waiting on a mutex, condition variable, or a timer.
-Some attempt of showing what the thread was last doing.
-A list of timers which may wake this thread.
+1. A numeric thread id
+2. The address of the thread structure (can be cast to sched::thread*).
+3. Which CPU this thread was last running on (or running on now, if it is running now).
+4. The thread’s state. For example “running” is a currently running thread (there can only be one like this for each cpu), “waiting” means the thread is sleeping until woken - e.g., a thread can be in this state while waiting on a mutex, condition variable, or a timer.
+5. Some attempt of showing what the thread was last doing.
+6. A list of timers which may wake this thread.
 
 The above output of “osv info thread” didn’t tell us much about what is thread 2 (for example), what it was doing or what it is waiting for. So we can use the new command “osv thread 2” to inspect thread 2:
 
-(gdb) osv thread 2
-(gdb) where
+<pre>
+(gdb) <b>osv thread 2</b>
+(gdb) <b>where</b>
 #0  sched::thread::switch_to (this=0x7e8, this@entry=0xffffc00035d0b000)
     at ../../arch/x64/arch-switch.hh:65
 #1  0x0000000000330186 in sched::cpu::reschedule_from_interrupt (
@@ -226,58 +239,65 @@ The above output of “osv info thread” didn’t tell us much about what is th
 #6  wait_until<sched::cpu::load_balance()::__lambda3> (pred=...)
     at ../../include/sched.hh:439
 #7  sched::cpu::load_balance (this=0xffffc0003ffea000) at ../../core/sched.cc:321
+</pre>
 
 Frame #0-#3 shows that the last thing this thread did was to call schedule(), and eventuallyl switch_to() which switched to running a different thread. This is what we expect to see as the first frames for every thread which isn’t currently running (so the last thing it did must have been to let another thread run). Frame #6 and #7 shows us that this is a load_balance() thread (from sched.cc), and it is waiting on a wait_until() which was called in sched.cc line 321.
 
 Caveat Emptor:
 
 Since gdb only knows about vcpus, the “osv thread” command uses vcpu running this thread, but overwrites its registers (instruction pointer, stack pointer, and frame pointer) to simulate a switch to that non-running thread. After this, the regular “info threads” and “thread” commands no longer show the original information they used to show.
-More gdb extensions from loader.py
-We’ve already seen above that the python script loader.py is used to add to gdb some OSV-specific commands, starting with the “osv” prefix, that are useful for debugging OSV. We’ve seen the “osv syms”, “osv info threads”, and “osv thread” commands. loader.py adds more commands which help inspect OSV’s internal state:
-osv trace, osv logtrace, osv trace2file
+## More gdb extensions from loader.py
+We’ve already seen above that the python script loader.py is used to add to gdb some OSV-specific commands, starting with the “osv” prefix, that are useful for debugging OSV. We’ve seen the `osv syms`, `osv info threads`, and `osv thread` commands. loader.py adds more commands which help inspect OSV’s internal state:
+* `osv trace`, `osv logtrace`, `osv trace2file`
 Shows the list of tracepoints currently in the tracepoint buffer. See the “Tracepoints” section below for an explanation how how to set up tracepoints, and how to view their results
-osv memory
+* `osv memory`
 This command summarizes the amount of available memory. For example,
+<pre>
    (gdb)  osv memory
    Total Memory: 2147081216 Bytes
    Mmap Memory:  2125824 Bytes (0.10%)
    Free Memory:  1852944384 Bytes (86.30%)
+</pre>
 The “Total Memory” is the amount of physical memory the hypervisor gave the virtual machine.
 “Free Memory” is how much of this is available for new allocations - i.e., the total memory minus the code size, and space taken up by allocations like malloc() and mmap().
 “Mmap memory” counts just the amount of memory allocated by mmap (OSV doesn’t do lazy map population, so physical memory is always allocated for an entire mmap() region).
-osv heap
+* `osv heap`
 This command shows the ranges of available physical memory.
 It can be useful if physical memory fragmentation is suspected to be causing problems (large malloc() need to find a large contiguous chunk of physical memory, and large mmap needs 2MB chunks of memory).
 If all you care about is the total amount of free memory, use “osv memory” instead.
 An example of osv heap’s output:
+<pre>
    (gdb) osv heap
    0xffffc000086d0000 0x000000002dc38000
    0xffffc0003636f000 0x0000000000004000
    0xffffc0003639d000 0x0000000000005000
    0xffffc000363a4000 0x000000000000e000
    …
+</pre>
 Each line of output is a free physical memory chunk. The first column is the beginning of the free chunck (given as a virtual address equal to 0xffffc00000000000 plus the physical address),  and the second column is the length of the free chuck (in hexadecimal).
-osv mmap
+* `osv mmap`
 This command shows the currently mmap’ed ranges.
 An example of osv mmap’s output:
+<pre>
   (gdb) osv mmap
   ...
   0x0000200000000000 0x0000200000100000 [1024 kB]
   ...
+</pre>
 We see a line for each mmap’ed address range. The first and second colums are the start and one-past-end (virtual) address of the mapped range. At the end we see the length of this range.
-osv info callouts
+* `osv info callouts`
 Shows information about “callouts”, a BSD-derived mechanism for scheduling work, which is used heavily in our network stack. An example output:
-osv thread apply all
+* `osv thread apply all`
 This command can be used to get more information about each thread than “osv info threads” supplies.
 A useful example is “osv thread apply all where”, which shows the backtrace of each OSV thread.
-osv leak on|off|show
+* `osv leak on|off|show`
 This command is used to  enable or disable memory leak detection, and to show the information collected so far by the leak detector. See “Leak Detection” section below on how to use memory leak detection.
-osv pagetable walk <addr>
+* `osv pagetable walk <addr>`
 Does a page table walk on the given address.
-osv runqueue
+* `osv runqueue`
 Shows the runqueue on each CPU. The runqueue is the list of threads which are ready to run as soon as the currently-running thread sleeps or is preempted (the currently-running thread is not listed on the runqueue). Each runqueue is listed in order of dynamic priority (vruntime) - the first listed thread would run next if the running thread went to sleep now.
 The threads listed by “osv runqueue” are the same as those listed as “queued” in the output of “osv info threads”.
-Core dumps
+## Core dumps
 We currently only support attaching to a running guest - dumping a core file and debugging from it later isn’t currently supported.
 
 
