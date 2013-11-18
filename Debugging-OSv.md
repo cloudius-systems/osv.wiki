@@ -1,6 +1,3 @@
-# Debugging OSv
-This document explains various techniques that have proved useful for debugging OSV itself, or applications running on OSV.
-Debugging OSV
 This document explains various techniques that have proved useful for debugging OSV itself, or applications running on OSV.
 
 # OSV build modes
@@ -13,64 +10,76 @@ Note that the debug and release builds do _not_ differ in their inclusion or exc
 
 To choose build mode, pass the “mode=debug” or “mode=release” option to “make”. Release mode is the default, so “mode=release” can simply be omitted. For example, to clean the debug build, compile it, and finally run it, use:
 
-````sh
+```sh
 make clean mode=debug
 make -j4 mode=debug
 scripts/run.py -d           # “-d” runs the debug build
-````
+```
 
 A debug and release builds can coexist at the same time (their results are saved in separate directories - build/debug and build/release).
 
 #Debugging OSV with GDB
-This section explains how to debug an OSV guest running under KVM on a Linux host, using the familiar gdb debugger.
-Getting started with GDB
-The script we use to run an OSV guest on a Linux host, scripts/run.py, asks qemu to enable a “gdb stub” on port 1234. Gdb knows how to connect to this stub and use it to inspect the program’s memory, registers, and so on, which allows debugging of the running OSV.
+This section explains how to debug an OSV guest running under KVM on a Linux host, using the familiar **gdb** debugger.
+## Getting started with GDB
+The script we use to run an OSV guest on a Linux host, **scripts/run.py**, asks qemu to enable a “gdb stub” on port 1234. Gdb knows how to connect to this stub and use it to inspect the program’s memory, registers, and so on, which allows debugging of the running OSV.
 
 First build OSV (as explained above, either the “release” or “debug” build modes are fine for debugging), and then run it normally.
 
-The OSV executable requests gdb to load the python script scripts/loader.py on startup. This script tells gdb how to connect to the guest (via port 1234), and adds a bunch of new commands to gdb especially for OSV debugging (we’ll survey these new commands below). Most gdb installations refuse loading arbitrary scripts, for security reasons, and complain that “auto-loading has been declined”. So before running gdb, add the following line to your ~/.gdbinit file:
+The OSV executable requests gdb to load the python script scripts/loader.py on startup. This is done via a _debug_gdb_scripts_ section in the executable - see loader.cc for the assembly magic that does it.
 
-    add-auto-load-safe-path scripts/loader.py
+The loader.py script tells gdb how to connect to the guest (via port 1234), and adds a bunch of new commands to gdb especially for OSV debugging (we’ll survey these new commands below). Most gdb installations refuse loading arbitrary scripts, for security reasons, and complain that “auto-loading has been declined”. So before running gdb, add the following line to your **~/.gdbinit** file:
+
+```sh
+add-auto-load-safe-path scripts/loader.py
+```
 
 (this is, of course, something you’ll only need to do once).
 
 To start the debugger, run in the OSV source directory,
 
+```
 gdb build/release/loader.elf
+```
 
 This starts the debugger on the unstripped executable from the release build (replace, of course, the “release” by “debug” if you are running the debug build).
 
-After starting gdb, you’ll want to attach to a running OSV guest with the “connect” command.
+After starting gdb, you’ll want to attach to a running OSV guest with the “`connect`” command.
 Connect will stop the running guest, and attach to it. 
 
 At this point, gdb only knows about the symbols present in loader.elf, which is the OSV kernel. However, most likely the running application loaded additional shared objects, and we should let gdb know of these additional objects, so it will be able to show symbolic names when encountering functions from these objects. The new gdb command
 
- osv syms
+```
+osv syms
+```
 
 fetches the list of loaded shared-objects from OSV, and loads each of these into OSV. This command prints a bunch of diagnostic and warning messages, which should be ignored.
 
-A simple example
+## A simple example
 As a simple example, consider a single-vcpu OSV guest, running a Java program (the “sunflow” part of the SPECjvm2008 benchmark), as follows
 
+```sh
 scripts/run.py -c1 -m2G -e "java.so -jar specjvm.jar -ikv -wt 30 -it 240 -bt 1 sunflow"
+```
 
 Note how without the “-d” option, run.py runs the release build by default.
 We now want to attach to it with gdb at some random point, and look at the stack trace. The gdb session will look something like this (with messages from gdb edited for brevity): 
 
-$ gdb build/release/loader.elf
+
+<pre>
+$ <b>gdb build/release/loader.elf</b>
 ...
 Reading symbols from build/release/loader.elf...done.
-(gdb) connect
+(gdb) <b>connect</b>
 warning: Unable to find dynamic linker breakpoint function.
 GDB will be unable to debug shared library initializers
 and track explicitly loaded dynamic code.
 0x0000100000a87b72 in ?? ()
-(gdb) osv syms
+(gdb) <b>osv syms</b>
 /home/nyh/osv/build/release/java/java.so 0x100000000000L
 /home/nyh/osv/build/release/../../external/openjdk.bin/usr/lib/jvm/java-1.7.0-openjdk-1.7.0.25-2.3.12.3.fc19.x86_64/jre/lib/amd64/server/libjvm.so 0x100000400000L
 /home/nyh/osv/build/release/../../external/openjdk.bin/usr/lib/jvm/java-1.7.0-openjdk-1.7.0.25-2.3.12.3.fc19.x86_64/jre/lib/amd64/libverify.so 0x100001200000L
 ...
-(gdb) where
+(gdb) <b>where</b>
 #0  0x0000100000a87b72 in MemNode::Ideal_common(PhaseGVN*, bool) ()
 #1  0x0000100000a8f912 in LoadNode::Ideal(PhaseGVN*, bool) ()
 #2  0x0000100000b528fe in PhaseIterGVN::transform_old(Node*) ()
@@ -90,9 +99,10 @@ and track explicitly loaded dynamic code.
 #14 0x000000000033108b in main (this=0xffffc0006e642010) at ../../core/sched.cc:548
 #15 sched::thread_main_c (t=0xffffc0006e642010) at ../../arch/x64/arch-switch.hh:133
 #16 0x000000000031a5de in thread_main () at ../../arch/x64/entry.S:101
+</pre>
 
 Here we caught the program running the JVM’s compiler code - note how “osv syms” helped us see symbol names for JVM functions (frames #0 to #11 above) but line number information is not available for the jvm (the shared object was compiled without it). Frames #12 to #16 are OSV code, which does have line number information.
-Multiple virtual CPUs
+## Multiple virtual CPUs
 Gdb sees the OSV guest through Qemu’s eyes. Qemu has one thread per virtual CPU in the guest VM, so this is what we’ll also see in gdb’s native thread commands such as “info threads”. For example, on a 2-vcpu guest we might see:
 
 (gdb) info threads
