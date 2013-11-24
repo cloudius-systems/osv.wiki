@@ -6,7 +6,8 @@ This document explains various techniques that have proved useful for debugging 
 * [Debug printouts, aborts and assertions](Debugging-OSv#debug-printouts-aborts-and-assertions)
 * [Tracepoints](Debugging-OSv#tracepoints)
 * [Memory leak detection](Debugging-OSv#memory-leak-detection)
-* [Memory debugging](https://github.com/cloudius-systems/osv/wiki/Debugging-OSv#memory-debugging)
+* [Memory debugging](Debugging-OSv#memory-debugging)
+* [Profiling](Debugging-OSv#profiling)
 
 # OSV build modes
 OSV’s build process offers two modes, “make mode=debug” and “make mode=release”.
