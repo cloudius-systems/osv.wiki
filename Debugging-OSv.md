@@ -5,6 +5,7 @@ This document explains various techniques that have proved useful for debugging 
 * [Debugging OSV with GDB](Debugging-OSv#debugging-osv-with-gdb)
 * [Debug printouts, aborts and assertions](Debugging-OSv#debug-printouts-aborts-and-assertions)
 * [Tracepoints](Debugging-OSv#tracepoints)
+* [Memory leak detection](Debugging-OSv#memory-leak-detection)
 
 # OSV build modes
 OSV’s build process offers two modes, “make mode=debug” and “make mode=release”.
