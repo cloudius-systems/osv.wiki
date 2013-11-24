@@ -1,18 +1,8 @@
 This document explains various techniques that have proved useful for debugging OSV itself, or applications running on OSV.
 
 ##### Table of Contents  
-[Headers](#headers)  
-[Emphasis](#emphasis)  
-[Lists](#lists)  
-[Links](#links)  
-[Images](#images)  
-[Code and Syntax Highlighting](#code)  
-[Tables](#tables)  
-[Blockquotes](#blockquotes)  
-[Inline HTML](#html)  
-[Horizontal Rule](#hr)  
-[Line Breaks](#lines)  
-[Youtube videos](#videos)  
+[OSv build modes](#osv-build-modes)  
+[OSv build modes]
 
 # OSV build modes
 OSV’s build process offers two modes, “make mode=debug” and “make mode=release”.
