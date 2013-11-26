@@ -397,7 +397,7 @@ minutes, especially when running Java, as it allocates myriads of objects
 that GDB will now have to inspect.
 
 # Memory debugging
-Set conf-debug_memory=1 in base.mak, and perform a clean build.  A use-after-free will result
+Set `conf-debug_memory=1` in **conf/base.mak**, and perform a clean build.  A use-after-free will result
 in an immediate segmentation fault.
 
 Note that the detector requires a lot of memory, so you may need to start a larger guest.
