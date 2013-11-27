@@ -315,8 +315,8 @@ We see a line for each mmap’ed address range. The first and second colums are 
 Shows information about “callouts”, a BSD-derived mechanism for scheduling work, which is used heavily in our network stack. An example output:
 * `osv info virtio`
 Shows information about virtio devices and the status of their queues. Example output:
-
-```(gdb) osv info virtio 
+<pre>
+(gdb) osv info virtio 
 virtio::virtio_net at 0xffffc0003ff0ec00
   queue 0 at 0xffffc0003ff2ba00
     avail g=0xbe09 h=0xbe09 (0)
@@ -335,8 +335,7 @@ virtio::virtio_blk at 0xffffc0003fefd400
     avail g=0x15f h=0x15f (0)
     used   h=0x15f g=0x15f (0)
     used notifications: enabled
-```
-
+</pre>
 Here we have a single virtio-net device and a single virtio-blk device.  The receive queue of the virtio-net device (queue 1) has 84 used descriptors that have not been processed by the guest yet, indicating that processing is either in progress, or that some bug (for example a deadlock) prevents the driver thread from processing the ring.
 * `osv thread apply all`
 This command can be used to get more information about each thread than “osv info threads” supplies.
