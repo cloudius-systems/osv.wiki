@@ -1,3 +1,4 @@
+### Lunch OSv AMI instances in each region:
 * Northern Virginia [us-east-1](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-793d1010)
 * Ireland [eu-west-1](https://console.aws.amazon.com/ec2/v2/home?region=eu-west-1#LaunchInstanceWizard:ami=ami-7ef21c09)
 * Sao Paulo [sa-east-1](https://console.aws.amazon.com/ec2/v2/home?region=sa-east-1#LaunchInstanceWizard:ami=ami-71b7166c)
