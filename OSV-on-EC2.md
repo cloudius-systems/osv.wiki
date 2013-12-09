@@ -10,7 +10,11 @@ However possible to run native Linux HVM images, it is a lot easier to adapt Win
 
 ### OSV AMIs ###
 
-To easy things for you, Cloudius provides ready to use OSV AMIs. To use an OSV AMI, just search for "OSv" in EC2 management console when you launch a new instance (don't forget to search in "Public images"). We have created one copy per region, so don't worry about that.
+To easy things for you, Cloudius provides ready to use OSV AMIs. 
+To use an OSV AMI, just search for "OSv" in EC2 management console when you launch a new instance (don't forget to search in "Public images"). We have created one copy per region, so don't worry about that.
+Or 
+[Launch](https://github.com/cloudius-systems/osv/wiki/OSv-0.04-EC2-AMI-list) OSv directly in any of the regions
+
 
 First of all, **select t1.small** as the instance type. The default OSv image with management tools still uses quite a lot of memory, so t1.micro can't handle it. [We would love to make it better, though!](https://github.com/cloudius-systems/osv)
 
