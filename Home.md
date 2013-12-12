@@ -2,7 +2,7 @@
 
 Welcome to the OSv wiki!
 
-**Getting Started**
+### Getting Started
 
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
 * [[OSv on EC2|OSv-on-EC2]]
