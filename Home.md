@@ -11,3 +11,6 @@ Welcome to the OSv wiki!
 * Running apps on OSv
   * [[Running compiled code on OSv]]
   * [[Apache Tomcat|Running-Apache-Tomcat]]
+
+### Releases
+* [[OSv Release 0.04|OSv-release-0.04]]
