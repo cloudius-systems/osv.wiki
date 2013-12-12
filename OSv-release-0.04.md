@@ -36,8 +36,7 @@ It is now possible to set a javamain file with multiple Java main declarations. 
 Practically it allow to decouple the CLI/SSH execution the web server.
 
 ### Random
-Add support for /dev/random and /dev/urandom
-implementation includes reading from host virtio-rng if available, allowing Java secure random generator faster boot
+Add support for /dev/random implementation includes reading from host virtio-rng if available, allowing Java secure random generator faster boot
 
 ### Update dependencies
 * openjdk 1.7.0.60-2.4.3.0.fc19
