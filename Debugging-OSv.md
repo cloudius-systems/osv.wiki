@@ -269,8 +269,8 @@ Execution times [ms]:
     vfs_pwritev       3    0.682    1.042    1.078    1.078    1.078    1.078    2.801
     vfs_pwrite       32    0.006    1.986    3.313    6.816    6.816    6.816   53.007
 ```
-* `osv trace duration [name]`
-Prints block traces sorted by duration, descending. Optionally narrowed down to given trace name. Example:
+* `osv trace duration [-s] [<name>, ...]`
+Prints block traces along with their duration. Optionally narrowed down to given `name`s. Optionally sorted (`-s`). Example:
 ```text
 (gdb)  osv trace summary
  0xffffc000671f0010  1    1385318632.103374   6.816 vfs_pwrite
