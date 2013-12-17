@@ -46,7 +46,7 @@ Add support for /dev/random implementation includes reading from host virtio-rng
 * QEMU/KVM image for [download]( http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.qcow2)
 * Amazon EC2 [AMI per region](https://github.com/cloudius-systems/osv/wiki/OSv-0.04-EC2-AMI-list)
 
-Full list of contributions:
+## Full list of contributions:
 <pre>
 Amnon Heiman (2):
       java: Support for loading multiple mains
