@@ -2,11 +2,16 @@
 
 OSv has now support for combining modules into an executable image. There are a couple of pre-configured modules available for OSv already. They reside in [osv-apps](https://github.com/cloudius-systems/osv-apps) repo, which is currently added as a submodule to osv.git under `apps/` directory.
 
-The definition for tomcat module is under `apps/tomcat`. There is a `Makefile` which calls `./GET` which downloads and extracts a tomcat bundle from apache site. There is `module.py` which holds run configurations.
+The definition for tomcat module is under `apps/tomcat`. Module definition has several components:
+ * `Makefile` - is called by OSv's `make`. It should fetch all the necessary files. Currently it downloads and extracts tomcat bundle from apache site. And applies some basic configuration changes.
+ * `module.py` - holds (java) run configurations.
+ * `usr.manifest` - declares which files should be copied into the image file system
 
-There is a default image configuration for tomcat, it's under `images/tomcat.py` in osv.git.
+You can adjust the configuration as needed.
 
 ## Building tomcat image
+
+Modules can be combined during image build. There is a default image configuration which pulls tomcat module, it's under `images/tomcat.py` in osv.git.
 
 To build the image just run:
 
