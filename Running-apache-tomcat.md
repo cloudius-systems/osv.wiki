@@ -1,3 +1,33 @@
+# Preparing tomcat image using a module
+
+OSv has now support for combining modules into an executable image. There are a couple of pre-configured modules available for OSv already. They reside in [osv-apps](https://github.com/cloudius-systems/osv-apps) repo, which is currently added as a submodule to osv.git under `apps/` directory.
+
+The definition for tomcat module is under `apps/tomcat`. There is a `Makefile` which calls `./GET` which downloads and extracts a tomcat bundle from apache site. There is `module.py` which holds run configurations.
+
+There is a default image configuration for tomcat, it's under `images/tomcat.py` in osv.git.
+
+## Building tomcat image
+
+To build the image just run:
+
+```
+make image=tomcat
+```
+
+The image will be in `build/release/usr.img`
+
+## Running
+
+To run it just execute:
+
+```
+sudo scripts/run.py -nv
+```
+
+The `-nv` options enable networking. `sudo` is needed to configure network interfaces.
+
+# Preparing image manually (the old way)
+
 ### Prepare the deployment
 
 If you already have one you can skip this step.
@@ -9,7 +39,7 @@ If you already have one you can skip this step.
 ### Install inside the guest image
 
 You need to put the package under ```/usr/tomcat``` in the guest file system. For development you can leverage ```make``` process to do so:
-* Append the following line to ```usr.manifest``` replacing ```/home/tgrabiec/bin/``` with the directory in which your tomcat package is located in the host:
+* Append the following line to ```usr.manifest.template``` replacing ```/home/tgrabiec/bin/``` with the directory in which your tomcat package is located in the host:
 
 ```text
 /usr/tomcat/**:/home/tgrabiec/bin/apache-tomcat-7.0.47/**
