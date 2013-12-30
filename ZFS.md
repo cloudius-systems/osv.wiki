@@ -6,5 +6,5 @@
 * [relationship between ARC and page cache](http://comments.gmane.org/gmane.os.solaris.opensolaris.zfs/44329) (2010)
 * [Some insight into the read cache of ZFS - or: The ARC](http://www.c0t0d0s0.org/archives/5329-Some-insight-into-the-read-cache-of-ZFS-or-The-ARC.html) (2009)
 * [Activity of the ZFS ARC](http://dtrace.org/blogs/brendan/2012/01/09/activity-of-the-zfs-arc/ (Brendan Gregg, 2012)
-* http://utcc.utoronto.ca/~cks/space/blog/solaris/ZFSUberblockWrites
+* [How many uberblock copies ZFS writes on transaction group commits](http://utcc.utoronto.ca/~cks/space/blog/solaris/ZFSUberblockWrites) (2010)
 * [Reliability Analysis of ZFS](http://pages.cs.wisc.edu/~kadav/zfs/zfsrel.pdf) - has diagram with ZFS internal data structures.
