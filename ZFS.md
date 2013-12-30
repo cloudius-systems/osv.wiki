@@ -4,7 +4,7 @@
 * [ZFS fundamentals: transaction groups](http://dtrace.org/blogs/ahl/2012/12/13/zfs-fundamentals-transaction-groups/) (Adam Leventhal, 2012)
 * [ZFS fundamentals: the write throttle](http://dtrace.org/blogs/ahl/2013/12/27/zfs-fundamentals-the-write-throttle/) (Adam Leventhal, 2013)
 * [relationship between ARC and page cache](http://comments.gmane.org/gmane.os.solaris.opensolaris.zfs/44329) (2010)
-* http://www.c0t0d0s0.org/archives/5329-Some-insight-into-the-read-cache-of-ZFS-or-The-ARC.html
+* [Some insight into the read cache of ZFS - or: The ARC](http://www.c0t0d0s0.org/archives/5329-Some-insight-into-the-read-cache-of-ZFS-or-The-ARC.html) (2009)
 * http://dtrace.org/blogs/brendan/2012/01/09/activity-of-the-zfs-arc/
 * http://utcc.utoronto.ca/~cks/space/blog/solaris/ZFSUberblockWrites
 * [Reliability Analysis of ZFS](http://pages.cs.wisc.edu/~kadav/zfs/zfsrel.pdf) - has diagram with ZFS internal data structures.
