@@ -1,6 +1,6 @@
 ## Resources
 
-* [ZFS trivia: metaslabs and growing vdevs](http://dtrace.org/blogs/ahl/2012/11/08/zfs-trivia-metaslabs/)
+* [ZFS trivia: metaslabs and growing vdevs](http://dtrace.org/blogs/ahl/2012/11/08/zfs-trivia-metaslabs/) (Adam Leventhal, 2012)
 * http://dtrace.org/blogs/ahl/2012/12/13/zfs-fundamentals-transaction-groups/
 * http://dtrace.org/blogs/ahl/2013/12/27/zfs-fundamentals-the-write-throttle/
 * http://comments.gmane.org/gmane.os.solaris.opensolaris.zfs/44329
