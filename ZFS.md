@@ -1,3 +1,7 @@
+# ZFS
+
+ZFS is the filesystem used in OSv. It was originally developed for Solaris but is now also available in other operating systems such as FreeBSD.
+
 ## Resources
 
 * [ZFS trivia: metaslabs and growing vdevs](http://dtrace.org/blogs/ahl/2012/11/08/zfs-trivia-metaslabs/) (Adam Leventhal, 2012)
