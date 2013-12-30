@@ -6,3 +6,5 @@
 * http://comments.gmane.org/gmane.os.solaris.opensolaris.zfs/44329
 * http://www.c0t0d0s0.org/archives/5329-Some-insight-into-the-read-cache-of-ZFS-or-The-ARC.html
 * http://dtrace.org/blogs/brendan/2012/01/09/activity-of-the-zfs-arc/
+* http://utcc.utoronto.ca/~cks/space/blog/solaris/ZFSUberblockWrites
+* [Reliability Analysis of ZFS](http://pages.cs.wisc.edu/~kadav/zfs/zfsrel.pdf) - has diagram with ZFS internal data structures.
