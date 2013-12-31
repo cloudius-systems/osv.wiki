@@ -2,6 +2,7 @@
 * Date: Dec 30, 2013
 * OSv Commit 9b72ad475e9af40231615e10754d9f6d05aeb8bb
 * Linux 3.12.5-302.fc20.x86_64
+* Server: 8 x Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz, 16GB RAM
 
 Results
 
