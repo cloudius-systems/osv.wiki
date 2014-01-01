@@ -16,10 +16,11 @@ OSv - 4 cpu	|	13,811	|	79,410	|	64,336	|	73,529
 Custom Linux[1] - 1 cpu 	|	37,426	|	78,573	|	47,360	|	49,183
 Custom Linux - 4 cpu 	|	35,727	|	74,917	|	46,596	|	48,134
 
-Relative results			
+Relative results, compare to OOTB Linux 1 CPU
 
 Test | TCP STREAM | UDP STREAM | TCP RR | UDP RR
 -----|------------|------------|--------|-------
+Linux OOTB - 1cpu	|	1.00	|	1.00	|	1.00	|	1.00
 Linux OO TB - 4cpu	|	0.90	|	0.95	|	0.98	|	0.95
 OSv - 1 cpu	|	1.02	|	1.03	|	1.61	|	1.83
 OSv - 4 cpu	|	0.39	|	1.00	|	1.53	|	1.66
