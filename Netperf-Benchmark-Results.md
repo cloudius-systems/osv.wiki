@@ -9,10 +9,10 @@ Results (average of 5 runs)
 Test | TCP STREAM | UDP STREAM | TCP RR | UDP RR
 -----|------------|------------|--------|-------
  | Mbps | Mbps | Tps | Tps     
-Linux - 1cpu with Firewall	|	35,462	|	75,058	|	45,324	|	47,102
-Linux - 4cpu with Firewall	|	37,309	|	69,610	|	45,753	|	46,421
-OSv - 1cpu	|	35,981	|	81,617	|	67,695	|	80,846
-OSv - 4cpu	|	13,811	|	79,410	|	64,336	|	73,529
+Linux - 1cpu OOTB	|	35,462	|	75,058	|	45,324	|	47,102
+Linux - 4cpu OOTB	|	37,309	|	69,610	|	45,753	|	46,421
+OSv - 1cpu OOTB	|	35,981	|	81,617	|	67,695	|	80,846
+OSv - 4cpu OOTB |	13,811	|	79,410	|	64,336	|	73,529
 Linux without Firewall - 1cpu	|	40,050	|	73,715	|	46,771	|	48,922
 Linux without Firewall - 4cpu	|	34,627	|	75,349	|	46,069	|	47,700
 
@@ -20,18 +20,18 @@ Relative results
 
 Test | TCP STREAM | UDP STREAM | TCP RR | UDP RR
 -----|------------|------------|--------|-------
-Linux - 1cpu with Firewall	|	1.00	|	1.00	|	1.00	|	1.00
-Linux - 4cpu with Firewall	|	1.05	|	0.93	|	1.01	|	0.99
+Linux - 1cpu OOTB	|	1.00	|	1.00	|	1.00	|	1.00
+Linux - 4cpu OOTB	|	1.05	|	0.93	|	1.01	|	0.99
 OSv - 1cpu	                |	1.01	|	1.09	|	1.49	|	1.71
 OSv - 4cpu              	|	0.39	|	1.06	|	1.42	|	1.56
-Linux without Firewall - 1cpu	|	1.13	|	0.98	|	1.03	|	1.04
+Linux[1] without Firewall - 1cpu	|	1.13	|	0.98	|	1.03	|	1.04
 Linux without Firewall - 4cpu	|	0.98	|	1.00	|	1.02	|	1.01
 
 
-![benchmark results 2013/12/30](https://f.cloud.github.com/assets/170200/1829513/943fc7d6-72cc-11e3-9d89-79b523bdcb6a.png)
-
 Conclusions:
 * OSv have significant gain for TCP/UDP round robin over any other OS
+
+[1] Disabled linux firewall, validating its not causing the difference between the two OS.
 
 ## Older Results
 
