@@ -27,7 +27,8 @@ OSv - 4cpu              	|	0.39	|	1.06	|	1.42	|	1.56
 Linux without Firewall - 1cpu	|	1.13	|	0.98	|	1.03	|	1.04
 Linux without Firewall - 4cpu	|	0.98	|	1.00	|	1.02	|	1.01
 
-![benchmark results 2013/12/30](https://drive.google.com/file/d/0BwpO_HxYfxCDdFZfZ3RqSFpTYkU/edit?usp=sharing)
+
+![benchmark results 2013/12/30](https://f.cloud.github.com/assets/170200/1829513/943fc7d6-72cc-11e3-9d89-79b523bdcb6a.png)
 
 Conclusions:
 * OSv have significant gain for TCP/UDP round robin over any other OS
