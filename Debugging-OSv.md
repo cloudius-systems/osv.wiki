@@ -350,8 +350,31 @@ The threads listed by “osv runqueue” are the same as those listed as “queu
 ## Core dumps
 We currently only support attaching to a running guest - dumping a core file and debugging from it later isn’t currently supported.
 
+## Reading values of thread-local variables
 
+Thread-local variables which are defined in the core object are placed relative to the thread's TCB block. TO read them we need to find out the address of threads's TCB and the offset.
 
+First, find a function which is reading variable you want to check and disassemble the access site:
+
+```
+gdb$ x/10i preempt_disable
+   ...
+   0x3429c6 <sched::preempt_disable()+4>:	add    DWORD PTR fs:0xfffffffffffff9c0,0x1
+```
+
+On x86 fs register points to the TCB. So the offset is `0xfffffffffffff9c0`. We can read TCB address from sched::thread::_tcb field, so lets's find out what current thread is:
+
+```
+gdb$ bt
+...
+#6  0x0000000000346806 in sched::thread_main_c (t=0xffffc0003fe0e000) 
+```
+
+The pointer to current sched::thread is `0xffffc0003fe0e000`. Now we can read variable value, assuming it's of type `long`:
+
+```
+gdb$ p *(long*)((ulong)((sched::thread*)0xffffc0003fe0e000)->_tcb + 0xfffffffffffff9c0)
+```
 
 
 # Debug printouts, aborts and assertions 
