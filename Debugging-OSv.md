@@ -353,7 +353,7 @@ We currently only support attaching to a running guest - dumping a core file and
 ## Reading values of thread-local variables
 
 For some unknown reason you cannot read values of thread-local variables in GDB:
-```
+```text
 gdb$ p preempt_counter 
 Cannot find executable file `(...)/osv/build/debug/loader.elf' in dynamic linker's load module list
 ```
