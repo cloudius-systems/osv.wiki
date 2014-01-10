@@ -352,7 +352,13 @@ We currently only support attaching to a running guest - dumping a core file and
 
 ## Reading values of thread-local variables
 
-Thread-local variables which are defined in the core object are placed relative to the thread's TCB block. To read them we need to find out the address of threads's TCB and the offset.
+For some unknown reason you cannot read values of thread-local variables in GDB:
+```
+gdb$ p preempt_counter 
+Cannot find executable file `(...)/osv/build/debug/loader.elf' in dynamic linker's load module list
+```
+
+There is a workaround. Thread-local variables which are defined in the core object are placed relative to the thread's TCB block. To read them we need to find out the address of threads's TCB and the offset.
 
 First, find a function which is reading variable you want to check and disassemble the access site:
 
