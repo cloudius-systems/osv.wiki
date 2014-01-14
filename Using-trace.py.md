@@ -78,14 +78,18 @@ Applying all of the above (`-LAF`) will yield `log /home/tgrabiec/src/osv/includ
 
 Symbol resolution options can be used with all commands which display backtrace.
 
-# Tracepoint hit profile
+# Profiles
 
-The `prof` command can be used to display call-graph tree annotated with the number of times given tracepoint was encountered. 
+When backtrace collecting is enabled trace samples carry information from where they were hit. This information can be used to identify hot places in code, or generally annotate code with information carried by trace samples. Such annotated call-graph is called a "profile" in this document.
+
+## Hit profile 
+
+The `prof` command can be used to display a profile with the number of times given tracepoint was encountered.
 
 Example:
 
 ```text
-$ scripts/trace.py prof -t memory_malloc trace
+$ scripts/trace.py prof -m -t memory_malloc trace
 (100.00%, #31742) All
  |-- (79.68%, #25291) zfs_kmem_alloc
  |    |-- (16.95%, #5380) zio_create
@@ -123,3 +127,42 @@ When there is only one path leading to given node the path elements are lined up
    sys_umount2
 ```
 
+## Profile options
+
+The way a profile is displayed can be controlled with various options.
+
+*Orientation*
+
+By default frames closer to the tracepoint call-site are closer to the root. We call this kind of profile calee-oriented, because calees are higher. It shows paths leading *to* tracepoint. 
+
+You can reverse the orientation by passing `-r` or `--caller-oriented`. In this case we will have the most-bottom frames in the root, its callees branching from them, and finally tracepoint call-sites in the leafs. This orientation is useful to show how bigger operations are composed. 
+
+Example of memory_malloc hit profile, caller oriented:
+```text
+(100.00%, #31742) All
+ |-- (29.60%, #9397) sched::thread::main()
+ |    |-- (10.02%, #3182) txg_sync_thread
+ |    |    |-- (10.02%, #3180) spa_sync
+ |    |    |    |-- (6.57%, #2086) bplist_iterate
+ |    |    |    |    spa_free_sync_cb
+ |    |    |    |    |-- (3.29%, #1043) zio_create
+ |    |    |    |    |    zfs_kmem_alloc
+ |    |    |    |    |   
+ |    |    |    |    \-- (3.29%, #1043) zio_add_child
+ |    |    |    |         zfs_kmem_alloc
+ |    |    |    |   
+ |    |    |    |-- (1.90%, #603) dsl_pool_sync
+ |    |    |    |    |-- (1.78%, #565) dmu_objset_sync
+ |    |    |    |    |    |-- (1.68%, #532) zil_sync
+ |    |    |    |    |    |    bplist_append
+ |    |    |    |    |    |    zfs_kmem_alloc
+ |    |    |    |    |    |   
+ |    |    |    |    |    |-- (0.03%, #11) zio_create
+ |    |    |    |    |    |    zfs_kmem_alloc
+ |    |    |    |    |    |   
+ |    |    |    |    |    |-- (0.03%, #11) zio_add_child
+ |    |    |    |    |    |    zfs_kmem_alloc
+ |    |    |    |    |    |   
+ |    |    |    |    |    \-- (0.03%, #11) arc_write
+ |    |    |    |    |         zfs_kmem_alloc
+```
