@@ -15,5 +15,3 @@ Welcome to the OSv wiki!
 ### Releases
 * [[OSv Release 0.04|OSv-release-0.04]]
 
-### Performance tests
- * [[Tomcat|Tomcat-Perf-Tests]]
