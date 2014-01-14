@@ -131,14 +131,21 @@ When there is only one path leading to given node the path elements are lined up
 
 The way a profile is displayed can be controlled with various options.
 
-*Orientation*
+**Merging threads**
+
+By default samples from each thread are treated independently. As a result we have separate tree for every thread. In some cases this is desirable, especially in **duration** profiles, but sometimes it's better to merge samples from all threads into on tree. To merge, pass `-m` or `--merge-threads`.
+
+**Orientation**
 
 By default frames closer to the tracepoint call-site are closer to the root. We call this kind of profile calee-oriented, because calees are higher. It shows paths leading *to* tracepoint. 
 
 You can reverse the orientation by passing `-r` or `--caller-oriented`. In this case we will have the most-bottom frames in the root, its callees branching from them, and finally tracepoint call-sites in the leafs. This orientation is useful to show how bigger operations are composed. 
 
+NOTE: be careful with caller-oriented profiles. If the maximum backtrace length used during collecting of trace is too low it may not cover bottom-most frames (`thread_main()`) for some samples. As a result traces which would otherwise end up in a single root will be spread across multiple 1st-level nodes.
+
 Example of memory_malloc hit profile, caller oriented:
 ```text
+$ scripts/trace.py prof -r -m -t memory_malloc trace
 (100.00%, #31742) All
  |-- (29.60%, #9397) sched::thread::main()
  |    |-- (10.02%, #3182) txg_sync_thread
@@ -165,4 +172,33 @@ Example of memory_malloc hit profile, caller oriented:
  |    |    |    |    |    |   
  |    |    |    |    |    \-- (0.03%, #11) arc_write
  |    |    |    |    |         zfs_kmem_alloc
+```
+
+**Function rooting**
+
+Some times you want to focus on particular function. For example, I would like to know the paths leading to memory allocation which are coming from **`dsl_pool_sync()`**. There's an option which allows that: `--function`. If that option is used with `--caller-oriented`, it will show callees of that function. Otherwise it will show the callers.
+
+Example (caller oriented, showing callees of dsl_pool_sync):
+```text
+$ scripts/trace.py prof -r -m --function dsl_pool_sync -t memory_malloc trace
+(100.00%, #813) All
+ dsl_pool_sync
+ |-- (76.51%, #622) dmu_objset_sync
+ |    |-- (65.44%, #532) zil_sync
+ |    |    bplist_append
+ |    |    zfs_kmem_alloc
+ |    |   
+ |    |-- (7.01%, #57) dnode_sync
+ |    |    |-- (6.64%, #54) dbuf_sync_leaf
+ |    |    |    dbuf_write
+ |    |    |    |-- (2.21%, #18) zio_create
+ |    |    |    |    zfs_kmem_alloc
+ |    |    |    |   
+ |    |    |    |-- (2.21%, #18) zio_add_child
+ |    |    |    |    zfs_kmem_alloc
+ |    |    |    |   
+ |    |    |    \-- (2.21%, #18) arc_write
+ |    |    |         zfs_kmem_alloc
+ |    |    |   
+(...)
 ```
