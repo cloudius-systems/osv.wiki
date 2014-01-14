@@ -65,7 +65,7 @@ scripts/trace.py list -b trace
 
 # Symbol resolution
 
-The backtrace which is associated with trace samples contains only raw addresses. The script is using `addr2line` to resolve these symbols. For that to work it needs to have an object file with debug information. By default it uses `build/release/loader.elf` for that. You can change the default by passing `-d` or `--debug`, in which case it uses `build/debug/loader.elf`. You can also point it to arbitrary object file using `-e` or `--exe` option. 
+The backtrace which is associated with trace samples contains only raw addresses. The script is using `addr2line` to resolve these symbols. For that to work it needs to have an object file with debug information. By default it uses `build/release/loader.elf` for that. You can change the default by passing `-d` or `--debug`, in which case it uses `build/debug/loader.elf`. You can also point it to arbitrary object file using `-e` or `--exe` option. You can disable symbol resolution by passing `-x` or `--no-resolve` in which case only raw addresses are displayed.
 
 The user should ensure that correct object is used. There could be no sign, other than suspicious symbol chain in the trace, that the wrong object file was used for symbol resolution.
 
