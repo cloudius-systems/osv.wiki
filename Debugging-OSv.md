@@ -438,6 +438,8 @@ To list all trace samples:
 $ scripts/trace.py list trace_file
 ```
 
+For more information checkout [Trace analysis using trace.py](Trace-analysis-using-trace.py)
+
 ## Tracepoint counts
 ## Tracepoint call-graph histograms
 ## Function tracing
