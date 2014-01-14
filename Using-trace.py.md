@@ -114,8 +114,8 @@ The tree shows all paths leading to `memory_malloc`. On every level nodes are so
 
 We can see that  79.68% of samples come from `zfs_kmem_alloc`, which is called from different places. Among these places the most frequent is `zio_create`, which is hit in 16.95% of all samples. And so on.
 
-When all there is only one path leading to given node the path elements are lined up one after another like this:
-```
+When there is only one path leading to given node the path elements are lined up one after another like this:
+```text
 - (8.86%, #2811) zfs_get_data
    zil_lwb_commit
    zil_commit
