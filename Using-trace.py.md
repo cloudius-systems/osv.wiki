@@ -1,4 +1,3 @@
-
 The purpose of the script is to display trace data, possibly applying various transformations to make the data more digestable. It operates on a trace file, which needs to be obtained beforehand.
 
 See [Tracepoints](Debugging-OSv#tracepoints) page to learn more about tracing OSv, how to enable it, etc.
@@ -20,9 +19,8 @@ gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace_file"
 
 # Example
 
-This section will show how to collect and list some trace.
+First, run OSv with tracepoints enabled. I use one of the tests in this example:
 
-First, start run some OSv test:
 ```
 scripts/run.py -H -e "--trace=sched_wait* --trace-backtrace /tests/misc-fs-stress.so file"
 ```
