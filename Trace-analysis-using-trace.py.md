@@ -80,7 +80,7 @@ Symbol resolution options can be used with all commands which display backtrace.
 
 # Profiles
 
-When backtrace collecting is enabled trace samples carry information from where they were hit. This information can be used to identify hot places in code, or generally annotate code with information carried by trace samples. Such annotated call-graph is called a "profile" in this document.
+When backtrace collecting is enabled (`--trace-backtrace`) trace samples carry information from where they were hit. This information can be used to identify hot places in code, or generally annotate code with information carried by trace samples. Such annotated call-graph is called a "profile" in this document.
 
 ## Hit profile 
 
@@ -126,6 +126,32 @@ When there is only one path leading to given node the path elements are lined up
    zfsvfs_teardown
    sys_umount2
 ```
+
+## Wait profile
+
+Wait profile belongs to the class of profiles which annotate call-graph with a time-weight, typically representing time spent inside particular place in code. These profiles are called duration profiles. 
+
+Wait profile is using time spent in `sched::thread::wait()` to annotate the call-graph. The time is calculated based on samples of two tracepoints: `sched_wait` and `sched_wait_ret`. To be able to show this profile, you need to start OSv with `--trace=sched_wait*` or enable these tracepoints dynamically.
+
+Example (based on trace obtained from running `/tests/misc-fs-stress.so`):
+```text
+$ scripts/trace.py prof-wait --function zfs_write -r trace
+=== Thread 0xffffc0003e990010 ===
+
+6.22 s (100.00%, #409) All
+ zfs_write
+ |-- 6.22 s (100.00%, #408) dmu_tx_hold_write
+ |    dmu_tx_count_write
+ |    zio_wait
+ |    condvar::wait(lockfree::mutex*, unsigned long)
+ |    waiter::wait(sched::timer*) const
+ |   
+ \-- 18.39 us (0.00%, #1) txg_wait_open
+      condvar::wait(lockfree::mutex*, unsigned long)
+      waiter::wait(sched::timer*) const
+```
+
+The above shows time for which `zfs_write` was blocked (6.22 s) and what contributes to that time. We can see that in this case most of it comes from `zio_wait` called from `dmu_tx_count_write`
 
 ## Profile options
 
