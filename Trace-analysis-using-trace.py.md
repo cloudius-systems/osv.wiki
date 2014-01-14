@@ -129,7 +129,7 @@ When there is only one path leading to given node the path elements are lined up
 
 ## Wait profile
 
-Wait profile belongs to the class of profiles which annotate call-graph with a time-weight, typically representing time spent inside particular place in code. These profiles are called duration profiles. 
+Wait profile belongs to the class of profiles which annotate call-graph with a time-weight, typically representing time spent inside particular place in code. These profiles are called time profiles. 
 
 Wait profile is using time spent in `sched::thread::wait()` to annotate the call-graph. The time is calculated based on samples of two tracepoints: `sched_wait` and `sched_wait_ret`. To be able to show this profile, you need to start OSv with `--trace=sched_wait*` or enable these tracepoints dynamically.
 
@@ -159,7 +159,7 @@ The way a profile is displayed can be controlled with various options.
 
 **Merging threads**
 
-By default samples from each thread are treated independently. As a result we have separate tree for every thread. In some cases this is desirable, especially in **duration** profiles, but sometimes it's better to merge samples from all threads into on tree. To merge, pass `-m` or `--merge-threads`.
+By default samples from each thread are treated independently. As a result we have separate tree for every thread. In some cases this is desirable, especially in **time** profiles, but sometimes it's better to merge samples from all threads into on tree. To merge, pass `-m` or `--merge-threads`.
 
 **Orientation**
 
