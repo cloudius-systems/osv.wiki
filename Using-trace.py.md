@@ -70,9 +70,9 @@ The backtrace which is associated with trace samples contains only raw addresses
 The user should ensure that correct object is used. There could be no sign, other than suspicious symbol chain in the trace, that the wrong object file was used for symbol resolution.
 
 By default only function name is displayed. More information can be added using these options, any combination is allowed:
-* '-L', '--show-line-number', eg: `log:320`
-* '-A', '--show-address', eg: `log @ 0x2032e3`
-* '-F', '--show-file-name', eg: `log /home/tgrabiec/src/osv/include/osv/trace.hh`
+* `-L`, `--show-line-number`, eg: `log:320`
+* `-A`, `--show-address`, eg: `log @ 0x2032e3`
+* `-F`, `--show-file-name`, eg: `log /home/tgrabiec/src/osv/include/osv/trace.hh`
 
 Applying all of the above (`-LAF`) will yield `log /home/tgrabiec/src/osv/include/osv/trace.hh:320 @ 0x2032e3`
 
