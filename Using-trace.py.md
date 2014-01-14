@@ -203,7 +203,7 @@ $ scripts/trace.py prof -r -m --function dsl_pool_sync -t memory_malloc trace
 (...)
 ```
 
-** Filtering **
+**Filtering**
 
 Often the profile has too much data. There are some switches which you can use to filter data. One of them is `--max-levels` which reduces the number of tree levels displayed in the profile. Example:
 ```text
