@@ -424,12 +424,23 @@ To view a trace, connect with gdb, and:
 
 gdb.txt will contain the the trace.
 
+Alternatively, you can save trace to file and use `scripts/trace.py` to view it:
+
+```text
+(gdb) osv trace save trace_file
+```
+
+To list all trace samples:
+
+```sh
+$ scripts/trace.py list trace_file
+```
+
 ## Tracepoint counts
 ## Tracepoint call-graph histograms
 ## Function tracing
 To trace all function entries/returns in the program, build with conf-tracing=1 (clean build
  needed), and enable "function*" tracepoints, with --trace=. 
-
 
 # Memory leak detection
 Memory allocation tracking can be enabled/disabled with the gdb commands
