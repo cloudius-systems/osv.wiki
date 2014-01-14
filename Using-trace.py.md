@@ -202,3 +202,26 @@ $ scripts/trace.py prof -r -m --function dsl_pool_sync -t memory_malloc trace
  |    |    |   
 (...)
 ```
+
+** Filtering **
+
+Often the profile has too much data. There are some switches which you can use to filter data. One of them is `--max-levels` which reduces the number of tree levels displayed in the profile. Example:
+```text
+$ scripts/trace.py prof -m --max-levels 1 -t memory_malloc trace
+(100.00%, #31742) All
+ |-- (79.68%, #25291) zfs_kmem_alloc
+ |   
+ |-- (14.90%, #4728) operator new(unsigned long)
+ |   
+ |-- (3.30%, #1047) alloc_bio
+ |   
+ |-- (2.10%, #665) virtio::vring::add_buf(void*)
+ |    virtio::vring::add_buf_wait(void*)
+ |    virtio::blk::make_request(bio*)
+ |    blk_strategy
+ |    vdev_disk_start_bio
+ |    zio_vdev_io_start
+ |    zio_execute
+ |   
+ \-- (0.03%, #11) AcpiUtAllocate
+```
