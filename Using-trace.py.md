@@ -17,7 +17,7 @@ Alternatively, you can use this shell one-liner to automate the whole process in
 gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace_file"
 ```
 
-# Example
+# Simple example
 
 First, run OSv with tracepoints enabled. I use one of the tests in this example:
 
@@ -62,4 +62,6 @@ scripts/trace.py list -b trace
 0x0000000000d0ee58  0 1389705320.885835886 memory_malloc        buf=0xffffc00035f47800, len=192   [log, operator(), zfs_kmem_alloc, zfs_range_lock, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 0x0000000000d0ee58  0 1389705320.885836601 memory_malloc        buf=0xffffc0003fe1f158, len=8   [log, operator(), zfs_kmem_alloc, dmu_buf_hold_array_by_dnode, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 ```
+
+
 
