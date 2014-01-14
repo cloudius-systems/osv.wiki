@@ -76,3 +76,50 @@ By default only function name is displayed. More information can be added using 
 
 Applying all of the above (`-LAF`) will yield `log /home/tgrabiec/src/osv/include/osv/trace.hh:320 @ 0x2032e3`
 
+Symbol resolution options can be used with all commands which display backtrace.
+
+# Tracepoint hit profile
+
+The `prof` command can be used to display call-graph tree annotated with the number of times given tracepoint was encountered. 
+
+Example:
+
+```text
+$ scripts/trace.py prof -t memory_malloc trace
+(100.00%, #31742) All
+ |-- (79.68%, #25291) zfs_kmem_alloc
+ |    |-- (16.95%, #5380) zio_create
+ |    |    |-- (8.96%, #2844) dmu_buf_hold_array_by_dnode
+ |    |    |    |-- (8.86%, #2811) zfs_get_data
+ |    |    |    |    zil_lwb_commit
+ |    |    |    |    zil_commit
+ |    |    |    |    zfsvfs_teardown
+ |    |    |    |    sys_umount2
+ |    |    |    |   
+ |    |    |    |-- (0.10%, #32) dmu_buf_hold_array
+ |    |    |    |    space_map_sync
+ |    |    |    |    metaslab_sync
+ |    |    |    |    vdev_sync
+ |    |    |    |    spa_sync
+ |    |    |    |   
+ |    |    |    \-- (0.00%, #1) space_map_load
+ |    |    |         metaslab_activate
+ |    |    |         metaslab_group_alloc
+ |    |    |         zio_dva_allocate
+ |    |    |         zio_execute
+(...)
+```
+
+The tree shows all paths leading to `memory_malloc`. On every level nodes are sorted by number of hits in descending order. So the most frequent path is at the top.
+
+We can see that  79.68% of samples come from `zfs_kmem_alloc`, which is called from different places. Among these places the most frequent is `zio_create`, which is hit in 16.95% of all samples. And so on.
+
+When all there is only one path leading to given node the path elements are lined up one after another like this:
+```
+- (8.86%, #2811) zfs_get_data
+   zil_lwb_commit
+   zil_commit
+   zfsvfs_teardown
+   sys_umount2
+```
+
