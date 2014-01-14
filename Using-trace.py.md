@@ -176,9 +176,9 @@ $ scripts/trace.py prof -r -m -t memory_malloc trace
 
 **Function rooting**
 
-Some times you want to focus on particular function. For example, I would like to know the paths leading to memory allocation which are coming from **`dsl_pool_sync()`**. There's an option which allows that: `--function`. If that option is used with `--caller-oriented`, it will show callees of that function. Otherwise it will show the callers.
+Some times you want to focus on particular function. For example, I would like to know the paths leading to memory allocation which are coming from `dsl_pool_sync()`. There's an option which allows that: `--function`. If that option is used with `--caller-oriented`, it will show callees of that function. Otherwise it will show the callers.
 
-Example (caller oriented, showing callees of dsl_pool_sync):
+Example (caller oriented, showing callees of `dsl_pool_sync`):
 ```text
 $ scripts/trace.py prof -r -m --function dsl_pool_sync -t memory_malloc trace
 (100.00%, #813) All
