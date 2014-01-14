@@ -63,5 +63,16 @@ scripts/trace.py list -b trace
 0x0000000000d0ee58  0 1389705320.885836601 memory_malloc        buf=0xffffc0003fe1f158, len=8   [log, operator(), zfs_kmem_alloc, dmu_buf_hold_array_by_dnode, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 ```
 
+# Symbol resolution
 
+The backtrace which is associated with trace samples contains only raw addresses. The script is using `addr2line` to resolve these symbols. For that to work it needs to have an object file with debug information. By default it uses `build/release/loader.elf` for that. You can change the default by passing `-d` or `--debug`, in which case it uses `build/debug/loader.elf`. You can also point it to arbitrary object file using `-e` or `--exe` option. 
+
+The user should ensure that correct object is used. There could be no sign, other than suspicious symbol chain in the trace, that the wrong object file was used for symbol resolution.
+
+By default only function name is displayed. More information can be added using these options, any combination is allowed:
+* '-L', '--show-line-number', eg: `log:320`
+* '-A', '--show-address', eg: `log @ 0x2032e3`
+* '-F', '--show-file-name', eg: `log /home/tgrabiec/src/osv/include/osv/trace.hh`
+
+Applying all of the above (`-LAF`) will yield `log /home/tgrabiec/src/osv/include/osv/trace.hh:320 @ 0x2032e3`
 
