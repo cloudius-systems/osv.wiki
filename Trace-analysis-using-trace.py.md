@@ -174,29 +174,124 @@ When there is only one path leading to given node the path elements are lined up
 
 ## Wait profile
 
-Wait profile belongs to the class of profiles which annotate call-graph with a time-weight, typically representing time spent inside particular place in code. These profiles are called time profiles. 
+Wait profile belongs to the class of profiles which annotate call-graph with a time-weight, typically representing time spent inside particular place in code. These profiles are called **time profiles**. 
 
 Wait profile is using time spent in `sched::thread::wait()` to annotate the call-graph. The time is calculated based on samples of two tracepoints: `sched_wait` and `sched_wait_ret`. To be able to show this profile, you need to start OSv with `--trace=sched_wait*` or enable these tracepoints dynamically.
 
-Example (based on trace obtained from running `/tests/misc-fs-stress.so`):
-```text
-$ scripts/trace.py prof-wait --function zfs_write -r trace
-=== Thread 0xffffc0003e990010 ===
+Example.
 
-6.22 s (100.00%, #409) All
- zfs_write
- |-- 6.22 s (100.00%, #408) dmu_tx_hold_write
- |    dmu_tx_count_write
- |    zio_wait
- |    condvar::wait(lockfree::mutex*, unsigned long)
- |    waiter::wait(sched::timer*) const
- |   
- \-- 18.39 us (0.00%, #1) txg_wait_open
-      condvar::wait(lockfree::mutex*, unsigned long)
-      waiter::wait(sched::timer*) const
+First collect some some traces by running OSv like this:
+
+```sh
+$ scripts/run.py -H -e "--trace=vfs_pwritev* --trace=sched_wait* --trace-backtrace tests/misc-fs-stress.so ff"
 ```
 
-The above shows time for which `zfs_write` was blocked (6.22 s) and what contributes to that time. We can see that in this case most of it comes from `zio_wait` called from `dmu_tx_count_write`
+The `vfs_pwritev*` tracepoints will be needed later to investigate latency of writes.
+
+After the test is done save trace as `trace` and run `trace.py` on it like this:
+```sh
+$ scripts/trace.py prof-wait trace | less
+```
+
+You will see a lot of output looking like this:
+```text
+=== Thread 0xffffc0003d511000 ===
+
+12.10 s (100.00%, #581) All
+ |-- 12.10 s (99.98%, #561) do_wait_until
+ |    TQ_SLEEP
+ |    sched::thread::main()
+ |   
+ |-- 1.35 ms (0.01%, #14) waiter::wait(sched::timer*) const
+ |    wait_until<memory::pool::free_different_cpu(memory::pool::free_object*, unsigned int)::__lambda1>
+ |    memory::pool::free(void*)
+ |    |-- 582.01 us (0.00%, #3) zio_destroy
+ |    |    zio_execute
+ |    |    zio_notify_parent
+ |    |    zio_execute
+ |    |    taskqueue_run_locked
+ |    |   
+ |    |-- 466.61 us (0.00%, #4) dbuf_write_done
+ |    |    arc_write_done
+ |    |    zio_done
+ |    |    zio_execute
+ |    |    zio_notify_parent
+ |    |   
+ |    |-- 274.89 us (0.00%, #6) zio_remove_child
+ |    |    zio_execute
+ |    |    |-- 196.16 us (0.00%, #4) zio_notify_parent
+ |    |    |    zio_execute
+ |    |    |    taskqueue_run_locked
+ |    |    |   
+ |    |    \-- 78.73 us (0.00%, #2) taskqueue_run_locked
+ |    |         sched::thread::main()
+
+```
+
+What to do with all this information depends on what we're trying to find out. The test we ran is measuring throughput of POSIX `write()` which eventually calls `zfs_write()`. The test prints a summary of latency after the test, which looks may look like this:
+
+```text
+Latency of write() [s]:
+0     0.000000092
+0.5   0.000004264
+0.9   0.000005597
+0.99  0.000012213
+0.999 0.004506400
+1.0   2.430870533
+```
+
+As we can see, in this run there were calls which took as long as 2.4s to return. Suppose we want to find out why. Let's see if the latency is really inside vfs_pwritev:
+
+```sh
+$ scripts/trace.py summary --timed trace
+(...)
+Timed tracepoints [ms]:
+
+  name                    count      min      50%      90%      99%    99.9%      max           total
+  ----                    -----      ---      ---      ---      ---    -----      ---           -----
+  vfs_pwritev             44949    0.004    0.005    0.008    1.089   18.284 2430.869        8086.956
+(...)
+```
+
+Yes, max duration of `vfs_pwritev` is `2430ms`, which is what the test reports. Let's locate the long sample by using `list-timed`:
+
+```sh
+$ scripts/trace.py list-timed --sort=duration trace | grep pwritev | head
+0xffffc0003e990010  1 1389797838.338931799 2430.869 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+0xffffc0003e990010  0 1389797842.818786860 578.166 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+0xffffc0003e990010  1 1389797837.760517836 578.070 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+0xffffc0003e990010  0 1389797843.445839882 232.688 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+0xffffc0003e990010  1 1389797840.812511921 143.236 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+0xffffc0003e990010  0 1389797842.681091785  95.171 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+0xffffc0003e990010  1 1389797841.075021982  86.724 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
+```
+
+We now know **when** the issue happened. Now we can pass that information to `prof-wait` (note the presence of time units in parameters):
+
+```sh
+$ scripts/trace.py prof-wait --since 1389797838.338931799s --period 2430.869ms trace | less
+```
+
+What we do here is called **time slicing**. The profile will include only samples which overlap with specified period. If a sample crosses the edge of the time range its duration will be trimmed to reflect only the overlapping part.
+
+Searching for `zfs_write` gives an evidence that the pause is caused by waiting on ZIO to complete:
+
+```text
+=== Thread 0xffffc0003e990010 ===
+
+2.43 s (100.00%, #1) All
+ waiter::wait(sched::timer*) const
+ condvar::wait(lockfree::mutex*, unsigned long)
+ zio_wait
+ dmu_tx_count_write
+ dmu_tx_hold_write
+ zfs_write
+ vfs_file::write(uio*, int)
+ sys_write
+
+```
+
+The investigation process now continues. Why are we waiting for ZIO to complete in an async write()? 
 
 ## Profile options
 
