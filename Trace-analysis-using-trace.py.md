@@ -93,6 +93,7 @@ Tracepoints only carry information about a point in time a particular place in c
 
 You can print timed trace summary using `--timed` option of `summary` command:
 ```sh
+$ scripts/trace.py summary --timed trace
 Collected 36843 samples spanning 8.85 s
 
 Tracepoint statistics:
