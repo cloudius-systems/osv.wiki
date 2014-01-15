@@ -303,7 +303,7 @@ By default samples from each thread are treated independently. As a result we ha
 
 **Orientation**
 
-By default frames closer to the tracepoint call-site are closer to the root. We call this kind of profile calee-oriented, because calees are higher. It shows paths leading *to* tracepoint. 
+By default frames closer to the tracepoint call-site are closer to the root. We call this kind of profile callee-oriented, because callees are higher. It shows paths leading *to* tracepoint. 
 
 You can reverse the orientation by passing `-r` or `--caller-oriented`. In this case we will have the most-bottom frames in the root, its callees branching from them, and finally tracepoint call-sites in the leafs. This orientation is useful to show how bigger operations are composed. 
 
