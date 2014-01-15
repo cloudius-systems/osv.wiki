@@ -228,7 +228,7 @@ You will see a lot of output looking like this:
 
 ```
 
-What to do with all this information depends on what we're trying to find out. The test we ran is measuring throughput of POSIX `write()` which eventually calls `zfs_write()`. The test prints a summary of latency after the test, which looks may look like this:
+What to do with all this information depends on what we're trying to find out. The test we ran is measuring throughput of POSIX `write()` which eventually calls `zfs_write()`. The test prints a summary of latency after the test, which may look like this:
 
 ```text
 Latency of write() [s]:
@@ -291,7 +291,7 @@ Searching for `zfs_write` gives an evidence that the pause is caused by waiting 
 
 ```
 
-The investigation process now continues. Why are we waiting for ZIO to complete in an async write()? 
+The investigation process now continues. Why are we waiting for ZIO to complete in an async write()? This subject is out of scope of this tutorial.
 
 ## Profile options
 
@@ -391,3 +391,5 @@ $ scripts/trace.py prof -m --max-levels 1 -t memory_malloc trace
  |   
  \-- (0.03%, #11) AcpiUtAllocate
 ```
+
+You can also use `--min-duration` in time profiles to hide nodes with resident time shorter than specified.
