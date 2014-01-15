@@ -52,7 +52,7 @@ Tracepoint statistics:
 You can list the samples. It's good to use `less` because typically there will be a lot of samples:
 
 ```sh
-scripts/trace.py list trace | less
+$ scripts/trace.py list trace | less
 0xffffc0003e990010  0 1389705265.413128853 memory_malloc        buf=0xffffc0003cb73500, len=152
 0xffffc0003e990010  0 1389705265.413129568 memory_malloc        buf=0xffffc00036677980, len=80
 0xffffc0003e990010  0 1389705265.413130045 memory_malloc        buf=0xffffc0003cb44b80, len=80
@@ -67,7 +67,7 @@ Thread ID         CPU            TIMESTAMP TRACEPOINT           ARGUMENTS
 If backtrace was collected you can show it by passing `-b` option to `trace.py list`:
 
 ```sh
-scripts/trace.py list -b trace
+$ scripts/trace.py list -b trace
 0x0000000000d0ee58  0 1389705320.885835886 memory_malloc        buf=0xffffc00035f47800, len=192   [log, operator(), zfs_kmem_alloc, zfs_range_lock, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 0x0000000000d0ee58  0 1389705320.885836601 memory_malloc        buf=0xffffc0003fe1f158, len=8   [log, operator(), zfs_kmem_alloc, dmu_buf_hold_array_by_dnode, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 ```
