@@ -36,14 +36,23 @@ Let the test run for a while, then collect the trace:
 gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace"
 ```
 
-Then you can list the samples (it's good to use `less` because typically there will be a lot of samples):
+Then you can print some statistics about the trace file:
+
+```sh
+scripts/trace.py summary trace
+Collected 31742 samples spanning 2.57 s
+
+Tracepoint statistics:
+
+  name             count
+  ----             -----
+  memory_malloc    31742
+```
+
+You can list the samples. It's good to use `less` because typically there will be a lot of samples:
 
 ```sh
 scripts/trace.py list trace | less
-```
-
-The output will look like this:
-```text
 0xffffc0003e990010  0 1389705265.413128853 memory_malloc        buf=0xffffc0003cb73500, len=152
 0xffffc0003e990010  0 1389705265.413129568 memory_malloc        buf=0xffffc00036677980, len=80
 0xffffc0003e990010  0 1389705265.413130045 memory_malloc        buf=0xffffc0003cb44b80, len=80
