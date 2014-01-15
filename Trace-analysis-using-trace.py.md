@@ -21,8 +21,8 @@ gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace_file"
 
 First, run OSv with tracepoints enabled. I use one of the tests in this example:
 
-```
-scripts/run.py -H -e "--trace=memory_malloc --trace-backtrace /tests/misc-fs-stress.so file"
+```sh
+$ scripts/run.py -H -e "--trace=memory_malloc --trace-backtrace /tests/misc-fs-stress.so file"
 ```
 
 Explanation of parameters:
@@ -39,7 +39,7 @@ gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace"
 Then you can print some statistics about the trace file:
 
 ```sh
-scripts/trace.py summary trace
+$ scripts/trace.py summary trace
 Collected 31742 samples spanning 2.57 s
 
 Tracepoint statistics:
