@@ -87,6 +87,41 @@ Applying all of the above (`-LAF`) will yield `log /home/tgrabiec/src/osv/includ
 
 Symbol resolution options can be used with all commands which display backtrace.
 
+# Timed tracepoints
+
+Tracepoints only carry information about a point in time a particular place in code was reached. However we can use a pair of trace samples to calculate the amount of time it took to execute the code between them. By convention the ending sample has the name starting with the name of entry sample and ending with either `_ret` or `_err`. The pair can be used to create a so called **timed trace**, which is basically the entry trace plus duration.
+
+You can print timed trace summary using `--timed` option of `summary` command:
+```sh
+Collected 36843 samples spanning 8.85 s
+
+Tracepoint statistics:
+
+  name              count
+  ----              -----
+  sched_wait        18420
+  sched_wait_ret    18423
+
+Timed tracepoints [ms]:
+
+  name                    count      min      50%      90%      99%    99.9%      max           total
+  ----                    -----      ---      ---      ---      ---    -----      ---           -----
+  sched_wait              18255    0.000    0.043   15.210 2226.438 4232.178 6125.616     1066349.137
+```
+
+You can list timed samples using `list-timed` command. Passing `--sort=duration` sorts by duration, descending. The duration is in the column next to the one with tracepoint name:
+```sh
+$ scripts/trace.py list-timed --sort=duration trace
+0xffffc00009680000  1 1389721284.391018152 6125.616 sched_wait           
+0xffffc0003cc1d000  0 1389721284.387134552 6022.635 sched_wait           
+0xffffc0003f386000  0 1389721281.852320671 4893.802 sched_wait           
+0xffffc0003eece000  0 1389721281.852322102 4893.799 sched_wait           
+0xffffc0003ef37000  0 1389721281.852324009 4893.791 sched_wait           
+0xffffc0003ef4c000  0 1389721281.852328539 4893.791 sched_wait           
+0xffffc0003ef61000  0 1389721281.852325916 4893.791 sched_wait           
+0xffffc0003eef8000  0 1389721281.852327824 4893.790 sched_wait           
+```
+
 # Profiles
 
 When backtrace collecting is enabled (`--trace-backtrace`) trace samples carry information from where they were hit. This information can be used to identify hot places in code, or generally annotate code with information carried by trace samples. Such annotated call-graph is called a "profile" in this document.
