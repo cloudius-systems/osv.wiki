@@ -178,7 +178,7 @@ Wait profile belongs to the class of profiles which annotate call-graph with a t
 
 Wait profile is using time spent in `sched::thread::wait()` to annotate the call-graph. The time is calculated based on samples of two tracepoints: `sched_wait` and `sched_wait_ret`. To be able to show this profile, you need to start OSv with `--trace=sched_wait*` or enable these tracepoints dynamically.
 
-Example.
+**Example**
 
 First collect some some traces by running OSv like this:
 
