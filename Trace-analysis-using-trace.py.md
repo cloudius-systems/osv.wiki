@@ -14,7 +14,7 @@ gdb$ osv trace save trace_file
 
 Alternatively, you can use this shell one-liner to automate the whole process including starting gdb:
 ```sh
-gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace_file"
+$ scripts/trace.py extract trace_file
 ```
 
 # Simple example
@@ -33,7 +33,7 @@ Explanation of parameters:
 Let the test run for a while, then collect the trace: 
 
 ```sh
-gdb build/release/loader.elf -batch -ex conn -ex  "osv trace save trace"
+$ scripts/trace.py extract trace
 ```
 
 Then you can print some statistics about the trace file:
