@@ -203,6 +203,17 @@ Note that the “info threads” command in the above example is necessary, even
 
 The above process of finding the CPU on which abort() was called can be easily automated. In the future we’ll add such a function to loader.py.
 
+## Breakpoints
+To use breakpoints, use the **hbreak** gdb command (_not_ break).
+
+To put a breakpoint early in the OSv run, a useful trick is to let OSv run past the breakpoint, and then set the breakpoint and reboot the VM:
+
+```
+(gdb) hbreak function_name
+(gdb) monitor system_reset
+(gdb) c
+```
+
 ## OSV threads
 As we explained above, gdb sees everything that happens on one vcpu as being one “thread” (it is indeed one thread of Qemu). When we inspect each of these vcpus, we can see which code is running right now on it. But OSV also has many more **threads** (the OSV threads) that aren’t currently running on any CPU (there are many more threads than CPU). 
 
