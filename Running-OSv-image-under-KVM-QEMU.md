@@ -23,9 +23,10 @@ wget http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.q
 ```text
 cat > qemu-ifup.sh << EOF
 #!/bin/sh
-echo SCRIPT, \$1
-brctl stp virbr0 off
-brctl addif virbr0 \$1
+#!/bin/sh
+export OSV_BRIDGE=virbr0
+brctl stp \$OSV_BRIDGE off
+brctl addif \$OSV_BRIDGE \$1
 ifconfig \$1 up
 EOF
 chmod u+x qemu-ifup.sh
