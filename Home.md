@@ -16,3 +16,6 @@ Welcome to the OSv wiki!
 ### Releases
 * [[OSv Release 0.04|OSv-release-0.04]]
 
+### benchmarks
+* [[Netperf|Netperf Benchmark Results]]
+* [[Memcached|Memcached Benchmark Results]]
