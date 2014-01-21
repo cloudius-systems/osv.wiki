@@ -2,7 +2,7 @@ As of today, OSV support for the Xen Hypervisor is still experimental, and conse
 We are however evolving quickly on that front, and you are welcome to help by [Forking us on github](https://github.com/cloudius-systems/osv)
 
 ### EC2 modes of Operation ###
-Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV), and Hardware assisted Virtualization (HVM). PV is a work in progress, and actually[quite exciting to work with](https://github.com/cloudius-systems/osv) but it currently cannot boot. Here, we will tell you how to run HVM images.
+Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV), and Hardware assisted Virtualization (HVM). PV is a work in progress, and actually [quite exciting to work with](https://github.com/cloudius-systems/osv) but it currently cannot boot. Here, we will tell you how to run HVM images.
 
 ### Preparation of HVM Images ###
 
