@@ -15,7 +15,7 @@ Welcome to the OSv wiki!
 
 ### Releases
 * [[OSv Release 0.04|OSv-release-0.04]]
-* [[OSv-release-0.05|OSv-release-0.05]]
+* [[OSv Release 0.05|OSv-release-0.05]]
 
 ### Benchmarks
 * [[Netperf|Netperf Benchmark Results]]
