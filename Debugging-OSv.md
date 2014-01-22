@@ -283,7 +283,7 @@ Execution times [ms]:
 * `osv trace duration [-s] [<name>, ...]`
 Prints block traces along with their duration. Optionally narrowed down to given `name`s. Optionally sorted (`-s`). Example:
 ```text
-(gdb)  osv trace summary
+(gdb)  osv trace duration
  0xffffc000671f0010  1    1385318632.103374   6.816 vfs_pwrite
  0xffffc0003bbef010  0    1385318637.929424   3.923 vfs_pwrite   
 ```
@@ -435,7 +435,7 @@ To view a trace, connect with gdb, and:
 (gdb) <b>osv trace</b>
 </pre>
 
-gdb.txt will contain the the trace.
+gdb.txt will contain the trace.
 
 Alternatively, you can save trace to file and use `scripts/trace.py` to view it:
 
