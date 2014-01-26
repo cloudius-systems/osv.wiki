@@ -36,7 +36,11 @@ Improve Posix-compatibility with support for file remove, mknod, unlink, rmdir, 
 ### Known issues
 For complete list of open issues [[https://github.com/cloudius-systems/osv/issues?state=open|see]]
 
-Full list of contributions
+### Ready to use images
+* QEMU/KVM [Download](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.05.qcow2)
+* Amazon EC2 AMI per region [Download](https://github.com/cloudius-systems/osv/wiki/OSv-0.05-EC2-AMI-list)
+
+### Full list of contributions
 <pre>
 Amnon Heiman (8):
       random: Separate device node from virtio-rng
