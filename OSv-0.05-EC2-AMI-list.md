@@ -1,4 +1,8 @@
 ### Launch OSv AMI instances in each region:
+#### Instance with key-pair support
+* Northern Virginia [us-east-1](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-3b9da052)
+
+#### Instance without key-pair support
 * Northern Virginia [us-east-1](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-777b461e)
 * Ireland [eu-west-1](https://console.aws.amazon.com/ec2/v2/home?region=eu-west-1#LaunchInstanceWizard:ami=ami-1ace3a6d)
 * Sao Paulo [sa-east-1](https://console.aws.amazon.com/ec2/v2/home?region=sa-east-1#LaunchInstanceWizard:ami=ami-419d3d5c)
