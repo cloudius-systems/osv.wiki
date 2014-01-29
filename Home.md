@@ -5,7 +5,7 @@ Welcome to the OSv wiki!
 ### Getting Started
 
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
-* [[OSv on EC2|OSv-on-EC2]]
+* [[OSv on EC2]]
 * [[Debugging OSv]]
 * [[Trace analysis|Trace-analysis-using-trace.py]]
 * [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
