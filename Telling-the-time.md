@@ -4,7 +4,7 @@ But in OSv code, it is faster and nicer to use our own API.
 
 Our API is based on the C++11's [std::chrono](http://en.cppreference.com/w/cpp/chrono) type system, which is based on two concepts, a "time_point", and a "duration".
 
-A time_point [std::chrono::time_point<Clock>](http://en.cppreference.com/w/cpp/chrono/time_point)  (std::chrono::time_point<Clock>), as its name suggests, is a point in time of a particular clock.
+A time_point [std::chrono::time_point&lt;Clock&gt;](http://en.cppreference.com/w/cpp/chrono/time_point), as its name suggests, is a point in time of a particular clock.
 For example in our API, we have
 
 ```C++
