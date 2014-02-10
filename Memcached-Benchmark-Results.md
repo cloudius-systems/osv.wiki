@@ -4,7 +4,7 @@
 * server 4x Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz, 16GB
 * average over 5 executions
 
-Test | throughput | std
+Test | TPS (average) | TPS (Standard Deviation)
 -----|------------|-----
 OOTB Linux+memcached	|	116,952	|	4165
 OSv+memcached	|	168,113	|	863 
