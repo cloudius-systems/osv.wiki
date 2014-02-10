@@ -21,6 +21,9 @@ wget http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.q
 **Create a KVM/QEMU networking bringup script**
 
 ```text
+#make sure you have a bridge or create a bridge and name it
+#http://www.lainoox.com/bridge-brctl-tutorial-linux/
+
 cat > qemu-ifup.sh << EOF
 #!/bin/sh
 #!/bin/sh
