@@ -5,6 +5,7 @@ Welcome to the OSv wiki!
 ### Getting Started
 
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
+* [[OSv modules|OSv modules]]
 * [[OSv on EC2]]
 * [[Testing OSv performance on EC2]]
 * [[Debugging OSv]]
