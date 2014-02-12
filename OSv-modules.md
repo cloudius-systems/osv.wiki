@@ -1,7 +1,11 @@
-
 # What is a module
 
 Module is a composable, optional part of the OSv guest. Multiple modules can be installed into one image.
+
+Module may affect the following aspects of the guest image:
+ * add files to the guest file system
+ * declare run configurations which may be then chosen for execution during guest startup.
+
 For example, a module may represent an application which was adapted to run on OSv.
 
 # Module resolution
