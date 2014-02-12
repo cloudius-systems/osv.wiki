@@ -1,5 +1,9 @@
 This page hosts the ideas for Google Summer of Code 2014! Add your ideas here, improve others, and if you're a student, perhaps something on this list will interest you!
 
+## Ideas
+
+### Go language runtime support
+
 ### Virtual light weight RDMA
 
 **Difficulty**: Hard
