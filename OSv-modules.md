@@ -133,7 +133,7 @@ To declare dependency on another module, use `api.require(name)`:
 api.require('java')
 ```
 
-This will cause that the module of given name will also be installed in the image.
+This will make the module of given name will also be installed in the image.
 
 Every global attributes defined in `module.py` are accessible to the modules which import them via the result of `require()` call. For example if module `A` has the following in its `module.py`:
 
