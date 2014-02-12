@@ -2,11 +2,9 @@ This page hosts the ideas for Google Summer of Code 2014! Add your ideas here, i
 
 ## Virtual light weight RDMA
 
-### Difficulty
+**Difficulty**: Hard
 
-Hard
-
-### Required skills
+**Required skills:** virtio
 
 ## Shared memory device (Nahanni code)
 
