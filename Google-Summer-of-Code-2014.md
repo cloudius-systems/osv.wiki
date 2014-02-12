@@ -48,7 +48,30 @@ More details an follow up discussions at in https://github.com/cloudius-systems/
 
 **Mentor**: Avi Kivity <avi@cloudius-systems.com>
 
-### Go language runtime support
+### Improve runtime support
+
+There are a number of things we need to do to improve our ability to run runtimes other than the JVM. Part of it consists of enabling other runtimes to be executed inside OSv, part of it consists of improving our ability to run without a runtime at all. Currently, only the JVM and mruby are fully supported.
+
+The student working on this will have to bootstrap the proper runtime and hook it into our module system, so that it becomes as easy to run other runtimes as it is to run java now.
+
+## Go language runtime support
+
+Although we are interested in expanding our runtime list to everything that is relevant, go is one of our top priorities. Our new management module, capstan (https://github.com/cloudius-systems/capstan) is written in go, and we expect that to gain relevance.
+
+OSv is implementing the POSIX API layer on a need-to-do basis. The first task of porting a new runtime is identifying which calls are needed for go that are not implemented by OSv, and then of course, implementing them.
+
+## Running unmodified binaries
+
+Due to initial technical constraints, we do not have the ability to run an ELF binary. We have our own ELF loader and from there, we execute a shared object (.so). While this works, this means native compiled applications that wants to be ran on OSv need to be recompiled as a shared library.
+
+It is technically possible to lift that limitation, by:
+
+* Loading a full elf and reading its list of mappings
+* If the kernel mapping overlaps the binary (it probably does), remap the kernel somewhere else, where the application left a hole unfilled
+* Audit all the places in which the kernel symbols are used directly: those places will access the old addresses, and will need to be fixed.
+
+**Difficulty**: Easy to Medium
+**Required skills**: POSIX, C++
 
 ### Virtual light weight RDMA
 
