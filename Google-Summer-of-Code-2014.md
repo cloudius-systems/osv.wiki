@@ -10,6 +10,8 @@ Described in https://github.com/cloudius-systems/osv/issues/87
 
 **Required skills**: Low-level memory management, C++
 
+**Mentor**: Avi Kivity <avi@cloudius-systems.com>
+
 ### Go language runtime support
 
 ### Virtual light weight RDMA
