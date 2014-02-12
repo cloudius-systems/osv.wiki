@@ -1,4 +1,4 @@
-This page hosts the ideas for Google Summer of Code 2014! Add your ideas here, improve others, and if you're a student, perhaps something on this list will interest you!
+This page contains project ideas for Google Summer of Code 2014!  If you're interested in making a proposal based on these ideas, please send a list to the mailing list or the mentor listed for the idea.
 
 ## Ideas
 
