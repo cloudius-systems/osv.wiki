@@ -1,1 +1,17 @@
 This page hosts the ideas for Google Summer of Code 2014! Add your ideas here, improve others, and if you're a student, perhaps something on this list will interest you!
+
+## Virtual light weight RDMA
+
+### Difficulty
+
+Hard
+
+### Required skills
+
+## Shared memory device (Nahanni code)
+
+## Xen PV or Xen PVH mode
+
+## Cloud foundry support for OSv (instead of only containers today)
+
+## Caching & sharing partial JIT code between VMs
