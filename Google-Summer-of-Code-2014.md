@@ -2,6 +2,14 @@ This page hosts the ideas for Google Summer of Code 2014! Add your ideas here, i
 
 ## Ideas
 
+### Memory allocator enhancement
+
+Described in https://github.com/cloudius-systems/osv/issues/87
+
+**Difficulty**: Medium
+
+**Required skills**: Low-level memory management, C++
+
 ### Go language runtime support
 
 ### Virtual light weight RDMA
