@@ -4,7 +4,43 @@ This page hosts the ideas for Google Summer of Code 2014! Add your ideas here, i
 
 ### Memory allocator enhancement
 
-Described in https://github.com/cloudius-systems/osv/issues/87
+Unlike Linux, OSv does not have any kind of structure describing a page. That means some way of figuring out characteristics about the page / allocation is needed.
+
+Currently, free(v) uses the offset of an objectwithin a page (o = v & 0xfff) to determine which allocator is responsible for the page:
+
+* if o == 0, it is a large object (> page size)
+* if o == 8, it is a an early allocator object
+* otherwise, it is a mempool object, with the pool page header residing at the beginning of the page (v - o)
+
+this scheme has a number of issues:
+
+1. allocating objects that are exactly page sized waste two pages
+2. it is hard to align objects that are between half a page and a page
+3. the header for a large object is sized an entire page (the expected waste is half a page on average)
+
+We can improve this by using information other than the offset within the page to determine the allocator. If we map physical memory multiple times (all aliases of each other), we can use virtual address bits 44:46 to determine the allocator.
+
+The value of v[44:46] can be used as follows:
+
+0 - mempool allocator
+1 - page allocator (for objects between half a page and a page)
+2 - half-page allocator (for objects exactly half a page, useful for network buffers)
+3 - large objects
+4-5 reserved
+6 - early allocator objects
+7 - debug allocator (using a non identity virtual:physical mapping)
+
+The virtual memory map will now be
+
+      0000_0000_0000_0000 - 0000_7fff_ffff_ffff kernel code and application virtual memory
+      ffff_8000_0000_0000 - ffff_8fff_ffff_ffff mempool (sub-page) objects
+      ffff_9000_0000_0000 - ffff_9fff_ffff_ffff page objects
+      ffff_a000_0000_0000 - ffff_afff_ffff_ffff halfpage objects
+      ffff_b000_0000_0000 - ffff_bfff_ffff_ffff large objects (> 1 page)
+      ffff_e000_0000_0000 - ffff_efff_ffff_ffff early allocator objects
+      ffff_f000_0000_0000 - ffff_ffff_ffff_ffff debug allocator objects
+
+More details an follow up discussions at in https://github.com/cloudius-systems/osv/issues/87
 
 **Difficulty**: Medium
 
@@ -24,6 +60,16 @@ Described in https://github.com/cloudius-systems/osv/issues/87
 
 ### Xen PV or Xen PVH mode
 
-### Cloud foundry support for OSv (instead of only containers today)
+Currently, our Xen support is restricted to HVM guests, which means hardware virtualization extensions are needed. However, that is not Xen's main mode of operation. That causes us to lag behind in Xen-centric deployments like Amazon.
 
-### Caching & sharing partial JIT code between VMs
+There is a very basic pv code in OSv, that go as far as setting up the start-of-day layout and page tables (although the later is not merged)
+
+The student tackling this project will need to implement all the relevant hypercalls that will enable OSv to boon on top of Xen, and also make sure his implementation is efficient
+
+**Difficulty**: Medium
+
+**Required skills:** x86 architecture, Xen.
+
+**Mentor**: Glauber Costa <glommer@cloudius-systems.com>
+
+### Cloud foundry support for OSv (instead of only containers today)
