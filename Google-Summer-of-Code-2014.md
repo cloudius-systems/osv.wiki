@@ -167,3 +167,20 @@ Another important detail is that these functions must be POSIX compliant. It's r
 **Difficulty**: Medium
 
 **Required skills:** File systems, C/C++.
+
+### Project: Visualization for Mega-Host controlling in the Cloud
+
+Management of hosts in the cloud is different, there could hundreds or thousands of virtual machines that can be reached by network only. Managing changes on different magnitude. It should be able to show the overall condition of the entire network, of a group of machines and drill down to a single host.
+
+One of the unique feature of OSv is its management approach, anything can be done with its REST API, this open possibilities for management tools. The API is well defined and design for remote machine connectivity.
+
+The goal of this project is to add visualization-management tool to show and control the condition of a cloud of hosts.  
+
+Expected results: A visual tool which runs in the browser and that shows a cloud of hosts condition with the ability to drill down to a host level
+
+
+**Difficulty**: Easy
+
+**Required skills**: Javascript/html
+
+**Mentor**:
