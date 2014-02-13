@@ -101,7 +101,7 @@ The student tackling this project will need to implement all the relevant hyperc
 
 ZFS, the default disk-based file system in OSv, supports symbolic links, but the respective functions (zfs_symlink and zfs_readlink) are not integrated into the vnode operations list (VNOPS) from our Virtual File System (VFS) layer. 
 
-To do the integration, you will have to integrate both functions into the ZFS VNOPS (both located at '.../zfs/zfs_vnops.c'), and add respective entries into the VNOPS structure which is located at '/include/osv/vnode.h'. 
+To do the integration, you will have to integrate the aforementioned functions into the ZFS VNOPS (both located at '.../zfs/zfs_vnops.c'), and add respective entries into the VNOPS structure which is located at '/include/osv/vnode.h'. 
 
 The final step is to implement the function symlink, and the system calls sys_symlink and sys_readlink (partially implemented), readlink is already implemented.
 
