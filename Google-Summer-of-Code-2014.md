@@ -8,9 +8,9 @@ Note: we are listing one mentor per idea in the idea list, but you should view i
 
 ### Memory allocator enhancement
 
-Unlike Linux, OSv does not have any kind of structure describing a page. That means some way of figuring out characteristics about the page / allocation is needed.
+Unlike Linux, OSv does not have any kind of fixed structure describing a page. That means some way of figuring out characteristics about the page / allocation is needed.
 
-Currently, free(v) uses the offset of an objectwithin a page (o = v & 0xfff) to determine which allocator is responsible for the page:
+Currently, free(v) uses the offset of an object within a page (o = v & 0xfff) to determine which allocator is responsible for the page:
 
 * if o == 0, it is a large object (> page size)
 * if o == 8, it is a an early allocator object
@@ -94,6 +94,8 @@ with KVM and OSv.
 
 **Required skills:** virtio, RDMA or infiniband
 
+**Mentor**: Avi Kivity
+
 ### Shared memory device (Nahanni code)
 
 Implement Nahanni guest driver for OSv and present performance that outperform virtio-net.
@@ -105,6 +107,8 @@ Links:
 **Difficulty**: Hard
 
 **Required skills**: virtio
+
+**Mentor**: Asias He
 
 ### Xen PV or Xen PVH mode
 
@@ -118,7 +122,7 @@ The student tackling this project will need to implement all the relevant hyperc
 
 **Required skills:** x86 architecture, Xen.
 
-**Mentor**: Glauber Costa <glommer@cloudius-systems.com>
+**Mentor**: Glauber Costa
 
 ### Cloud foundry support for OSv (instead of only containers today)
 
@@ -159,6 +163,7 @@ https://groups.google.com/a/cloudfoundry.org/forum/#!searchin/vcap-dev/tzach/vca
 
 **Required skills**: High level language code , C++
 
+**Mentor** Pekka Enberg
 
 ### Add Symbolic Links support
 
@@ -174,6 +179,8 @@ Another important detail is that these functions must be POSIX compliant. It's r
 
 **Required skills:** File systems, C/C++.
 
+**Mentor**: Raphael Carvalho
+
 ### Project: Visualization for Mega-Host controlling in the Cloud
 
 Management of hosts in the cloud is different, there could hundreds or thousands of virtual machines that can be reached by network only. Managing changes on different magnitude. It should be able to show the overall condition of the entire network, of a group of machines and drill down to a single host.
@@ -188,4 +195,4 @@ The goal of this project is to add visualization-management tool to show and con
 
 **Required skills**: Javascript/html
 
-**Mentor**:
+**Mentor**: Amnon Heiman
