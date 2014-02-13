@@ -89,6 +89,7 @@ with KVM and OSv.
 **Required skills:** virtio, RDMA or infiniband
 
 ### Shared memory device (Nahanni code)
+
 Implement Nahanni guest driver for OSv and present performance that outperform virtio-net.
 Links: 
 [1] https://gitorious.org/nahanni/pages/Home
@@ -96,6 +97,7 @@ Links:
 [2] http://www.linux-kvm.org/wiki/images/c/cc/2011-forum-nahanni.v5.for.public.pdf
 
 **Difficulty**: Hard
+
 **Required skills**: virtio
 
 ### Xen PV or Xen PVH mode
