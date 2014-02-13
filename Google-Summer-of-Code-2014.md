@@ -1,4 +1,6 @@
-This page contains project ideas for Google Summer of Code 2014!  If you're interested in making a proposal based on these ideas, please send a list to the mailing list or the mentor listed for the idea.
+This page contains project ideas for Google Summer of Code 2014! We have tried our best to come up with ideas that cover a broad range of OSv needs, from the kernel itself, to the management system we are building. 
+
+If you're interested in knowing more about OSv, gather details about other potential ideas or make a proposal based on these ideas, please send an e-mail to osv-dev@googlegroups.com. We would be happy to help.
 
 ## Ideas
 
