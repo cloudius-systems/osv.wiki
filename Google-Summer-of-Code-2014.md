@@ -2,6 +2,8 @@ This page contains project ideas for Google Summer of Code 2014! We have tried o
 
 If you're interested in knowing more about OSv, gather details about other potential ideas or make a proposal based on these ideas, please send an e-mail to osv-dev@googlegroups.com. We would be happy to help.
 
+Note: we are listing one mentor per idea in the idea list, but you should view it as a suggestion, not as a guarantee. Specifically, if many ideas here are shared by the same mentor and end up selected, we reserve the right to assign another mentor to overlook your work. This is to make sure the mentor will have all the necessary time to advise you.
+
 ## Ideas
 
 ### Memory allocator enhancement
@@ -48,7 +50,7 @@ More details an follow up discussions at in https://github.com/cloudius-systems/
 
 **Required skills**: Low-level memory management, C++
 
-**Mentor**: Avi Kivity <avi@cloudius-systems.com>
+**Mentor**: Avi Kivity
 
 ### Improve runtime support
 
@@ -75,6 +77,8 @@ It is technically possible to lift that limitation, by:
 **Difficulty**: Easy to Medium
 
 **Required skills**: POSIX, C++
+
+**Mentor**: Glauber Costa
 
 ### Paravirtual light weight RDMA
 Motivation: Virtualization impose overhead for IO. The main issue is the cost of guest to host
