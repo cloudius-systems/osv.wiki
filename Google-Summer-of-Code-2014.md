@@ -1,5 +1,7 @@
 This page contains project ideas for Google Summer of Code 2014! We have tried our best to come up with ideas that cover a broad range of OSv needs, from the kernel itself, to the management system we are building. You are also welcome to visit our issues list in [github](https://github.com/organizations/cloudius-systems/dashboard/issues/repos?direction=desc&for=cloudius-systems%2Fosv&state=open). They are usually smaller projects and not urgent bugfixes, but it could give you a better idea about where we are heading.
 
+We are also building a new deployment tool centered on OSv called [Capstan](https://github.com/cloudius-systems/capstan). It is in very early stage, and therefore we are not listing anything related to it in the ideas list. But if you have a really good and sound idea towards that, we would be happy to take it.
+
 If you're interested in knowing more about OSv, gather details about other potential ideas or make a proposal based on these ideas, please send an e-mail to osv-dev@googlegroups.com. We would be happy to help.
 
 Note: we are listing one mentor per idea in the idea list, but you should view it as a suggestion, not as a guarantee. Specifically, if many ideas here are shared by the same mentor and end up selected, we reserve the right to assign another mentor to overlook your work. This is to make sure the mentor will have all the necessary time to advise you.
