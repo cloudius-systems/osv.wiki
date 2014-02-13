@@ -97,7 +97,7 @@ The student tackling this project will need to implement all the relevant hyperc
 
 ### Cloud foundry support for OSv (instead of only containers today)
 
-### Symbolic Links support
+### Add Symbolic Links support
 
 ZFS, the default disk-based file system in OSv, supports symbolic links, but the respective functions (zfs_symlink and zfs_readlink) are not integrated into the vnode operations list (VNOPS) from our Virtual File System (VFS) layer. 
 
