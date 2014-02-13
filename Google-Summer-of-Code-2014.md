@@ -183,7 +183,7 @@ Another important detail is that these functions must be POSIX compliant. It's r
 
 **Mentor**: Raphael Carvalho
 
-### Project: Visualization for Mega-Host controlling in the Cloud
+### Visualization for Mega-Host controlling in the Cloud
 
 Management of hosts in the cloud is different, there could hundreds or thousands of virtual machines that can be reached by network only. Managing changes on different magnitude. It should be able to show the overall condition of the entire network, of a group of machines and drill down to a single host.
 
@@ -196,5 +196,20 @@ The goal of this project is to add visualization-management tool to show and con
 **Difficulty**: Easy
 
 **Required skills**: Javascript/html
+
+**Mentor**: Amnon Heiman
+
+### A management server for a cloud of hosts 
+
+When managing a cloud of hosts, the ability to react to developed problem relays on ongoing monitoring of the cloud and collect the information for comparative analysis.
+
+There are three task for the management server:
+1. Collect - Based on OSv API or other management protocol (SNMP for example) collect and store the data locally. The information is not restricted to hardware profiling, things like software updates or web-campaign are just as interesting 
+2. Display - Display should help answer analysis questions such as, when did the traffic drop started? How many hosts have over 80% idle time? etc.
+3. React  - The combination of virtual hosts with a simple to use API makes it easy to create different automatic reaction (and yes, email/SMS is a reaction) that would allow to react to problem just as they start.
+
+**Difficulty**: Medium
+
+**Required skills**: Front end/Back end web-server development, ruby/jruby is a good option, sql
 
 **Mentor**: Amnon Heiman
