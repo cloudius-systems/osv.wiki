@@ -96,3 +96,12 @@ The student tackling this project will need to implement all the relevant hyperc
 **Mentor**: Glauber Costa <glommer@cloudius-systems.com>
 
 ### Cloud foundry support for OSv (instead of only containers today)
+
+### Symbolic Links support
+
+ZFS, the default disk-based file system in OSv, supports symbolic links, but the respective functions (zfs_symlink and zfs_readlink) are not integrated into the vnode operations list (VNOPS) from our Virtual File System (VFS) layer. To do that, you will have to integrate both functions into the ZFS VNOPS (both located at '.../zfs/zfs_vnops.c'), and add respective entries into the VNOPS structure which is located at '/include/osv/vnode.h'. The final step is to implement the function symlink, and the system calls sys_symlink and sys_readlink (partially implemented), readlink is already implemented.
+Another important detail is that these functions must be POSIX compliant. I would recommend using manpages as they are very descriptive about the functionality and error codes.
+
+**Difficulty**: Medium
+
+**Required skills:** File systems, C/C++.
