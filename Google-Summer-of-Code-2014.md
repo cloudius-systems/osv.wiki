@@ -73,13 +73,29 @@ It is technically possible to lift that limitation, by:
 **Difficulty**: Easy to Medium
 **Required skills**: POSIX, C++
 
-### Virtual light weight RDMA
+### Paravirtual light weight RDMA
+Motivation: Virtualization impose overhead for IO. The main issue is the cost of guest to host
+exit caused by accessing virtual device registers. SRIOV relieves those exits when a virtual function of
+a physical device is assigned to a guest. The downside is that the whole guest memory needs to be pinned in the host, standard live migration isn't possible and the guest needs a driver to that hardware. Paravirtual device assignment is a new form of virtualization. In this case the host is responsible for setting up the control channels for RDMA or infiniband while the guest takes case for solely the data path.
+
+The guest driver should be small as possible, concentrating on delivering IO and interrupts.
+Those interfaces should be well defined, allowing the hypervisor to provide an option rom to the
+guest and thus relieving the guest from knowing the hardware state. The solution should work
+with KVM and OSv.
 
 **Difficulty**: Hard
 
-**Required skills:** virtio
+**Required skills:** virtio, RDMA or infiniband
 
 ### Shared memory device (Nahanni code)
+Implement Nahanni guest driver for OSv and present performance that outperform virtio-net.
+Links: 
+[1] https://gitorious.org/nahanni/pages/Home
+
+[2] http://www.linux-kvm.org/wiki/images/c/cc/2011-forum-nahanni.v5.for.public.pdf
+
+**Difficulty**: Hard
+**Required skills**: virtio
 
 ### Xen PV or Xen PVH mode
 
@@ -96,6 +112,44 @@ The student tackling this project will need to implement all the relevant hyperc
 **Mentor**: Glauber Costa <glommer@cloudius-systems.com>
 
 ### Cloud foundry support for OSv (instead of only containers today)
+
+Cloud Foundry (CF) uses containers in order to run application bundle.
+Containers are abstracted by CF using the term 'Warden'. The 
+reason for the abstraction is that CF supports more than a single type
+of containers (lxc on Linux, and there is a flavor for windows too).
+From the user perspective, the application is packaged as 'build pack' and
+from there on, the CF infrastructure is responsible to run it within the Warden
+container. Containers may be executed on top of a physical host or within
+a virtual machine (running on Softlayer/EC2/VMware). CF knows how to
+execute new virtual machines and run containers within them.
+
+The project is about running unmodified build packs without any change using
+a virtual machine powered by OSv. The motivation is the following:
+
+- General hypervisor advantages:
+   + Virtual machines provide better security than containers.
+     The attack surface of containers is huge. 
+   + Hypervisors provide better flexibility than containers - live migration
+     is supported, better SLA per application, different kernel/OS,..
+- Specific OSv advantages:
+   + Tiny foot print, up to 10MB per image!
+   + Lower overhead comparing to regular VMs
+   + Better JVM performance
+
+Overall, OSv offers the best of all worlds.
+The porting efforts for CF isn't big as it already knows how to run VMs.
+It's mainly about running a single Warden in a VM for OSv.
+This is the CF architecture:
+http://docs.cloudfoundry.com/docs/running/architecture/
+The DEA can run within the OSv instance. Instead of running a Warden
+it will just run the single application within the very same OSv instance.
+A notion 'stack' helps replacing the VM together with a different DEA:
+https://groups.google.com/a/cloudfoundry.org/forum/#!searchin/vcap-dev/tzach/vcap-dev/8aYckhjQuh4/4y21LH2tALsJ
+
+**Difficulty**: Medium
+
+**Required skills**: High level language code , C++
+
 
 ### Add Symbolic Links support
 
