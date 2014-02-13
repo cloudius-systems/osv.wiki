@@ -1,4 +1,4 @@
-This page contains project ideas for Google Summer of Code 2014! We have tried our best to come up with ideas that cover a broad range of OSv needs, from the kernel itself, to the management system we are building. 
+This page contains project ideas for Google Summer of Code 2014! We have tried our best to come up with ideas that cover a broad range of OSv needs, from the kernel itself, to the management system we are building. You are also welcome to visit our issues list in [github](https://github.com/organizations/cloudius-systems/dashboard/issues/repos?direction=desc&for=cloudius-systems%2Fosv&state=open). They are usually smaller projects and not urgent bugfixes, but it could give you a better idea about where we are heading.
 
 If you're interested in knowing more about OSv, gather details about other potential ideas or make a proposal based on these ideas, please send an e-mail to osv-dev@googlegroups.com. We would be happy to help.
 
