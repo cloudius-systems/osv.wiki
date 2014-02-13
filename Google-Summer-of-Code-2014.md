@@ -105,7 +105,7 @@ To do the integration, you will have to integrate the aforementioned functions i
 
 The final step is to implement the function symlink, and the system calls sys_symlink and sys_readlink (partially implemented), readlink is already implemented.
 
-Another important detail is that these functions must be POSIX compliant. I would recommend using manpages as they are very descriptive about the functionality and error codes.
+Another important detail is that these functions must be POSIX compliant. It's really recommended to use manpages as they are very descriptive about the functionality and error codes.
 
 **Difficulty**: Medium
 
