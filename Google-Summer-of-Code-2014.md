@@ -71,6 +71,7 @@ It is technically possible to lift that limitation, by:
 * Audit all the places in which the kernel symbols are used directly: those places will access the old addresses, and will need to be fixed.
 
 **Difficulty**: Easy to Medium
+
 **Required skills**: POSIX, C++
 
 ### Paravirtual light weight RDMA
