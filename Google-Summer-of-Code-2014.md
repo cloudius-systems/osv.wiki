@@ -182,3 +182,18 @@ Another important detail is that these functions must be POSIX compliant. It's r
 **Required skills:** File systems, C/C++.
 
 **Mentor**: Raphael Carvalho
+
+### Chef/Puppet/Salt/Ansible/CFEngine Client Support for OSv
+
+There are multiple configuration management tools for automatic configuration. They all ways of helping DevOps configuring and controlling large data centers with thousands of machines.
+
+The different configuration management tools differ in their API, how configuration is stored and the configuration DSL, they do all use a local client as a mediator between the central management and the configure host. 
+
+The goal of his project is to add a client for one of the configuration tools, they all have their pros and cons so any would do. The challenge arise from been a single process OS, on the other hand, OSv has an API for remote configuration that replaces much of code needed in a client on other OS.
+
+
+**Difficulty**: Medium
+
+**Required skills:** Depends on the client C++/Java/Ruby, ability to deal with a lot of material.
+
+**Mentor**: Amnon Heiman
