@@ -23,5 +23,5 @@ Welcome to the OSv wiki!
 * [[OSv Release 0.05|OSv-release-0.05]] [download [image](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.05.qcow2), launch EC2 [AMI](https://github.com/cloudius-systems/osv/wiki/OSv-0.05-EC2-AMI-list) ]
 
 ### Benchmarks
-* [[Netperf|Netperf Benchmark Results]]
+* [Netperf](http://osv.io/netperf-benchmarks/)
 * [[Memcached|Memcached Benchmark Results]]
