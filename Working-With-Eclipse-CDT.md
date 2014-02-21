@@ -5,7 +5,7 @@ Eclipse CDT is provided by fedora packages, so simply:
 yum install eclipse-cdt
 
 ### Other distribution
-You can allways install eclipse CDT following instructions from https://www.eclipse.org/cdt/.
+You can always install eclipse CDT following instructions from https://www.eclipse.org/cdt/.
 
 ## Creating OSv Project.
 
@@ -27,7 +27,7 @@ OSv has some particularities that eclipse do not understand as default, such as:
 * It's c++11
 * It has a lot of includes paths that preprocessor should be awere of.
 
-Unfortunatly there is no magic configuration file that address all of this, so some manual configuration is needed.
+Unfortunately there is no magic configuration file that address all of this, so some manual configuration is needed.
 
 ### Configure include paths and defines to OSv
 
@@ -63,4 +63,4 @@ Uncheck: "Index source files not included in the build" and "Allow heuristic res
 
 ### Increase heap size
 
-It's recomended to increase heap size also, at /etc/eclipse.ini. Find -Xmx and put at least 1Gb.
+It's recommended to increase heap size also, at /etc/eclipse.ini. Find -Xmx and put at least 1Gb.
