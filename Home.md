@@ -8,6 +8,7 @@ Welcome to the OSv wiki!
 * [[OSv modules|OSv modules]]
 * [[OSv on EC2]]
 * [[Testing OSv performance on EC2]]
+* [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
 * [[Debugging OSv]]
 * [[Trace analysis|Trace-analysis-using-trace.py]]
 * [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
