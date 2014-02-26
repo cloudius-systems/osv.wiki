@@ -7,6 +7,10 @@ yum install eclipse-cdt
 ### Other distribution
 You can always install eclipse CDT following instructions from https://www.eclipse.org/cdt/.
 
+### Increase heap size
+
+Eclipse uses a Java virtual machine started with a fixed upper limit on its heap size, defined in /etc/eclipse.ini. This limit is often not large enough for indexing the OSv project. It's recommended to edit /etc/eclipse.ini and make sure the "-Xmx" setting is at least 1 GB.
+
 ## Creating OSv Project.
 
 After installing eclipse-cdt, you'll need to create OSv project to work with. Eclipse support some built-in project templates, but since we already have OSv downloaded from git, we do not want to have things messed up by eclipse.
@@ -60,7 +64,3 @@ This will prevent indexer to guess things in a wrong way:
 Project -> Properties -> C/C++ General -> Indexer
 
 Uncheck: "Index source files not included in the build" and "Allow heuristic resolution of includes'.
-
-### Increase heap size
-
-It's recommended to increase heap size also, at /etc/eclipse.ini. Find -Xmx and put at least 1Gb.
