@@ -75,7 +75,7 @@ sched::sleep(std::chrono::seconds(2));
 In this example, std::chrono::milliseconds(10) creates, as expected, a duration of 10 milliseconds.
 The beautiful thing about the above is that you don't care about which tick resolution sleep() actually uses. It turns out that sleep() uses nanoseconds internally (it uses the uptime clock, which has this resolution). But all the conversions happen automatically, and they happen efficiently, often during compile time. For sleep(milliseconds(10)) the conversion of 10ms to 10,000,0000ns will happen completely at compile time. For sleep(milliseconds(a)), the compiler will generate code for a*1,000,000 - with no additional checking or processing at runtime.
 
-As a shortcut to the above std::chrono_milliseconds() et al., we also implement C++11 so-called "user-defined literals". The above two lines can be written as the following two, with identical meaning:
+As a shortcut to the above std::chrono::milliseconds() et al., we also implement C++11 so-called "user-defined literals". The above two lines can be written as the following two, with identical meaning:
 
 ```C++
 using namespace osv::clock::literals;
