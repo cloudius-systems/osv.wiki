@@ -26,6 +26,6 @@ Hope this helps.
 * problem: libvirtd was not running
 * Followups: 
   * Explicitly validate libvirtd is available, and return meaningful output in case it does not.
-  * Return return meaningful output if DHCP fail
+  * Return return meaningful output if DHCP fail [#235](https://github.com/cloudius-systems/osv/issues/235)
 
  
