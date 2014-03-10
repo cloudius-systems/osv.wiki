@@ -25,7 +25,7 @@ make V=1
 Hope this helps.
 * problem: libvirtd was not running
 * Followups: 
-Explicitly validate libvirtd is available, and return meaningful output in case it does not.
-Return return meaningful output if DHCP fail
+  * Explicitly validate libvirtd is available, and return meaningful output in case it does not.
+  * Return return meaningful output if DHCP fail
 
  
