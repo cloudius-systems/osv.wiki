@@ -134,7 +134,7 @@ The `prof` command can be used to display a profile with the number of times giv
 Example:
 
 ```text
-$ scripts/trace.py prof -m -t memory_malloc trace
+$ scripts/trace.py prof -t memory_malloc trace
 (100.00%, #31742) All
  |-- (79.68%, #25291) zfs_kmem_alloc
  |    |-- (16.95%, #5380) zio_create
@@ -190,7 +190,7 @@ The `vfs_pwritev*` tracepoints will be needed later to investigate latency of wr
 
 After the test is done save trace as `trace` and run `trace.py` on it like this:
 ```sh
-$ scripts/trace.py prof-wait trace | less
+$ scripts/trace.py prof-wait -g thread trace | less
 ```
 
 You will see a lot of output looking like this:
@@ -297,9 +297,11 @@ The investigation process now continues. Why are we waiting for ZIO to complete 
 
 The way a profile is displayed can be controlled with various options.
 
-**Merging threads**
+**Grouping**
 
-By default samples from each thread are treated independently. As a result we have separate tree for every thread. In some cases this is desirable, especially in **time** profiles, but sometimes it's better to merge samples from all threads into on tree. To merge, pass `-m` or `--merge-threads`.
+By default samples are presented in on tree. The tool allows to group samples by a couple of properties via `-g` or `--group-by` option:
+ * `-g thread` - groups data by thread
+ * `-g cpu` - groups data by CPU
 
 **Orientation**
 
@@ -311,7 +313,7 @@ NOTE: be careful with caller-oriented profiles. If the maximum backtrace length 
 
 Example of memory_malloc hit profile, caller oriented:
 ```text
-$ scripts/trace.py prof -r -m -t memory_malloc trace
+$ scripts/trace.py prof -r -t memory_malloc trace
 (100.00%, #31742) All
  |-- (29.60%, #9397) sched::thread::main()
  |    |-- (10.02%, #3182) txg_sync_thread
@@ -346,7 +348,7 @@ Some times you want to focus on particular function. For example, I would like t
 
 Example (caller oriented, showing callees of `dsl_pool_sync`):
 ```text
-$ scripts/trace.py prof -r -m --function dsl_pool_sync -t memory_malloc trace
+$ scripts/trace.py prof -r --function dsl_pool_sync -t memory_malloc trace
 (100.00%, #813) All
  dsl_pool_sync
  |-- (76.51%, #622) dmu_objset_sync
@@ -373,7 +375,7 @@ $ scripts/trace.py prof -r -m --function dsl_pool_sync -t memory_malloc trace
 
 Often the profile has too much data. There are some switches which you can use to filter data. One of them is `--max-levels` which reduces the number of tree levels displayed in the profile. Example:
 ```text
-$ scripts/trace.py prof -m --max-levels 1 -t memory_malloc trace
+$ scripts/trace.py prof --max-levels 1 -t memory_malloc trace
 (100.00%, #31742) All
  |-- (79.68%, #25291) zfs_kmem_alloc
  |   
@@ -393,3 +395,7 @@ $ scripts/trace.py prof -m --max-levels 1 -t memory_malloc trace
 ```
 
 You can also use `--min-duration` in time profiles to hide nodes with resident time shorter than specified.
+
+You can filter-out infrequently hit paths using `--min-hits`, eg:
+ * `--min-hits 500` - shows only paths which were hit at least 500 times
+ * `--min-hist 10%` - shows only paths which were visited at least in 10% of cases
