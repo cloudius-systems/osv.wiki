@@ -20,7 +20,7 @@ alias trace=${OSV_BASE}/scripts/trace.py
 
 Now you can call the script like this from any location:
 ```sh
-$  trace -h
+$ trace -h
 ```
 
 For brevity I will use the shorter version in this document.
