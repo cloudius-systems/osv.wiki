@@ -129,9 +129,9 @@ Timed tracepoints [ms]:
   sched_wait              18255    0.000    0.043   15.210 2226.438 4232.178 6125.616     1066349.137
 ```
 
-You can list timed samples using `list-timed` command. Passing `--sort=duration` sorts by duration, descending. The duration is in the column next to the one with tracepoint name:
+You can list timed samples using `list-timed` command. Passing `--sort duration` sorts by duration, descending. The duration is in the column next to the one with tracepoint name:
 ```sh
-$ trace list-timed --sort=duration trace
+$ trace list-timed --sort duration
 0xffffc00009680000  1 1389721284.391018152 6125.616 sched_wait           
 0xffffc0003cc1d000  0 1389721284.387134552 6022.635 sched_wait           
 0xffffc0003f386000  0 1389721281.852320671 4893.802 sched_wait           
