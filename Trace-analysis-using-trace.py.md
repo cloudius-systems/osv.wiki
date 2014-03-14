@@ -6,23 +6,24 @@ See [Tracepoints](Debugging-OSv#tracepoints) page to learn more about tracing OS
 
 Currently the trace file can be obtained only via GDB. Support for direct download from OSv instance is planned.
 
-To save the trace data into a file (named `trace_file`) connect with GDB to OSv and execute:
-
-```text
-gdb$ osv trace save trace_file
-```
-
-Alternatively, you can use this shell one-liner to automate the whole process including starting gdb:
+To save the trace execute:
 ```sh
-$ scripts/trace.py extract trace_file
+$ scripts/trace.py extract
 ```
+
+It's convenient to create an alias, so that you can just type `trace extract`:
+```sh
+alias trace=scripts/trace.py
+```
+
+This will invoke GDB and the trace will be saved to a file named `tracefile` (by default).
 
 # Simple example
 
 First, run OSv with tracepoints enabled. I use one of the tests in this example:
 
 ```sh
-$ scripts/run.py -H -e "--trace=memory_malloc --trace-backtrace /tests/misc-fs-stress.so file"
+$ scripts/run.py -H --trace=memory_malloc --trace-backtrace -e "/tests/misc-fs-stress.so file"
 ```
 
 Explanation of parameters:
@@ -33,13 +34,13 @@ Explanation of parameters:
 Let the test run for a while, then collect the trace: 
 
 ```sh
-$ scripts/trace.py extract trace
+$ scripts/trace.py extract
 ```
 
 Then you can print some statistics about the trace file:
 
 ```sh
-$ scripts/trace.py summary trace
+$ scripts/trace.py summary
 Collected 31742 samples spanning 2.57 s
 
 Tracepoint statistics:
@@ -49,10 +50,10 @@ Tracepoint statistics:
   memory_malloc    31742
 ```
 
-You can list the samples. It's good to use `less` because typically there will be a lot of samples:
+You can list the samples:
 
 ```sh
-$ scripts/trace.py list trace | less
+$ scripts/trace.py list
 0xffffc0003e990010  0 1389705265.413128853 memory_malloc        buf=0xffffc0003cb73500, len=152
 0xffffc0003e990010  0 1389705265.413129568 memory_malloc        buf=0xffffc00036677980, len=80
 0xffffc0003e990010  0 1389705265.413130045 memory_malloc        buf=0xffffc0003cb44b80, len=80
@@ -67,7 +68,7 @@ Thread ID         CPU            TIMESTAMP TRACEPOINT           ARGUMENTS
 If backtrace was collected you can show it by passing `-b` option to `trace.py list`:
 
 ```sh
-$ scripts/trace.py list -b trace
+$ scripts/trace.py list -b
 0x0000000000d0ee58  0 1389705320.885835886 memory_malloc        buf=0xffffc00035f47800, len=192   [log, operator(), zfs_kmem_alloc, zfs_range_lock, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 0x0000000000d0ee58  0 1389705320.885836601 memory_malloc        buf=0xffffc0003fe1f158, len=8   [log, operator(), zfs_kmem_alloc, dmu_buf_hold_array_by_dnode, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 ```
@@ -93,7 +94,7 @@ Tracepoints only carry information about a point in time a particular place in c
 
 You can print timed trace summary using `--timed` option of `summary` command:
 ```sh
-$ scripts/trace.py summary --timed trace
+$ scripts/trace.py summary --timed
 Collected 36843 samples spanning 8.85 s
 
 Tracepoint statistics:
@@ -129,12 +130,12 @@ When backtrace collecting is enabled (`--trace-backtrace`) trace samples carry i
 
 ## Hit profile 
 
-The `prof` command can be used to display a profile with the number of times given tracepoint was encountered.
+The `prof` command can be used to display a profile with the number of times tracepoints were hit:
 
 Example:
 
 ```text
-$ scripts/trace.py prof -t memory_malloc trace
+$ scripts/trace.py prof
 (100.00%, #31742) All
  |-- (79.68%, #25291) zfs_kmem_alloc
  |    |-- (16.95%, #5380) zio_create
@@ -172,6 +173,8 @@ When there is only one path leading to given node the path elements are lined up
    sys_umount2
 ```
 
+By default `prof` shows all tracepoints. If you have many tracepoints in the trace you can narrow down analysis to one tracepoint using `-t` option, eg `prof -t memory_malloc`.
+
 ## Wait profile
 
 Wait profile belongs to the class of profiles which annotate call-graph with a time-weight, typically representing time spent inside particular place in code. These profiles are called **time profiles**. 
@@ -183,14 +186,14 @@ Wait profile is using time spent in `sched::thread::wait()` to annotate the call
 First collect some some traces by running OSv like this:
 
 ```sh
-$ scripts/run.py -H -e "--trace=vfs_pwritev* --trace=sched_wait* --trace-backtrace tests/misc-fs-stress.so ff"
+$ scripts/run.py -H -e --trace=vfs_pwritev* --trace=sched_wait* --trace-backtrace -e "tests/misc-fs-stress.so ff"
 ```
 
 The `vfs_pwritev*` tracepoints will be needed later to investigate latency of writes.
 
 After the test is done save trace as `trace` and run `trace.py` on it like this:
 ```sh
-$ scripts/trace.py prof-wait -g thread trace | less
+$ scripts/trace.py prof-wait -g thread
 ```
 
 You will see a lot of output looking like this:
@@ -243,7 +246,7 @@ Latency of write() [s]:
 As we can see, in this run there were calls which took as long as 2.4s to return. Suppose we want to find out why. Let's see if the latency is really inside vfs_pwritev:
 
 ```sh
-$ scripts/trace.py summary --timed trace
+$ scripts/trace.py summary --timed
 (...)
 Timed tracepoints [ms]:
 
@@ -256,7 +259,7 @@ Timed tracepoints [ms]:
 Yes, max duration of `vfs_pwritev` is `2430ms`, which is what the test reports. Let's locate the long sample by using `list-timed`:
 
 ```sh
-$ scripts/trace.py list-timed --sort=duration trace | grep pwritev | head
+$ scripts/trace.py list-timed --sort=duration | grep pwritev | head
 0xffffc0003e990010  1 1389797838.338931799 2430.869 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
 0xffffc0003e990010  0 1389797842.818786860 578.166 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
 0xffffc0003e990010  1 1389797837.760517836 578.070 vfs_pwritev          3 0x00002000002ff9b0 0x2 0x-1
@@ -269,7 +272,7 @@ $ scripts/trace.py list-timed --sort=duration trace | grep pwritev | head
 We now know **when** the issue happened. Now we can pass that information to `prof-wait` (note the presence of time units in parameters):
 
 ```sh
-$ scripts/trace.py prof-wait --since 1389797838.338931799s --period 2430.869ms trace | less
+$ scripts/trace.py prof-wait --since 1389797838.338931799s --period 2430.869ms
 ```
 
 What we do here is called **time slicing**. The profile will include only samples which overlap with specified period. If a sample crosses the edge of the time range its duration will be trimmed to reflect only the overlapping part.
@@ -313,7 +316,7 @@ NOTE: be careful with caller-oriented profiles. If the maximum backtrace length 
 
 Example of memory_malloc hit profile, caller oriented:
 ```text
-$ scripts/trace.py prof -r -t memory_malloc trace
+$ scripts/trace.py prof -r
 (100.00%, #31742) All
  |-- (29.60%, #9397) sched::thread::main()
  |    |-- (10.02%, #3182) txg_sync_thread
@@ -348,7 +351,7 @@ Some times you want to focus on particular function. For example, I would like t
 
 Example (caller oriented, showing callees of `dsl_pool_sync`):
 ```text
-$ scripts/trace.py prof -r --function dsl_pool_sync -t memory_malloc trace
+$ scripts/trace.py prof -r --function dsl_pool_sync
 (100.00%, #813) All
  dsl_pool_sync
  |-- (76.51%, #622) dmu_objset_sync
@@ -375,7 +378,7 @@ $ scripts/trace.py prof -r --function dsl_pool_sync -t memory_malloc trace
 
 Often the profile has too much data. There are some switches which you can use to filter data. One of them is `--max-levels` which reduces the number of tree levels displayed in the profile. Example:
 ```text
-$ scripts/trace.py prof --max-levels 1 -t memory_malloc trace
+$ scripts/trace.py prof --max-levels 1
 (100.00%, #31742) All
  |-- (79.68%, #25291) zfs_kmem_alloc
  |   
