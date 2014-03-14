@@ -7,7 +7,7 @@ See [Tracepoints](Debugging-OSv#tracepoints) page to learn more about tracing OS
 Trace analysis requires a collection of scripts from `osv.git/scripts`. The command line interface is accessed by invoking `scripts/trace.py` from base OSv directory like this:
 
 ```sh
-scripts/trace.py -h
+$ scripts/trace.py -h
 ```
 
 It's perfectly ok to invoke the script like above but it may be more convenient to create an alias for a shorthand version in your development environment using the following shell commands (you can put it in .bashrc):
@@ -20,7 +20,7 @@ alias trace=${OSV_BASE}/scripts/trace.py
 
 Now you can call the script like this from any location:
 ```sh
-trace -h
+$  trace -h
 ```
 
 For brevity I will use the shorter version in this document.
