@@ -11,12 +11,12 @@ To save the trace execute:
 $ scripts/trace.py extract
 ```
 
+This will invoke GDB and the trace will be saved to a file named `tracefile` (by default).
+
 It's convenient to create an alias, so that you can just type `trace extract`:
 ```sh
 alias trace=scripts/trace.py
 ```
-
-This will invoke GDB and the trace will be saved to a file named `tracefile` (by default).
 
 # Simple example
 
