@@ -26,3 +26,7 @@ Welcome to the OSv wiki!
 ### Benchmarks
 * [Netperf](http://osv.io/netperf-benchmarks/)
 * [[Memcached|Memcached Benchmark Results]]
+
+### Troubleshooting
+
+* [[Failed looking up symbol]]
