@@ -1,6 +1,7 @@
 ## Basic rules
 
 1. Testing is done on instances with 10G networking
+1. Preferred instance type is cc2.8xlarge as is runs on top of the latest Xen version used by Amazon
 1. Throughput is tested using netperf application
 1. Throughput is measured for two pairs of instances – PV Linux VS HVM Linux and PV Linux VS (HVM) OSv, then results compared
 1. Throughput is measured between internal instance IP addresses available via EC2 management Web interface after instance launched
