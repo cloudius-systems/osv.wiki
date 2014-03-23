@@ -1,5 +1,8 @@
 OSv is **mostly** implements Linux's ABI. This means that **most** unmodified executable code compiled for Linux can be run in OSv. There are only a few areas where OSv is known to be imperfectly compatible with Linux. This document will list these cases.
 
+# Executable formats
+Currently, OSv can only run executables in shared object (".so") form. Support for running position-independent executables ("PIE") is planned, but not yet available. Support for running a standard Linux executable (position-dependent dynamically linked executable) is also planned. Support for running statically linked executables will be harder.
+
 # Processes
 OSv supports only a single process. Therefore, **fork()**, **vfork()** and **clone()** are not supported (their use in an executable will cause a crash because of a missing symbol).
 
@@ -11,10 +14,10 @@ OSv is designed to support a single application on a VM, and with only a single 
 # Signals
 In Linux, when a signal is sent to a process with **kill()**, it is delivered to one of this process's threads which hasn't masked this signal - preferably to the main thread but if it masked the signal, then one of the other threads is chosen.
 
-In contrast, in OSv signals are delivered in a _new_ thread, not one of the process's existing threads. The signal handler does not preempt an existing thread, cannot take over it (as single-thread applications sometimes used longjmp()), and the signal delivery cannot interrupt a long-running system call (such as sleep() or read()) in a thread.
+In contrast, in OSv signals are delivered in a _new_ thread, not one of the process's existing threads. The signal handler does not preempt an existing thread, and cannot take over it (as single-thread applications sometimes used longjmp()). We do support, however, signal delivery interrupting a long-running system call (such as sleep() or a blocking read() from the network) in a thread.
 
 It is hoped that this difference will not matter to most actual uses of kill() (and related functions, such as alarm()) in cloud applications. The reason why signal handling was implemented differently in OSv is system call reentrancy and interruption: If a signal handler was to be run in an existing thread, we would need to handle the case where the signal handler is run in the middle of a system call, and the handler also calls a system call - and the system call might not be reentrant. It is possible to track calls to "system calls" (calls from a shared object to the main program), and avoid running a signal handler while a system call is in progress (and run it when it returns), but then we have a problem of system call interruption - if we are sleeping on "system calls" like sleep(), poll(), read(), etc., or internally on OSv functions like mutex_wait(), condvar_wait(), msleep(), the signal handler can be delayed indefinitely, so in Unix the signal first interrupts the system call, which needs to unravel its stack and return an EINTR from the system call. All of these are doable, but will require extensive changes to the code, and make it slower and uglier just to support an archaic Unix API, kill().
 
 # Special files
-Linux /proc/* files are not yet supported on OSV.
-Neither is /dev/ramdom and /dev/urandom.
+Most linux /proc/* files are not yet supported on OSV.
+/dev/urandom is not yet available (/dev/urandom is, implemented using a hardware random number generator, not using software sources of entropy like is done in Linux).
