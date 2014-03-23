@@ -25,4 +25,4 @@ Welcome to the OSv wiki!
 
 ### Troubleshooting
 
-* [[Failed looking up symbol]]
+* [[Troubleshooting]]
