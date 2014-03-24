@@ -36,7 +36,7 @@ $ gcutil addimage osv gs://$buckets_name/osv.tar.gz
 ```
 ##### Step 8: Start a new instance
 ```
-$ gcutil addinstance --image=“osv”  --machine_type=“f1-micro”  --zone=“us-central1-a”  $instance_name
+$ gcutil addinstance --image=osv  --machine_type=f1-micro  --zone=us-central1-a  $instance_name
 ```
 ##### Step 9: Get serial output or ssh into your OSv instance
 ```
