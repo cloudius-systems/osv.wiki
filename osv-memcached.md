@@ -22,7 +22,7 @@ One may change it with -m <cache max size in MB> option.
 
 For example, to run a single vCPU OSv instance with 4GB memory and memcached data cache size of 2GB one may run the following command:
 
-`sudo ./scripts/run.py -n -v -V  -c1 -m4G -e "/tools/osv-memcached -m 2048"`
+`sudo ./scripts/run.py -n -v -V  -c1 -m4G -e "/tools/osv-memcached.so -m 2048"`
 
 After that one may run any memcache client he/she wants under the described above limitations.
 For example one may use **memaslap** benchmark:
