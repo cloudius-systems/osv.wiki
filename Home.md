@@ -5,9 +5,10 @@ Welcome to the OSv wiki!
 ### Getting Started
 
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
-* [[OSv modules|OSv modules]]
 * [[OSv on EC2]]
+* [[Run OSv on Google Compute Engine]]
 * [[Testing OSv performance on EC2]]
+* [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
 * [[Debugging OSv]]
 * [[Trace analysis|Trace-analysis-using-trace.py]]
