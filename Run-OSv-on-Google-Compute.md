@@ -27,11 +27,12 @@ $ gcloud config set project $project_id
 ```
 ##### Step 6: Upload disk tarball to Google Cloud Storage
 ```
-$gsutil cp osv.tar.gz gs://$google_cloud_storage_dir/osv.tar.gz
+$gsutil mb gs://$buckets_name
+$gsutil cp osv.tar.gz gs://$buckets_name/osv.tar.gz
 ```
 ##### Step 7: Create an image which can be used to start instance
 ```
-$ gcutil addimage osv gs://$google_cloud_storage_dir/osv.tar.gz
+$ gcutil addimage osv gs://$buckets_name/osv.tar.gz
 ```
 ##### Step 8: Start a new instance
 ```
