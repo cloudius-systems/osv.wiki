@@ -402,11 +402,10 @@ Where
  
 To enable tracepoints at runtime, use the --trace= switch:
 <pre>
-scripts/imgedit.py setargs  build/release/loader.img --trace=sched\* testrunner.so
+scripts/run.py --trace=sched\*
 </pre>
  
-you can use multiple `--trace=` switches, or a single one with commas.  Shell-style wildcards
-allow enabling multiple tracepoints (as in the example).
+Use comma to enable multiple tracepoints. Shell-style wildcards allow enabling multiple tracepoints (as in the example).
 
 If you want to gather backtrace on every tracepoint call pass the `--trace-backtrace` option. You will be able to see where each trace sample was called from.
  
