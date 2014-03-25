@@ -271,22 +271,6 @@ Since gdb only knows about vcpus, the “osv thread” command uses vcpu running
 We’ve already seen above that the python script loader.py is used to add to gdb some OSV-specific commands, starting with the “osv” prefix, that are useful for debugging OSV. We’ve seen the `osv syms`, `osv info threads`, and `osv thread` commands. loader.py adds more commands which help inspect OSV’s internal state:
 * `osv trace`, `osv logtrace`, `osv trace2file`
 Shows the list of tracepoints currently in the tracepoint buffer. See the “Tracepoints” section below for an explanation how how to set up tracepoints, and how to view their results
-* `osv trace summary`
-Prints execution statistics for block traces, timed using samples named `trace_XXX` and`trace_XXX_ret` / `trace_XXX_err`, where `XXX` is some name. Example:
-```text
-(gdb)  osv trace summary
-Execution times [ms]:
-    name          count      min      50%      90%      99%    99.9%      max    total
-    vfs_pwritev       3    0.682    1.042    1.078    1.078    1.078    1.078    2.801
-    vfs_pwrite       32    0.006    1.986    3.313    6.816    6.816    6.816   53.007
-```
-* `osv trace duration [-s] [<name>, ...]`
-Prints block traces along with their duration. Optionally narrowed down to given `name`s. Optionally sorted (`-s`). Example:
-```text
-(gdb)  osv trace duration
- 0xffffc000671f0010  1    1385318632.103374   6.816 vfs_pwrite
- 0xffffc0003bbef010  0    1385318637.929424   3.923 vfs_pwrite   
-```
 * `osv memory`
 This command summarizes the amount of available memory. For example,
 <pre>
