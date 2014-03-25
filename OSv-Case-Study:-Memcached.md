@@ -9,6 +9,9 @@ Memcached is a good case study for OSv for several reasons:
 As we show below, the performance of an OSv-based memcached VM is significantly better than what is achievable on a Linux-based VM. The standard memcached performed better on OSv than on Linux (answering XX% more requests per second). But OSv can do even better, by not being bound by the 30 year old Unix networking APIs available on Linux; As we shall show below, we can show a whopping YY% improvement over the Linux+Memcached baseline by writing a memcached server using the lower overhead APIs available in OSv.
 
 ## The benchmark
+Memcached's [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt) supports both UDP and TCP. Each has different advantages and disadvantages; TCP is slower but more reliable, UDP is faster but only works for small (packet-sized) requests and responses. When the cached values are small, and request/response loss is acceptable (as is true when we remember that memcached is just a cache), UDP has the potential to provide better performance, and indeed companies like Facebook [report using it](http://www.facebook.com/note.php?note_id=39391378919).
+
+
 udp (mention facebook, etc.). memaslap. 
 
 ## Unmodified Memcached
