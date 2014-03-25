@@ -3,6 +3,5 @@
 Memcached is a good case study for OSv for several reasons:
 
 1. It is a real, and very popular, application, on physical servers and on the cloud. It is not a toy application or a benchmark.
-
 2. 
 
