@@ -14,3 +14,4 @@ udp (mention facebook, etc.). memaslap.
 ## Unmodified Memcached
 
 ## A new Memcached clone
+[protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt)
