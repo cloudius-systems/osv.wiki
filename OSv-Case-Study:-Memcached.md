@@ -11,10 +11,21 @@ As we show below, the performance of an OSv-based memcached VM is significantly 
 ## The benchmark
 Memcached's [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt) supports both UDP and TCP. Each has different advantages and disadvantages; TCP is slower but more reliable, UDP is faster but only works for small (packet-sized) requests and responses. When the cached values are small, and request/response loss is acceptable (as is true when we remember that memcached is just a cache), UDP has the potential to provide better performance, and indeed companies like Facebook [report using it](http://www.facebook.com/note.php?note_id=39391378919).
 
+This is why we decided to initially focus on performance of memcached on **UDP**. We also plan to look at TCP (which OSv also supports, of course), but later.
 
-udp (mention facebook, etc.). memaslap. 
+For a benchmark, we chose **memaslap** from [libmemcached](http://libmemcached.org/libMemcached.html). This fairly known benchmark (available, for example, in a Fedora package), which repeatedly sends a configurable number of memcached requests, 10% of which are "SET" and 90% are "GET", and measures the achieved throughput (requests per second). We run memaslap from a different physical host from the host running the VM with memcached, and both hosts are connected via a direct 10 Gbps link. We give memcached a big enough memory for the memaslap benchmark to have zero cache misses in the test duration (e.g., we found 6 GB of cache to be enough for measurements of 60 seconds).
+
+All our benchmarks below are using a 1-CPU VM. Ideally, memcached's performance should scale up with the number of CPUs, but to actually achieve this one needs a multi-queue network card, which aren't often available on _virtual_ machines, so we focus on effort on bringing best performance on a single-CPU VM.
+
+The host was <<<>>>>, running the KVM hypervisor and vhost-net, KVM's paravirtual network driver. Though the guest received a single CPU, the host actually used additional CPUs on its behalf, for processing the paravirtual I/O requests and for processing physical network interrupts; For each setup separately, we chose how to pin those various threads and interrupts to physical CPUs in the way that achieved the best performance.
 
 ## Unmodified Memcached
+For a Linux-based memcached VM we took an up-to-date Linux distribution, Fedora 20, and its included Linux kernel and memcached server. With this setup, we achieved **138,802** requests per second.
 
-## A new Memcached clone
+When we ran the same version of memcached on OSv, we measured a somewhat better performance: **166,030**.
+
+## A Better Memcached for OSv
 [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt)
+
+userspace: 214919
+kernel: 270448.
