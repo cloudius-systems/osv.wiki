@@ -1,6 +1,6 @@
 # Preparing tomcat image using a module
 
-OSv has now support for combining modules into an executable image. There are a couple of pre-configured modules available for OSv already. They reside in [osv-apps](https://github.com/cloudius-systems/osv-apps) repo, which is currently added as a submodule to osv.git under `apps/` directory.
+OSv has support for combining modules into an executable image. There are a couple of pre-configured modules available for OSv already. They reside in [osv-apps](https://github.com/cloudius-systems/osv-apps) repo, which is currently added as a submodule to osv.git under `apps/` directory. There is a module for tomcat distribution in apps/tomcat. You can adjust it to your needs or just use the default bundle.
 
 For more information about OSv modules checkout [this](https://github.com/cloudius-systems/osv/wiki/OSv-modules) page.
 
