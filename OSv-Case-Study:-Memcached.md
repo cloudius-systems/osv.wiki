@@ -6,7 +6,7 @@ Memcached is a good case study for OSv for several reasons:
 2. **Memcached makes high demands on the operating system**. It needs to handle a huge of TCP or UDP requests, doing very little processing on each; It needs to manage a lot of memory filled with small objects, and it needs to have as much as possible free memory for the actual data. We believe that OSv is a better operating system for applications on the cloud, so we expect that a "memcached appliance" (VM) in the cloud build on OSv can significantly outperform the traditional Linux-based solution.
 3. The peak throughput (requests-per-second) of a **memcached server is normally limited only by the efficiency of the software** (OS and memcached). It is not limited by unrelated factors like disk speed.
 
-As we show below, the performance of an OSv-based memcached VM is significantly better than what is achievable on a Linux-based VM. The standard memcached performed better on OSv than on Linux (answering 20% more requests per second). But OSv can do even better, by not being bound by the 30 year old Unix networking APIs available on Linux; As we shall show below, we can show an impressive 95% improvement over the Linux+Memcached baseline by writing a memcached server using the lower overhead APIs available in OSv.
+As we show below, the performance of an OSv-based memcached VM is significantly better than what is achievable on a Linux-based VM. The standard memcached performed better on OSv than on Linux (answering 20% more requests per second). But OSv can do even better, by not being bound by the 30 year old Unix networking APIs available on Linux; As we shall show below, we can get **double** the performance of the Linux+Memcached baseline by writing a memcached server using the lower overhead APIs available in OSv.
 
 ## The benchmark
 Memcached's [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt) supports both UDP and TCP. Each has different advantages and disadvantages; TCP is slower but more reliable, UDP is faster but only works for small (packet-sized) requests and responses. When the cached values are small, and request/response loss is acceptable (as is true when we remember that memcached is just a cache), UDP has the potential to provide better performance, and indeed companies like Facebook [report using it](http://www.facebook.com/note.php?note_id=39391378919).
@@ -25,12 +25,11 @@ For a Linux-based memcached VM we took an up-to-date Linux distribution, Fedora 
 When we ran the same version of memcached on OSv, we measured 20% better performance: **166,030**.
 
 ## A Better Memcached for OSv
-A 20% performance improvement is nice, but we set out to demonstrate that it is possible to build a memcached virtual appliance using OSv with performance at least **double** of that of the baseline, still using only a single CPU.
+A 20% performance improvement is nice, but we set out to demonstrate that it is possible to build a memcached virtual appliance using OSv with performance at least **double** that of the baseline, still using only a single CPU.
 
+Some performance can be gained by rewriting memcached more efficiently. We wrote a memcached clone, which supports the subset of the memcached [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt) needed for the benchmark (namely, UDP, and "GET" and "SET" operations). This memcached clone still used the Linux socket APIs, and achieved **214919** requests/sec.
 
-
-
-[protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt)
+That's an impressive 55% improvement over the baseline, but not the end of the story. The socket APIs supported by Linux are great, and have served us well for 30 years, but have numerous overheads that prevent memcached from achieving truely mind-blowing performance. For example, a UDP socket can be used concurrently by multiple threads, so the implementation needs to use a lock to protect it - even if we know that in our application we'll never access the socket from more than one thread. Also, the various layers of the TCP/IP and socket stack are important for a full-featured operating system running a variety of servers, but it only slows down a VM whose single purpose is to provide one single UDP service - memcached.
 
 userspace: 214919
 kernel: 270448.
