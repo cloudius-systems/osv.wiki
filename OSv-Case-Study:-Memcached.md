@@ -31,5 +31,6 @@ Some performance can be gained by rewriting memcached more efficiently. We wrote
 
 That's an impressive 55% improvement over the baseline, but not the end of the story. The socket APIs supported by Linux are great, and have served us well for 30 years, but have numerous overheads that prevent memcached from achieving truely mind-blowing performance. For example, a UDP socket can be used concurrently by multiple threads, so the implementation needs to use a lock to protect it - even if we know that in our application we'll never access the socket from more than one thread. Also, the various layers of the TCP/IP and socket stack are important for a full-featured operating system running a variety of servers, but it only slows down a VM whose single purpose is to provide one single UDP service - memcached.
 
-userspace: 214919
-kernel: 270448.
+So we wrote a new [OSv-specific memcached clone](https://github.com/cloudius-systems/osv/wiki/osv-memcached) which bypasses the socket APIs and most of the TCP/IP stack. This VM achieved **270448** requests per second - **double** the baseline performance.
+
+Our new osv-memcached is still a limited prototype: It currently only supports UDP, only supports "GET" and "SET" commands as required by the benchmark, and is limited to MTU-sized requests and responses (no IP fragmentation). However, we expect that these missing features can be added without sacrificing any of the performance that we've achieved.
