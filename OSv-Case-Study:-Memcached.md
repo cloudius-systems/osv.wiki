@@ -2,7 +2,7 @@
 
 Memcached is a good case study for OSv for several reasons:
 
-1. **Memcached is a real and very popular application**, on both physical servers and the cloud. It is not a toy application or a benchmark.
+1. **Memcached is a real and popular application**, on both physical servers and the cloud. It is not a toy application or a benchmark.
 2. **Memcached makes high demands on the operating system**. It needs to handle a huge number of TCP or UDP requests, doing very little processing on each; It needs to manage a lot of memory filled with small objects, and it needs to have as much as possible free memory for the actual data. We believe that OSv is a better operating system for applications on the cloud, so we expect that a memcached VM ("virtual appliance") built on OSv can significantly outperform the traditional Linux-based VM.
 3. The peak throughput (requests-per-second) of a **memcached server is normally limited only by the efficiency of the software** (OS and memcached). It is not limited by unrelated factors like disk speed.
 
