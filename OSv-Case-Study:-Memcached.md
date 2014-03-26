@@ -22,9 +22,14 @@ The host was <<<>>>>, running the KVM hypervisor and vhost-net, KVM's paravirtua
 ## Unmodified Memcached
 For a Linux-based memcached VM we took an up-to-date Linux distribution, Fedora 20, and its included Linux kernel and memcached server. With this setup, we achieved **138,802** requests per second.
 
-When we ran the same version of memcached on OSv, we measured a somewhat better performance: **166,030**.
+When we ran the same version of memcached on OSv, we measured 20% better performance: **166,030**.
 
 ## A Better Memcached for OSv
+A 20% performance improvement is nice, but we set out to demonstrate that it is possible to build a memcached virtual appliance using OSv with performance at least **double** of that of the baseline, still using only a single CPU.
+
+
+
+
 [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt)
 
 userspace: 214919
