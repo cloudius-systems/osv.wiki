@@ -1,0 +1,16 @@
+##### Case 1: Download VM Image
+Open vSpehere Client, click File -> Deploy OVF Template
+Input following URL:
+```
+http://osv.io/download/OSv-esxi.ova
+```
+Go though wizard by clicking Next button, it will deploy 'osv' instance automatically.
+
+##### Case 2: Build VM Image
+Install [VMware OVF Tool](https://my.vmware.com/en/web/vmware/details?downloadGroup=OVFTOOL350&productId=352) before building image.
+
+Build OSv image by following command:
+```
+$ cd src/osv
+$ make osv.vmdk
+$ scripts/gen-vmx.sh
