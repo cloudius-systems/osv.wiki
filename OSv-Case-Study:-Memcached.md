@@ -34,3 +34,14 @@ That's an impressive 55% improvement over the baseline, but not the end of the s
 So we wrote a new [OSv-specific memcached clone](https://github.com/cloudius-systems/osv/wiki/osv-memcached) which bypasses the socket APIs and most of the TCP/IP stack. This VM achieved a whopping **406,750** requests per second - **3.9** the baseline performance.
 
 Our new osv-memcached is still a limited prototype: It currently only supports UDP, only supports "GET" and "SET" commands as required by the benchmark, and is limited to MTU-sized requests and responses (no IP fragmentation). However, we expect that these missing features can be added without sacrificing any of the performance that we've achieved.
+
+### Setup configuration
+* CPU: single socket, 4 cores Intel(R) Xeon(R) CPU E3-1220 v3 @ 3.10GHz
+* RAM: 32 GB
+* NIC: Mellanox Technologies MT27500 Family (ConnectX-3)
+
+### Benchmark command lines
+* Client: memaslap -s <server IP> -T 3 --concurrency 120 -t 30s --udp
+* Server:
+  * Unmodified memcached: memcached -u root -t 1 -m 5048
+  * Modified memcached: osv-memcached.so -m 5048
