@@ -41,7 +41,7 @@ Our new osv-memcached is still a limited prototype: It currently only supports U
 * NIC: Mellanox Technologies MT27500 Family (ConnectX-3)
 
 ### Benchmark command lines
-* Client: memaslap -s <server IP> -T 3 --concurrency 120 -t 30s --udp
+* Client: `memaslap -s <server IP> -T 3 --concurrency 120 -t 30s --udp`
 * Server:
-  * Unmodified memcached: memcached -u root -t 1 -m 5048
-  * Modified memcached: osv-memcached.so -m 5048
+  * Unmodified memcached: `memcached -u root -t 1 -m 5048`
+  * Modified memcached: `osv-memcached.so -m 5048`
