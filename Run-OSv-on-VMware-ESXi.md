@@ -14,3 +14,8 @@ Build OSv image by following command:
 $ cd src/osv
 $ make osv.vmdk
 $ scripts/gen-vmx.sh
+
+Deploy OSv image by ovftool:
+```
+$ ovftool -ds=<datastore name> build/release/osv.vmx vi://root:password@<ip address>/
+```
