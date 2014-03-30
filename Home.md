@@ -19,13 +19,11 @@ Welcome to the OSv wiki!
 * [[Debugging OSv]]
 * [[Trace analysis|Trace-analysis-using-trace.py]]
 * [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
+* [[Telling the time]]
 
 * Running apps on OSv
   * [[Running compiled code on OSv]]
   * [[Apache Tomcat|Running-Apache-Tomcat]]
-
-### More information for developers
-* [[Telling the time]]
 
 ### Releases
 * [[OSv Release 0.04|OSv-release-0.04]] [download [image](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.qcow2), launch EC2 [AMI](https://github.com/cloudius-systems/osv/wiki/OSv-0.04-EC2-AMI-list) ] 
