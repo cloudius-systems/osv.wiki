@@ -5,14 +5,21 @@ Welcome to the OSv wiki!
 ### Getting Started
 
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
-* [[OSv on EC2]]
-* [[Run OSv on Google Compute Engine]]
+* [[Running OSv on EC2]]
+* [[Running OSv on Google Compute Engine]]
+* [[Running OSv on VirtualBox]]
+* [[Running OSv on VMware ESXi]]
+* [[Running OSv on VMware (Player, Workstation, Fusion)]]
+* [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
+
+###  OSv Advance 
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
 * [[Debugging OSv]]
 * [[Trace analysis|Trace-analysis-using-trace.py]]
 * [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
+
 * Running apps on OSv
   * [[Running compiled code on OSv]]
   * [[Apache Tomcat|Running-Apache-Tomcat]]
