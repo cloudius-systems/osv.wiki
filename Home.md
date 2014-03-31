@@ -4,6 +4,7 @@ Welcome to the OSv wiki!
 
 ### Getting Started
 
+* [[OSv support on Hypervisors and Cloud Providers]]
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
 * [[Running OSv on EC2]]
 * [[Running OSv on Google Compute Engine]]
@@ -12,7 +13,7 @@ Welcome to the OSv wiki!
 * [[Running OSv on VMware (Player, Workstation, Fusion)]]
 * [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
 
-###  OSv Advance 
+###  OSv Advance
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
