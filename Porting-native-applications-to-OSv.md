@@ -30,11 +30,17 @@ scp -P 2222 x.so admin@localhost:/usr/lib/
  
 
 ### Run the application
-Connect to OSv CLI, and simply
+From OSv CLI:
 ```
 [/]% run /usr/lib/x
 ```
-
+If you are running OSv remotely, you can connect to the CLI using SSH:
+````
+ssh admin@192.168.122.89
+admin@localhost's password: 
+[/]% run /usr/lib/x
+````
+Use your real host ip and login/password.
 In the near future, OSv will support REST API for both run time uploading and running application.
 
 ## Create a OSv appliance
