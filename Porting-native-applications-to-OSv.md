@@ -36,7 +36,7 @@ From OSv CLI:
 ```
 If you are running OSv remotely, you can connect to the CLI using SSH:
 ````
-ssh admin@192.168.122.89
+>ssh admin@192.168.122.89
 admin@localhost's password: 
 [/]% run /usr/lib/x
 ````
