@@ -1,4 +1,4 @@
-There are two way to run a native app on OSv:
+There are two way to run a native (e.g. C/C++) app on OSv:
 * Upload and call it on run time
 * Create a "precooked" appliance of OSv and the application
 
