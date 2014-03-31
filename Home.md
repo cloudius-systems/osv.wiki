@@ -28,6 +28,7 @@ Welcome to the OSv wiki!
 * Running apps on OSv
   * [[Running compiled code on OSv]]
   * [[Apache Tomcat|Running-Apache-Tomcat]]
+  * [[osv-memcached|osv-memcached]]
   * [[OSv modules]]
 
 ### Releases
