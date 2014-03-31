@@ -1,5 +1,11 @@
 [Memcached](http://memcached.org/) is a popular in-memory key-value store. It is used by many high-profile Web-sites to cache results of database queries and prepared page sections, to significantly boost these sites' performance.
 
+An unmodified memcached on OSv was able to handle about 20% more requests per second than the same memcached version on Linux.  A modified memcached, designed to use OSv-specific network APIs, had nearly four times the throughput.
+
+<img src="https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0ArcF3GCoRwFrdHdqdFgwRWJGY3FmZlVSbTExZFBKWmc&oid=2&zx=l8qch0b4ej0z" />
+
+## Introduction to memcached
+
 Memcached is a good case study for OSv for several reasons:
 
 1. **Memcached is a real and popular application**, on both physical servers and the cloud. It is not a toy application or a benchmark.
