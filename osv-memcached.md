@@ -1,5 +1,5 @@
 ## Abstract
-osv-memcached application is a pilot that demonstrates the power of OSv in regard of bypassing the OS layers.
+**osv-memcached** application is a pilot that demonstrates the power of OSv in regard of bypassing the OS layers.
 It partially implements the memcache protocol by connecting to the FreeBSD PF hook and handling the memcache requests.
 ## Currently supported
 * UDP protocol only.
@@ -12,19 +12,22 @@ It partially implements the memcache protocol by connecting to the FreeBSD PF ho
 1. Get OSv: 
     * git clone https://github.com/cloudius-systems/osv.git
     * Follow the instructions in osv/README.md
-    * Build the osv-memcached image: 
+    * Build the **osv-memcached** image: 
 
 `make image=osv-memcached`
 
 ## How to run the memcached server
-By default the size of the data cache is set to 1GB. 
-One may change it with -m <cache max size in MB> option.
+**osv-memcached** server will use all available memory in the Guest. It will shrink the cache if Guest runs out of memory (for any reason).
 
-For example, to run a single vCPU OSv instance with 4GB memory and memcached data cache size of 2GB one may run the following command:
+It will free the least recently used entries first. 
 
-`sudo ./scripts/run.py -n -v -V  -c1 -m4G -e "/tools/osv-memcached.so -m 2048"`
+The shrinking will be triggered by the OSv's `memory::shrinker` framework, which invokes shrinking of all registered agents (*osv-memcached* is one of them) when the amount of free memory in the system falls below some threshold.
 
-After that one may run any memcache client he/she wants under the described above limitations.
+For example, to run a single vCPU OSv instance with 4GB memory one may run the following command:
+
+`sudo ./scripts/run.py -n -v -V  -c1 -m4G -e "/tools/osv-memcached.so"`
+
+After that one may run any memcache client he/she wants.
 For example one may use **memaslap** benchmark:
 
 `memaslap -s <server IP> -T 3 --concurrency 120 -t 5s --udp`
