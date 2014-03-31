@@ -18,6 +18,16 @@ You will need to:
 ##### Upload an image to OSv file system:
 You can use standard [SCP](http://en.wikipedia.org/wiki/Secure_copy) to upload the file over SSH
 Upload the library, and any additional libraries it depend on to /usr/lib/ 
+```
+scp x.so admin@host:/usr/lib/
+```
+Use your real host ip and login/password.
+
+If and only if you are running OSv locally and without a network bridge, you can take advantage of the port forwarding:
+```
+scp -P 2222 x.so admin@localhost:/usr/lib/
+```
+ 
 
 ### Run the application
 Connect to OSv CLI, and simply
