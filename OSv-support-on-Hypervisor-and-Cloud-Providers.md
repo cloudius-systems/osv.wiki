@@ -3,11 +3,11 @@
 
 HV                 | Fully Functional | Experimental | More information
 -------------------|--------------|----------------------|-----------------
-KVM                |     V        |                     |
-Xen                |     V        |                     |
-VMWare Workstation |              |         V           |
-VMWare ESXi        |              |         V           |
-VirtualBox         |              |         V           |
+KVM                |     V        |                     |  [[Running OSv image under KVM/QEMU]]
+Xen                |     V        |                     |  [[Running OSv on Xen]]
+VMWare Workstation |              |         V           |  [[Running OSv on VMware (Player, Workstation, Fusion)]]
+VMWare ESXi        |              |         V           |  [[Running OSv on VMware ESXi]]
+VirtualBox         |              |         V           | [[Running OSv on VirtualBox]]
 
 
 
@@ -16,5 +16,5 @@ VirtualBox         |              |         V           |
 
 Cloud Providers    | Fully Functional | Experimental | More information
 -------------------|--------------|----------------------|-----------------
-EC2                |     V        |                     |
-GCE                |              |         V           |
+EC2                |     V        |                     | [[Running OSv on EC2]]
+GCE                |              |         V           | [[Running OSv on Google Compute Engine]]
