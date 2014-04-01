@@ -1,5 +1,5 @@
 ### EC2 modes of operation ###
-Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV), and Hardware assisted Virtualization (HVM). PV is a work in progress, and actually [quite exciting to work with](https://github.com/cloudius-systems/osv) but it currently cannot boot. You are welcome to help by [Forking us on github](https://github.com/cloudius-systems/osv) Here, we will tell you how to run HVM images.
+Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV), and Hardware assisted Virtualization (HVM). PV is a work in progress, and actually [quite exciting to work with](https://github.com/cloudius-systems/osv) but it currently cannot boot. You are welcome to help by [Forking us on github](https://github.com/cloudius-systems/osv). Here, we will tell you how to run HVM images.
 
 ### Preparation of HVM Images ###
 However possible to run native Linux HVM images, it is a lot easier to adapt Microsoft Windows images, which is what we do. You can build your own custom OSv image and upload it into EC2, merely replacing the disk of a Windows VM with an OSv disk. Instructions on how to do this will be available soon.
