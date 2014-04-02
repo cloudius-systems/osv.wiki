@@ -8,6 +8,7 @@ Unzip OSv-vmw.zip, open VMware and import osv.vmx.
 ##### Case 2: Build VM Image
 ```
 $ cd src/osv
+$ make image=default
 $ make osv.vmdk
 $ scripts/gen-vmx.sh
 ```
