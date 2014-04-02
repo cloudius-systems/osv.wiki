@@ -1,5 +1,4 @@
-
-On Mac OS
+**On Mac OS**
 
 1) Install required packages
 ```
@@ -15,7 +14,7 @@ $ source  $HOME/.profile
 ```
 $ go get github.com/cloudius-systems/capstan/capstan
 ```
-On Linux
+**On Linux**
 
 1) Install required packages
 More packages can be found here: http://code.google.com/p/go/downloads/list
