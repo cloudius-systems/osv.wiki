@@ -5,7 +5,7 @@ HV                 | Fully Functional | Experimental | More information
 -------------------|--------------|----------------------|-----------------
 KVM                |     V        |                     |  [[Running OSv image under KVM/QEMU]]
 Xen                |     V        |                     |  [[Running OSv on Xen]]
-VMWare Workstation |              |         V           |  [[Running OSv on VMware (Player, Workstation, Fusion)]]
+VMWare Workstation |              |         V           |  [[Running OSv on VMware Workstation, Fusion and Player]]
 VMWare ESXi        |              |         V           |  [[Running OSv on VMware ESXi]]
 VirtualBox         |              |         V           | [[Running OSv on VirtualBox]]
 
