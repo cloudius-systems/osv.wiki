@@ -209,8 +209,9 @@ $ scripts/run.py -H -e --trace=vfs_pwritev* --trace=sched_wait* --trace-backtrac
 
 The `vfs_pwritev*` tracepoints will be needed later to investigate latency of writes.
 
-After the test is done save trace as `trace` and run `trace.py` on it like this:
+After the test is done execute:
 ```sh
+$ trace extract
 $ trace prof-wait -g thread
 ```
 
