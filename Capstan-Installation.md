@@ -17,7 +17,8 @@ $ go get github.com/cloudius-systems/capstan/capstan
 **On Linux**
 
 1) Install required packages
-More packages can be found here: http://code.google.com/p/go/downloads/list
+
+Note: More go packages can be found [here](http://code.google.com/p/go/downloads/list): 
 ```
 $ wget http://go.googlecode.com/files/go1.2.1.linux-amd64.tar.gz
 $ sudo tar -C /usr/local -xzf go1.2.1.linux-amd64.tar.gz
