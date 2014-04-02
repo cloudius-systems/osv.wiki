@@ -10,7 +10,7 @@ Welcome to the OSv wiki!
 * [[Running OSv on Google Compute Engine]]
 * [[Running OSv on VirtualBox]]
 * [[Running OSv on VMware ESXi]]
-* [[Running OSv on VMware Workstation, Fusion and Player)]]
+* [[Running OSv on VMware Workstation, Fusion and Player]]
 * [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
 
 ###  OSv Advance
