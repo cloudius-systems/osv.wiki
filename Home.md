@@ -13,19 +13,16 @@ Welcome to the OSv wiki!
 * [[Running OSv on VMware Workstation, Fusion and Player]]
 * [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
 
-###  OSv Advance
+###  Developing and deploying with OSv
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
-* [[Debugging OSv]]
 * [[Connecting with SSH]]
-* [[Trace analysis|Trace-analysis-using-trace.py]]
-* [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
 * [[Telling the time]]
 * [[OSv Linux ABI Compatibility]]
 * [[ZFS]]
 
-* Running apps on OSv
+### Running applications on OSv
   * [[Running compiled code on OSv]]
   * [[Apache Tomcat|Running-Apache-Tomcat]]
   * [[Running osv-memcached|osv-memcached]]
@@ -38,6 +35,9 @@ Welcome to the OSv wiki!
 ### Case Studies
 * [[OSv Case Study: Memcached]]
 
-### Troubleshooting
+### Troubleshooting 
 
+* [[Trace analysis|Trace-analysis-using-trace.py]]
+* [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
+* [[Debugging OSv]]
 * [[Troubleshooting]]
