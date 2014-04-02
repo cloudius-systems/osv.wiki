@@ -50,4 +50,4 @@ Our new osv-memcached is still a limited prototype: It currently only supports U
 * Client: `memaslap -s <server IP> -T 3 --concurrency 120 -t 30s --udp`
 * Server:
   * Unmodified memcached: `memcached -u root -t 1 -m 5048`
-  * Modified memcached: `osv-memcached.so -m 5048`
+  * Modified memcached: `osv-memcached.so`
