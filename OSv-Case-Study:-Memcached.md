@@ -46,7 +46,7 @@ Unmodified **memcached** server uses a static limitation for maximum memory cons
 
 **osv-memcached** uses another approach: it utilizes all available memory in the Guest and may shrink the cache if Guest runs out of memory (for any reason).
 
-The LRU shrinking will be triggered by the OSv's `memory::shrinker` framework, which invokes shrinking of all registered agents (**osv-memcached** is one of them) when the amount of free memory in the system falls below some threshold and requests them to free some amount of memory (the needed memory amount is a part of the framework request towards the agent).
+The LRU shrinking will be triggered by the OSv's `memory::shrinker` framework, which invokes shrinking of all registered agents (**osv-memcached** is one of them) when the amount of free memory in the system falls below some threshold and requests them to free some amount of memory (the needed memory amount is a part of a framework request towards the agent).
 
 This way the **osv-memcached** will use the maximum amount of memory available in the Guest at the specific moment and is able to release the required amount of its memory back to the OSv when OSv needs it (e.g. for some other cache, ARC of ZFS).
 
