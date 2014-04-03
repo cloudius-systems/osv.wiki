@@ -2,7 +2,7 @@
 
 An unmodified memcached on OSv was able to handle about 20% more requests per second than the same memcached version on Linux.  A modified memcached, designed to use OSv-specific network APIs, had nearly four times the throughput.
 
-<img src="https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0Amar9jy_U0LvdGU0YXZ6SzdCdWdOUUp0UHYxbW1JN0E&oid=1&zx=vdulg69g2r3"/>
+<img src="https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0Amar9jy_U0LvdGU0YXZ6SzdCdWdOUUp0UHYxbW1JN0E&oid=1&zx=au6o7ye2e94h"/>
 
 ## Introduction to memcached
 
@@ -41,14 +41,14 @@ So we wrote a new [OSv-specific memcached clone](https://github.com/cloudius-sys
 
 Our new **osv-memcached** is still a limited prototype: It currently only supports UDP, only supports "GET" and "SET" commands as required by the benchmark, and is limited to MTU-sized requests and responses (no IP fragmentation). However, we expect that these missing features can be added without sacrificing any of the performance that we've achieved.
 
-### Guest memory consumption
+### Automatic memory management
 Unmodified **memcached** server uses a static limitation for maximum memory consumption: -m parameter. This way one can't optimally utilize the memory available in the Guest in every possible situation since it will either use less than available (when Guest has a lot of free memory) or may cause Guest to become sluggish since it runs out of memory and a lot of memory is consumed by the **memcached**.
 
 **osv-memcached** uses another approach: it utilizes all available memory in the Guest and may shrink the cache if Guest runs out of memory (for any reason).
 
-It will free the least recently used entries first.
+The LRU shrinking will be triggered by the OSv's `memory::shrinker` framework, which invokes shrinking of all registered agents (**osv-memcached** is one of them) when the amount of free memory in the system falls below some threshold and requests them to free some amount of memory (the needed memory amount is a part of the framework request towards the agent).
 
-The shrinking will be triggered by the OSv's `memory::shrinker` framework, which invokes shrinking of all registered agents (**osv-memcached** is one of them) when the amount of free memory in the system falls below some threshold.
+This way the **osv-memcached** will use the maximum amount of memory available in the Guest at the specific moment and is able to release the required amount of its memory back to the OSv when OSv needs it (e.g. for some other cache, ARC of ZFS).
 
 ## KVM
 ### Setup configuration
