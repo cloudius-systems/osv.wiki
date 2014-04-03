@@ -2,7 +2,7 @@
 
 An unmodified memcached on OSv was able to handle about 20% more requests per second than the same memcached version on Linux.  A modified memcached, designed to use OSv-specific network APIs, had nearly four times the throughput.
 
-<img src="https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0ArcF3GCoRwFrdHdqdFgwRWJGY3FmZlVSbTExZFBKWmc&oid=2&zx=l8qch0b4ej0z" />
+<img src="https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0Amar9jy_U0LvdGU0YXZ6SzdCdWdOUUp0UHYxbW1JN0E&oid=1&zx=vdulg69g2r3"/>
 
 ## Introduction to memcached
 
@@ -33,14 +33,24 @@ When we ran the same version of memcached on OSv, we measured 20% better perform
 ## A Better Memcached for OSv
 A 20% performance improvement is nice, but we set out to demonstrate that it is possible to build a memcached virtual appliance using OSv with performance at least **double** that of the baseline, still using only a single CPU.
 
-Some performance can be gained by rewriting memcached more efficiently. We wrote a memcached clone, which supports the subset of the memcached [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt) needed for the benchmark (namely, UDP, and "GET" and "SET" operations). This memcached clone still used the Linux socket APIs, and achieved **161,740** requests/sec.
+Some performance can be gained by rewriting memcached more efficiently. We wrote a memcached clone, which supports the subset of the memcached [protocol](https://github.com/memcached/memcached/blob/master/doc/protocol.txt) needed for the benchmark (namely, UDP, and "GET" and "SET" operations). Only by this change we've already succeeded to gain about 55% on top of KVM HV.
 
-That's an impressive 55% improvement over the baseline, but not the end of the story. The socket APIs supported by Linux are great, and have served us well for 30 years, but have numerous overheads that prevent memcached from achieving truely mind-blowing performance. For example, a UDP socket can be used concurrently by multiple threads, so the implementation needs to use a lock to protect it - even if we know that in our application we'll never access the socket from more than one thread. Also, the various layers of the TCP/IP and socket stack are important for a full-featured operating system running a variety of servers, but it only slows down a VM whose single purpose is to provide one single UDP service - memcached.
+That's an impressive improvement over the baseline, but not the end of the story. The socket APIs supported by Linux are great, and have served us well for 30 years, but have numerous overheads that prevent memcached from achieving truely mind-blowing performance. For example, a UDP socket can be used concurrently by multiple threads, so the implementation needs to use a lock to protect it - even if we know that in our application we'll never access the socket from more than one thread. Also, the various layers of the TCP/IP and socket stack are important for a full-featured operating system running a variety of servers, but it only slows down a VM whose single purpose is to provide one single UDP service - memcached.
 
 So we wrote a new [OSv-specific memcached clone](https://github.com/cloudius-systems/osv/wiki/osv-memcached) which bypasses the socket APIs and most of the TCP/IP stack. This VM achieved a whopping **406,750** requests per second - **3.9** the baseline performance.
 
-Our new osv-memcached is still a limited prototype: It currently only supports UDP, only supports "GET" and "SET" commands as required by the benchmark, and is limited to MTU-sized requests and responses (no IP fragmentation). However, we expect that these missing features can be added without sacrificing any of the performance that we've achieved.
+Our new **osv-memcached** is still a limited prototype: It currently only supports UDP, only supports "GET" and "SET" commands as required by the benchmark, and is limited to MTU-sized requests and responses (no IP fragmentation). However, we expect that these missing features can be added without sacrificing any of the performance that we've achieved.
 
+### Guest memory consumption
+Unmodified **memcached** server uses a static limitation for maximum memory consumption: -m parameter. This way one can't optimally utilize the memory available in the Guest in every possible situation since it will either use less than available (when Guest has a lot of free memory) or may cause Guest to become sluggish since it runs out of memory and a lot of memory is consumed by the **memcached**.
+
+**osv-memcached** uses another approach: it utilizes all available memory in the Guest and may shrink the cache if Guest runs out of memory (for any reason).
+
+It will free the least recently used entries first.
+
+The shrinking will be triggered by the OSv's `memory::shrinker` framework, which invokes shrinking of all registered agents (**osv-memcached** is one of them) when the amount of free memory in the system falls below some threshold.
+
+## KVM
 ### Setup configuration
 * CPU: single socket, 4 cores Intel(R) Xeon(R) CPU E3-1220 v3 @ 3.10GHz
 * RAM: 32 GB
@@ -51,3 +61,21 @@ Our new osv-memcached is still a limited prototype: It currently only supports U
 * Server:
   * Unmodified memcached: `memcached -u root -t 1 -m 5048`
   * Modified memcached: `osv-memcached.so`
+
+## Google Cloud Engine (GCE)
+We wanted to see how **osv-memcached** performs in other virtualization environments. We started with GCE.
+### Setup configuration
+We used the following instances for testing:
+* For running `memaslap`: **n1-standard-8**: 30GB RAM, 8vCPUs. We installed a Debian 7.4 Linux on it.
+* For running memcached servers: **n1-standard-1**: 3.8GB RAM, 1vCPU
+
+### The results
+* Fedora 20 with unmodified memcached: **37696**
+* OSv with unmodified memcached: **46891** (+20%)
+* OSv with osv-memcached: **78278** (+105%)
+
+#### Note
+* Naturally we couldn't control the affinity of the HV threads in GCE thus we couldn't get the same level of performance as with KVM where we completely controlled the affinities of the above and prevented (as much as possible) the physical CPU to be a bottle-neck in this CPU-hungry benchmark.
+* Since the networking latency in GCE are (naturally) higher than in our back-to-back setup we used greater value for `memslap`'s --concurency parameter. We've found that 360 gave the best numbers for 3 threads. Thus the final command line that was used was
+`memaslap -s <server IP> -T 3 --concurrency 360 -t 30s --udp`
+* To get the best networking performance we used internal IPs for testing. 
