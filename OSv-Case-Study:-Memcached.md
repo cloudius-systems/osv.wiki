@@ -2,7 +2,7 @@
 
 An unmodified memcached on OSv was able to handle about 20% more requests per second than the same memcached version on Linux.  A modified memcached, designed to use OSv-specific network APIs, had nearly four times the throughput.
 
-<img src="https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0Amar9jy_U0LvdGU0YXZ6SzdCdWdOUUp0UHYxbW1JN0E&oid=1&zx=ndyamt2bb44v"/>
+![](https://docs.google.com/a/cloudius-systems.com/spreadsheet/oimg?key=0Amar9jy_U0LvdGU0YXZ6SzdCdWdOUUp0UHYxbW1JN0E&oid=1&zx=ndyamt2bb44v)
 
 ## Introduction to memcached
 
