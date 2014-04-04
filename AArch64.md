@@ -9,18 +9,16 @@ Command line arguments are passed to main, a welcome string is displayed, and th
 
 You can find a 32bit [ :-( needs multilib ] crosscompiler from Linaro, in particular the package
 
-gcc-linaro-aarch64-linux-gnu-4.8-2013.12_linux, which is not distro-specific [ :-) ], and includes all tools needed.
+gcc-linaro-aarch64-linux-gnu-4.8-2013.12_linux, which is not distro-specific [ :-) ], and includes all tools needed for building.
 
+[http://releases.linaro.org/13.12/components/toolchain/binaries](http://releases.linaro.org/13.12/components/toolchain/binaries)
 
-
-
-For debugging purposes, a standalone gdb package for target AAarch64 can be also downloaded from the Linaro web site, although there is very little that can currently be done with gdb.
-
-For the root filesystem for AArch64, a good option is the Linaro LEG Image
+For the host root filesystem for AArch64, a good option is the Linaro LEG Image
 
 linaro-image-leg-java-genericarmv8-20131215-598.rootfs.tar.gz
 
-http://www.linaro.org/downloads/
+[http://releases.linaro.org/13.12/openembedded/aarch64/](http://releases.linaro.org/13.12/openembedded/aarch64/)
+
 
 ------------------------------
 Crosscompiler Tools for Ubuntu
