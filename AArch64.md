@@ -5,6 +5,35 @@ These are some brief instructions about how to cross-compile OSv's loader.img (v
 At the time of writing this, the available functionality is minimal: the loader image boots, minimal exception vectors are installed, the minimal kernel ELF dynamic relocations needed are done, tls is set up and the many constructors required to initialize the machine, the kernel, and the C++ runtime are run.
 Command line arguments are passed to main, a welcome string is displayed, and the system halts.
 
+## Crosscompiler Tools and Host Image from Linaro
+
+You can find a 32bit [ :-( needs multilib ] crosscompiler from Linaro, in particular the package
+
+gcc-linaro-aarch64-linux-gnu-4.8-2013.12_linux, which is not distro-specific [ :-) ], and includes all tools needed.
+
+
+
+
+For debugging purposes, a standalone gdb package for target AAarch64 can be also downloaded from the Linaro web site, although there is very little that can currently be done with gdb.
+
+For the root filesystem for AArch64, a good option is the Linaro LEG Image
+
+linaro-image-leg-java-genericarmv8-20131215-598.rootfs.tar.gz
+
+http://www.linaro.org/downloads/
+
+------------------------------
+Crosscompiler Tools for Ubuntu
+------------------------------
+
+For Ubuntu there are AArch64 crosscompilers available in the official
+repositories as well e..g packages
+
+g++-4.8-aarch64-linux-gnu
+gcc-4.8-aarch64-linux-gnu
+
+
+
 ## Environment Variables for make
 
 In addition to the general requirements (see [README.md](https://github.com/cloudius-systems/osv/blob/master/README.md)),
