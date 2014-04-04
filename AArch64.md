@@ -49,6 +49,20 @@ If you are skipping the user space initialization via something like init=/bin/s
 /sbin/udhcpc eth0
 ```
 
+## Preparing the guest: External dependencies
+
+The external dependencies are still not bolted in as a git submodule.
+Therefore you will need to manually fetch:
+
+[https://github.com/hw-claudio/osv_external_aarch64](https://github.com/hw-claudio/osv_external_aarch64)
+
+and for example symlink to that material from the external directory as **aarch64**. For example:
+
+```
+cd ~/osv/external
+ln -s ~/osv_external_aarch64 aarch64
+```
+
 ## Preparing the guest: Environment Variables for make
 
 In addition to the general requirements for building OSv (see [README.md](https://github.com/cloudius-systems/osv/blob/master/README.md)),
