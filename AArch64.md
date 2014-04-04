@@ -31,18 +31,22 @@ In addition to the general requirements (see [README.md](https://github.com/clou
 note that the simple build system recognizes the **CROSS_PREFIX**
 environment variable, and looks for the following build tools:
 
-> CXX=$(CROSS_PREFIX)g++
-> CC=$(CROSS_PREFIX)gcc
-> LD=$(CROSS_PREFIX)ld
-> STRIP=$(CROSS_PREFIX)strip
-> OBJCOPY=$(CROSS_PREFIX)objcopy
-> HOST_CXX=g++
+```
+CXX=$(CROSS_PREFIX)g++
+CC=$(CROSS_PREFIX)gcc
+LD=$(CROSS_PREFIX)ld
+STRIP=$(CROSS_PREFIX)strip
+OBJCOPY=$(CROSS_PREFIX)objcopy
+HOST_CXX=g++
+```
 
 At the beginning of the build process, look for this message:
 
-> build.mk:
-> build.mk: building arch=aarch64, override with ARCH env
-> build.mk:
+```
+build.mk:
+build.mk: building arch=aarch64, override with ARCH env
+build.mk:
+```
 
 If the message does not say **arch=aarch64**, the crosscompiler could not be found or run correctly.
 In this case, check the **CROSS_PREFIX** variable,
