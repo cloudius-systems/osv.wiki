@@ -1,10 +1,6 @@
-# AArch64 Port
+The AArch64 Port of OSv has been started, initially targeting the QEMU [Mach-virt](http://git.qemu.org/?p=qemu.git;a=blob;f=hw/arm/virt.c) platform, running on the [ARM Foundation Model v8](http://www.arm.com/products/tools/models/fast-models/foundation-model.php).
 
-The AArch64 Port of OSv has been started, initially targeting the QEMU Mach-virt
-platform, running on the ARM Foundation Model v8.
-
-These are some brief instructions about how to cross-compile OSv's
-loader.img (very incomplete still) on an X86-64 build host machine.
+These are some brief instructions about how to cross-compile OSv's loader.img (very incomplete still) on an X86-64 build host machine.
 
 At the time of writing this, the available functionality is minimal: the loader image boots, minimal exception vectors are installed, the minimal kernel ELF dynamic relocations needed are done, tls is set up and the many constructors required to initialize the machine, the kernel, and the C++ runtime are run.
 Command line arguments are passed to main, a welcome string is displayed, and the system halts.
