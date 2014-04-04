@@ -19,18 +19,10 @@ linaro-image-leg-java-genericarmv8-20131215-598.rootfs.tar.gz
 
 [http://releases.linaro.org/13.12/openembedded/aarch64/](http://releases.linaro.org/13.12/openembedded/aarch64/)
 
-
-------------------------------
-Crosscompiler Tools for Ubuntu
-------------------------------
+## Crosscompiler Tools for Ubuntu
 
 For Ubuntu there are AArch64 crosscompilers available in the official
-repositories as well e..g packages
-
-g++-4.8-aarch64-linux-gnu
-gcc-4.8-aarch64-linux-gnu
-
-
+repositories as well. Packages are named **g++-4.8-aarch64-linux-gnu** and **gcc-4.8-aarch64-linux-gnu**.
 
 ## Environment Variables for make
 
