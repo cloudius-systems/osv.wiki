@@ -7,9 +7,9 @@ Command line arguments are passed to main, a welcome string is displayed, and th
 
 ## Crosscompiler Tools and Host Image from Linaro
 
-You can find a 32bit [ :-( needs multilib ] crosscompiler from Linaro, in particular the package
+You can find a 32bit (needs multilib :worried:) crosscompiler from Linaro, in particular the package
 
-**gcc-linaro-aarch64-linux-gnu-4.8-2013.12_linux**, which is not distro-specific [ :-) ], and includes all tools needed for building.
+**gcc-linaro-aarch64-linux-gnu-4.8-2013.12_linux**, which is not distro-specific :smiley:, and includes all tools needed for building.
 
 [http://releases.linaro.org/13.12/components/toolchain/binaries](http://releases.linaro.org/13.12/components/toolchain/binaries)
 
