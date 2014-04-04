@@ -6,6 +6,9 @@ platform, running on the ARM Foundation Model v8.
 These are some brief instructions about how to cross-compile OSv's
 loader.img (very incomplete still) on an X86-64 build host machine.
 
+At the time of writing this, the available functionality is minimal: the loader image boots, minimal exception vectors are installed, the minimal kernel ELF dynamic relocations needed are done, tls is set up and the many constructors required to initialize the machine, the kernel, and the C++ runtime are run.
+Command line arguments are passed to main, a welcome string is displayed, and the system halts.
+
 ## Environment Variables for make
 
 In addition to the general requirements (see [README.md](https://github.com/cloudius-systems/osv/blob/master/README.md)),
