@@ -24,9 +24,34 @@ For the host root filesystem for AArch64, a good option is the Linaro LEG Image
 For Ubuntu there are AArch64 crosscompilers available in the official
 repositories as well. Packages are named **g++-4.8-aarch64-linux-gnu** and **gcc-4.8-aarch64-linux-gnu**.
 
-## Environment Variables for make
+## Preparing the AArch64 Host
 
-In addition to the general requirements (see [README.md](https://github.com/cloudius-systems/osv/blob/master/README.md)),
+You will need to have or build an AArch64 linux kernel for the Host, which will be run on top of the Foundation v8 Model.
+In addition to that, you will need the bootwrapper, which you can get from:
+
+[http://git.kernel.org/pub/scm/linux/kernel/git/cmarinas/boot-wrapper-aarch64.git](http://git.kernel.org/pub/scm/linux/kernel/git/cmarinas/boot-wrapper-aarch64.git)
+
+Use the **foundation-v8.dts**, and my suggestion is to use nfsroot to mount the root filesystem (the linaro LEG image). The boot wrapper takes as input the linux kernel **Image** and produces **linux-system.axf**, which will be the input for the Foundation Model.
+
+## Running ARMv8 Foundation Model
+
+Start the Foundation model:
+
+```
+./Foundation_v8 --image=linux-system.axf --cores=1 --network=nat --network-nat-ports=1234=1234
+```
+
+The latter option will expose the 1234 port on the host side to the same port number in the guest running inside the model. You can add additional mappings as desired/needed.
+
+If you are skipping the user space initialization via something like init=/bin/sh for speedup (edit the bootwrapper Makefile), in Foundation model you might need to run:
+
+```
+/sbin/udhcpc eth0
+```
+
+## Preparing the guest: Environment Variables for make
+
+In addition to the general requirements for building OSv (see [README.md](https://github.com/cloudius-systems/osv/blob/master/README.md)),
 
 note that the simple build system recognizes the **CROSS_PREFIX**
 environment variable, and looks for the following build tools:
@@ -53,34 +78,7 @@ In this case, check the **CROSS_PREFIX** variable,
 or the compiler binary name if it's not canonical (do you need to add a symlink for example from g++-4.8.3 to g++ ?).
 As a last resort, you can manually override all the tools using environment variables for each one of them.
 
-## Running ARMv8 Foundation Model
-
-In ARMv8 Foundation model it would be possible to debug the guest kernel
-via the following setup:
-
-1. Start Foundation model with options
-
---network=nat --network-nat-ports=1234=1234
-
-The latter option will expose the gdb port used by QEMU on the host side
-(default port 1234) to the same port number in the guest running inside
-the model.
-
-2. If you are skipping the user space initialization via something like
-init=/bin/sh for speedup, in Foundation model you will need to run at least:
-
-/sbin/udhcpc eth0
-
-3. In Foundation model start qemu-system-aarch64 with the -s -S options
-
-4. On the host side, open gdb in a new terminal window and attach to the
-guest kernel with the command:
-
-target remote :1234
-
-This is not currently functional due to unimplemented support in
-KVM/QEMU.
-
----
+```
 Jani Kokkonen <jani.kokkonen@huawei.com>
 Claudio Fontana <claudio.fontana@huawei.com>
+```
