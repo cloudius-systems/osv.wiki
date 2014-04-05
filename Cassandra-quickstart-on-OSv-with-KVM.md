@@ -19,6 +19,8 @@ By default, you will get a QCOW2 image at `build/release/usr.img`. **Important: 
 
 Java and Cassandra configuration are in the file `apps/cassandra/start-cassandra` in the OSv repo.  You can modify the defaults there.
 
+(You may need to [edit the -Xss option](https://groups.google.com/forum/#!topic/osv-dev/akjWqf8-wBM) in start-cassandra if it hasn't been fixed in the version you have.)
+
 ### 3. Start Cassandra
 
 Run the startup script:
