@@ -2,7 +2,7 @@
 Open vSpehere Client, click File -> Deploy OVF Template
 Input following URL:
 ```
-http://osv.io/download/OSv-esxi.ova
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.esx.ova
 ```
 Go though wizard by clicking Next button, it will deploy 'osv' instance automatically.
 
