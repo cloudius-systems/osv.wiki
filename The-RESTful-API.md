@@ -1,3 +1,4 @@
+## Overview
 ### Introduction
 The RESTfull API is a machine-friendly alternative for using the shell. Request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and results are returned in JSON format.
 
@@ -11,7 +12,9 @@ A call to ` curl -X POST  http://192.168.122.89:8000/os/shutdown` will shotdown 
 
 The API is break into json files by their related content (os, java, files). Many languages support the Swagger definition format, and can use that definition to automatically create a client from it.
 ### Using the Swagger-UI
-The [Swagger-UI](https://github.com/cloudius-systems/swagger-ui) is a part of the Swagger project and creates a web-based GUI from the swagger definition. An example of the latest API definition with the Swagger-UI can be found 
+The [Swagger-UI](https://github.com/cloudius-systems/swagger-ui) is a part of the Swagger project and creates a web-based GUI from the swagger definition. An example of the latest API definition with the Swagger-UI can be found here:
 http://osv.io/api/swagger-ui/dist/index.html
 
-### Adding an API implementation
+## Adding an API implementation
+### Using a route 
+### Starting from a Swagger definition
