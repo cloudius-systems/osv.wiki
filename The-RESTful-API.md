@@ -1,4 +1,3 @@
-# The RESTful API
 ### Introduction
 The RESTfull API is an machine-friendly alternative for using the shell. Request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and results are returned in JSON format.
 
