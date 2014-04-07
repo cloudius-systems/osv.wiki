@@ -21,6 +21,8 @@ The httpserver located under the mgmt sub-module handle the different API reques
 ### handler - An Implementation
 An implementation is a class inherit from handler_base (see handlers.hh) that implements the `handle` method. There are two options to create such an implementation by inherit directly or by using lambda function
 #### Implementation by inherit handler_base
+The following handler, uses two parameters a path parameter called str and a query parameters called str1 and return the string concatenated. If a string is missing or empty an error will be returned.
+ 
     class my_handler : public handler_base {
     public:
         bool handle(const std::string& path, parameters* parts,
@@ -37,6 +39,8 @@ An implementation is a class inherit from handler_base (see handlers.hh) that im
         }
     };
 
+Note the use of path parameter in `(*parts)["str"]` query parameter in `req.get_query_param("str1");` and the use of exception to return an error.
 
+All panhandled exception will be caught by the server and will result in a 500 result. Throwing the not_found_exception will result in a 404 reply.
 ### Using a route 
 ### Starting from a Swagger definition
