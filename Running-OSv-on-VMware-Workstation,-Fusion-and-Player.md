@@ -1,5 +1,5 @@
 ##### Case 1: Download OSv Image
-[Click here](http://osv.io/download/OSv-vmw.zip) to download image.
+[Click here](http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.vmw.zip) to download image.
 
 Unzip OSv-vmw.zip, open VMware and import osv.vmx.
 
