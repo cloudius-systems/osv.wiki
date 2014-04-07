@@ -21,22 +21,20 @@ The httpserver located under the mgmt sub-module handle the different API reques
 ### handler - An Implementation
 An implementation is a class inherit from handler_base (see handlers.hh) that implements the `handle` method. There are two options to create such an implementation by inherit directly or by using lambda function
 #### Implementation by inherit handler_base
-    class function_handler : public handler_base {
+    class my_handler : public handler_base {
     public:
-
-        function_handler(const std::function<std::string(const_req req)> & f_handle,
-                         const std::string& type)
-            : f_handle(f_handle)
-            , type(type)
-        {
-        }
-
         bool handle(const std::string& path, parameters* parts,
                     const http::server::request& req, http::server::reply& rep)
-        override;
-
-        std::function<std::string(const_req req)> f_handle;
-        std::string type;
+        override {
+            auto str = (*parts)["str"]
+            auto str1 = req.get_query_param("str1");
+            if (str1 == "") {
+               throw bad_param_exception("missing mandatory parameters");
+            }
+            rep.content.append(str + str1);
+            set_headers(rep, "txt");
+            return true;
+        }
     };
 
 
