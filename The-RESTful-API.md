@@ -90,6 +90,25 @@ From the init method call the auto generated init method for the os.json it will
 
 Now you can use the `add_path` method that uses the nickname of the operation, `routes.add_path("getOSversion", handler);`
 
+##### Using the Json objects
+The code generation also define any object that is placed under the models section in the swagger definition file. 
+
+For example if you have the following definition in your swagger file:
+
+        "Balloon": {
+            "properties": {
+                "size": {
+                    "type": "long"
+                }
+            }
+        }
+
+You can use in the code 
+
+    httpserver::json::Balloon b;
+    b.size = 3;
+    return formatter::to_json(b);
+
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
 2. under the `httpserver/api` directory add the equivelent `cc` and `hh` files
