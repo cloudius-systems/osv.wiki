@@ -44,10 +44,12 @@ Note the use of path parameter in `(*parts)["str"]` query parameter in `req.get_
 All panhandled exception will be caught by the server and will result in a 500 result. Throwing the not_found_exception will result in a 404 reply.
 #### Using a lambda function
 C++11 adds an anonymous function creation. For simple implementation the `function_handler` can be use which get as a parameter to its constructor a lambda function
+
         function_handler* os_version = new function_handler([](const_req req)
         {
             return formatter::to_json(osv::version());
         }, "json"); 
+
 Two things to note for the second parameter to the constructor `"json"` This should be equivalent to the file extension which would have been used to return the result and mark the content type that will be return, see the previous example for returning text.
 Second, see the use of the formatter::to_json method, it can be used with all primitive types to be represented in a json format
 ### Using a route 
