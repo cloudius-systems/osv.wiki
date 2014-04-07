@@ -82,6 +82,13 @@ look at the files under `mgmt/api/listings/` for examples. You should also add a
 
 After you add a Swagger definition file it is best to run the httpserver compilation so the code generation would create the files for you and your IDE could use them.
 ##### Add an implementation
+The implementation should be placed under the api directory in the httpserver, the convention is that if the json file is os.json the implementation is os.cc and os.hh under the api directory.
+
+Include the header file of the auto generated file. For the os.json the hh file will be `#include "autogen/os.json.hh"`
+
+From the init method call the auto generated init method for the os.json it will be `os_json_init_path();`
+
+Now you can use the `add_path` method that uses the nickname of the operation, `routes.add_path("getOSversion", handler);`
 
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
