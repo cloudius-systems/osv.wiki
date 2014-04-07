@@ -15,7 +15,7 @@ sudo apt-get install libvirt0
 **Download OSv image**
 
 ```text
-wget http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.qcow2
+wget http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.qemu.qcow2
 ```
 
 **Create a KVM/QEMU networking bringup script**
