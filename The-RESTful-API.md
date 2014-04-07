@@ -81,6 +81,7 @@ By default the httpserver makefile will auto generate code from all json files f
 look at the files under `mgmt/api/listings/` for examples. You should also add a link in `mgmt/api/api-docs.json` to the new file.
 
 After you add a Swagger definition file it is best to run the httpserver compilation so the code generation would create the files for you and your IDE could use them.
+##### Add an implementation
 
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
