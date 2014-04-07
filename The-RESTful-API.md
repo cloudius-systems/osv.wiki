@@ -16,5 +16,32 @@ The [Swagger-UI](https://github.com/cloudius-systems/swagger-ui) is a part of th
 http://osv.io/api/swagger-ui/dist/index.html
 
 ## Adding an API implementation
+The httpserver located under the mgmt sub-module handle the different API request. To add an implementation it is required to add a mapping between a URL and an implementation.
+
+### handler - An Implementation
+An implementation is a class inherit from handler_base (see handlers.hh) that implements the `handle` method. There are two options to create such an implementation by inherit directly or by using lambda function
+#### Implementation by inherit handler_base
+
+`
+class function_handler : public handler_base {
+public:
+
+    function_handler(const std::function<std::string(const_req req)> & f_handle,
+                     const std::string& type)
+        : f_handle(f_handle)
+        , type(type)
+    {
+    }
+
+    bool handle(const std::string& path, parameters* parts,
+                const http::server::request& req, http::server::reply& rep)
+    override;
+
+    std::function<std::string(const_req req)> f_handle;
+    std::string type;
+};
+
+`
+
 ### Using a route 
 ### Starting from a Swagger definition
