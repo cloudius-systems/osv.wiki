@@ -76,9 +76,11 @@ Note here the use of the url object that can be use to add additional parameters
 #### Starting from a Swagger definition
 In most cases, adding an implementation will start from a Swagger definition file. In those cases the httpserver compilation will auto generate related code and mapping for you.
 
-By default the httpserver makefile will auto generate code from all json files found under `mgmt/api/api-doc/listings/`.
+By default the httpserver makefile will auto generate code from all json files found under `mgmt/api/listings/`.
+##### Add a Swagger definition file
+look at the files under `mgmt/api/listings/` for examples. You should also add a link in `mgmt/api/api-docs.json` to the new file.
 
-If you add a Swagger definition file it is best to run the httpserver compilation so the code generation would create the files for you and your IDE could use them.
+After you add a Swagger definition file it is best to run the httpserver compilation so the code generation would create the files for you and your IDE could use them.
 
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
