@@ -21,6 +21,7 @@ Welcome to the OSv wiki!
 * [[Telling the time]]
 * [[OSv Linux ABI Compatibility]]
 * [[ZFS]]
+* [[The RESTful API]]
 
 ### Running applications on OSv
   * [[Running compiled code on OSv]]
