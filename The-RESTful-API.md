@@ -52,5 +52,6 @@ C++11 adds an anonymous function creation. For simple implementation the `functi
 
 Two things to note for the second parameter to the constructor `"json"` This should be equivalent to the file extension which would have been used to return the result and mark the content type that will be return, see the previous example for returning text.
 Second, see the use of the formatter::to_json method, it can be used with all primitive types to be represented in a json format
-### Using a route 
-### Starting from a Swagger definition
+### Mapping a handler to a route
+#### Using a route 
+#### Starting from a Swagger definition
