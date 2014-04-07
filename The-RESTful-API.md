@@ -52,13 +52,25 @@ C++11 adds an anonymous function creation. For simple implementation the `functi
 
 Two things to note for the second parameter to the constructor `"json"` This should be equivalent to the file extension which would have been used to return the result and mark the content type that will be return, see the previous example for returning text.
 Second, see the use of the formatter::to_json method, it can be used with all primitive types to be represented in a json format
+
 ### Mapping a handler to a URL
 The previous section explained how to create an implementation, this section will explain how to do the mapping between a URL e.g. `/os/version` or `/file/{path}` to a handler. 
 Note that path parameter is part of the url definition.
 
 There are two options of adding the mapping, do it explicitly in the code or taken it from the swagger definition.
 
+Adding the mapping is done on the route object and is typically done in an init function that is called from the main.
+
 In all the following example we assume that the handler implementation is `handler`
+
 #### Using a route
-If there is no swagger definition file for the handler, like in the case of files, you can 
+If there is no swagger definition file for the handler, like in the case of files, adding a url mapping without path parameter is done by calling `put` on the routes object. 
+
+`routes.put(GET,"/hello",handler);` 
+
+The first parameter is the http command (GET, PUT, POST or DELETE) the second is the URL to map and the third is the handler. When set a call to http://192.168.122.89:8000/hello will execute the handler implementation.
+
+If the 
 #### Starting from a Swagger definition
+
+#### Adding an API Check List
