@@ -70,7 +70,9 @@ If there is no swagger definition file for the handler, like in the case of file
 
 The first parameter is the http command (GET, PUT, POST or DELETE) the second is the URL to map and the third is the handler. When set a call to http://192.168.122.89:8000/hello will execute the handler implementation.
 
-If the 
+If the handler uses path parameter use the `add` method, `routes.add(GET, url("/api").remainder("path"), api);`
+Note here the use of the url object that can be use to add additional parameters to the URL, remainder catches the remaining URL to its end.
+
 #### Starting from a Swagger definition
 
 #### Adding an API Check List
