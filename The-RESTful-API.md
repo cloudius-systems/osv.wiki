@@ -4,7 +4,7 @@ The RESTfull API is an machine-friendly alternative for using the shell. Request
 
 ### Using the API
 You can use the API from an application, a browser or the curl command. For example to get the os version, after the host is up and the host ip address is 192.168.122.89
-`curl http://192.168.122.89:8000/os/version`
+a call to `curl http://192.168.122.89:8000/os/version` will return the os version.
 
 ### Swagger definition files
 
