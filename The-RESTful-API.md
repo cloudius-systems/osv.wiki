@@ -71,8 +71,17 @@ If there is no swagger definition file for the handler, like in the case of file
 The first parameter is the http command (GET, PUT, POST or DELETE) the second is the URL to map and the third is the handler. When set a call to http://192.168.122.89:8000/hello will execute the handler implementation.
 
 If the handler uses path parameter use the `add` method, `routes.add(GET, url("/api").remainder("path"), api);`
-Note here the use of the url object that can be use to add additional parameters to the URL, remainder catches the remaining URL to its end.
+Note here the use of the url object that can be use to add additional parameters to the URL, `remainder` catches the remaining URL to its end.
 
 #### Starting from a Swagger definition
+In most cases, adding an implementation will start from a Swagger definition file. 
 
 #### Adding an API Check List
+1. add a swagger definition file (compile and see that the auto-generated code is created)
+2. under the `httpserver/api` directory add the equivelent `cc` and `hh` files
+3. include the auto-generated header file in the `cc` file
+4. add an init method
+5. Inside the init method add a call to the auto-generated code init
+6. add the implementation and mapping
+7. add an include in main.cc to the file under api 
+8. add call from main to the init
