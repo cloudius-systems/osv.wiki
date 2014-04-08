@@ -5,7 +5,7 @@ There are two way to run a native (e.g. C/C++) app on OSv:
 
 Once launching an appliance, it will automatically start both OSv and the application on top of it.
  
-On both cases, the application have to be in a shared library format (.so). 
+On both cases, the application has to be in a shared library format (.so). 
 More on how to create a share library from an existing application [here](https://github.com/cloudius-systems/osv/wiki/Running-compiled-code-on-OSv#compiling-linux-applications-for-osv)
 
 ## Upload and call application on run time
