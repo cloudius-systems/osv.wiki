@@ -16,3 +16,4 @@ The following drivers are currently supported on OSv
 ### Misc
 * vga driver
 * virtio-rng
+* zfs
