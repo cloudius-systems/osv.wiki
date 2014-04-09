@@ -88,4 +88,15 @@ For most of the system calls, this implementation should be extremely trivial: i
 ### Symbols with incorrect implementation
 We try to keep implementation of symbols as simple as possible in order to support the applications. For example, if an application just calls into a symbol but is not interested at all in its output, just providing the symbol may be enough (see for instance the `register_atfork` in this same document). We tend to move to more significant work in those cases, and mark the function as WARN_STUBBED (See `/include/osv/stubbing.hh`)
 
-But for other applications that same usage may not be enough. Those warnings are only visible when OSv is running in verbose mode. Assuming you are running OSv from the standalone command line as explained in our [README](https://github.com/glommer/osv/blob/glommer/redis-support/README.md), you need to add the `-v` switch to see those.
+But for other applications that same usage may not be enough. Those warnings are only visible when OSv is running in verbose mode. Assuming you are running OSv from the standalone command line as explained in our [README](https://github.com/glommer/osv/blob/glommer/redis-support/README.md), you need to add the `-V` switch to see those. For example:
+
+````
+[glauber@localhost osv]$ ./scripts/run.py -V
+[...]
+[I/35 dhcp]: Waiting for IP...
+[I/206 dhcp]: Server acknowledged IP for interface eth0
+[I/206 dhcp]: Configuring eth0: ip 192.168.122.15 subnet mask 255.255.255.0 gateway 192.168.122.1 MTU 0
+pthread_mutexattr_init() stubbed   <=== Look here
+````
+
+If a stubbed function is affecting an application or not, is something that requires knowledge of application semantics to decide. But if something is misbehaving, looking at stubbed functions is a great start.
