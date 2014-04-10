@@ -14,6 +14,8 @@ Welcome to the OSv wiki!
 * [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
 
 ###  Developing and deploying with OSv
+* [[Porting native applications to OSv]]
+* [[Porting Java applications to OSv]]
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
