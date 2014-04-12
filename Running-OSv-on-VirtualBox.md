@@ -1,25 +1,24 @@
 ##### Step 1: Prepare VirtualBox network
-Click VirtualBox -> Preferences -> Network -> Host-only Networks
+Select VirtualBox -> Preferences -> Network -> Host-only Networks
 
 Make sure vboxnet0 is available. If not, create it by clicking the ADD button.
 
-Make sure DHCP server of vboxnet0 is enabled by clicking the EDIT button
+Make sure the DHCP server for vboxnet0 is enabled by clicking the EDIT button.
 
-##### Step 2: Download or generate OSv VirtualBox Appliance
+##### Step 2: Download or generate an OSv VirtualBox Appliance
 [Click here](http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.vbox.ova) to download image
 
 or
 
-To generate:
+To generate a new image, working within the osv source directory:
 ```
-$ cd src/osv
 $ make image=default
 $ scripts/gen-vbox-ova.sh
 ```
-##### Step 3: Import OSv VirtualBox Appliance
+##### Step 3: Import OSv  Appliance into VirtualBox
 
-Click File -> Import Appliance, Choose OSv.ova you downloaded.
+Click File -> Import Appliance. Choose the OSv OVA file you downloaded or generated.
 
 ##### Step 4: Start OSv
 
-Start your OSv VM by double clicking. What's it.  
+Start your OSv VM by double clicking. That's it.
