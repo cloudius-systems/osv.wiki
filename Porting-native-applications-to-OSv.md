@@ -47,6 +47,13 @@ In the near future, OSv will support REST API for both run time uploading and ru
 The easiest way to create an OSv appliance is using [Capstan](https://github.com/cloudius-systems/capstan).
 Go check it out!
 
+### Examples of Capstan-enabled applications
+
+ * [Java example](https://github.com/penberg/capstan-example-java)
+ * [web server example (C)](https://github.com/dmarti/http-server)
+ * [Riemann (Clojure)](https://github.com/tzach/riemann)
+
+
 ## Problems you may run into
 We do not yet have full POSIX compatibility, so when running a new application you may encounter symbols that are not yet there. A list of applications that are known to work (as in specifically tested by us) can be found at [our osv-apps repository](https://github.com/cloudius-systems/osv-apps/).
 
