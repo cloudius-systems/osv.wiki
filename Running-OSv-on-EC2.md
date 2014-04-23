@@ -5,40 +5,27 @@ Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV
 However possible to run native Linux HVM images, it is a lot easier to adapt Microsoft Windows images, which is what we do. You can build your own custom OSv image and upload it into EC2, merely replacing the disk of a Windows VM with an OSv disk. Instructions on how to do this will be available soon.
 
 ### OSv AMIs ###
-We are providing two type of AMI:
-* key-pair enable [AMI](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-3b9da052)
-* keyless, password authenticated ssh sessions, with a pre-set password [AMI](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-777b461e) 
-
-Our recommendation is using the first.
-Keyless AMI will be deprecated in future releases.
+Go to [EC2](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:), click the Community AMIs tab, and look for OSv.
+Choose your favorite OSv Virtual Appliance, or simply a OSv demo AMI.
+Make sure to use the latest OSv version.
 
 1. launch an AMI 
-1. Select **t1.small** or higher as the instance type (a t1.micro instance is not supported)
+1. Select instance type
 1. Proceed (Next) to set Configure Instance Details.
 1. Proceed (Next) to set Add Storage.
 1. Proceed (Next) to set Tag Instance. 
 1. Proceed (Next) to set Security Group. **Make sure to enable SSH on port 22.**
 1. click Review and Launch.
 1. click Launch.
-1. select a key-pair option base on the AMI type you choose earlier:
+1. create a new key-pair or use an existing one
 
-* For key-pair AMI - create a new key-pair or use an existing one
-* For keyless AMI - choose Proceed without a Key Pair.
-
-And you are good to go! 
+*You are good to go!*
 
 * Launch your instance 
 * Click "Instances" to watch the new OSv instance status: Once it move to state "running" you can connect to it.
 * Copy the public DNS name available on the instance dashboard.
 
 ### Connect to a running instance
-* For a key-pair AMI 
-
 ```
 ssh -i your-key-pair.pem your-public-dns.amazonaws.com
-```
-* for key-less AMI
-
-```
-ssh your-public-dns.amazonaws.com -l admin
 ```
