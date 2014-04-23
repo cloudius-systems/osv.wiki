@@ -76,6 +76,13 @@ https://github.com/cloudius-systems/osv-apps/
 
 http://blog.megam.co/archives/1321
 
+## Riemann
+ * language: Clojure (JVM)
+ * Included in osv-apps: no
+ * Capstan: yes
+
+[Riemann - a Clojure Application on OSv](http://osv.io/blog/blog/2014/04/22/riemann-on-osv/)
+
 
 ## Rogue
  * Included in osv-apps: yes
