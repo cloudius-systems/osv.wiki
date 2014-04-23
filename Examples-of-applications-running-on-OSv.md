@@ -69,6 +69,14 @@ https://github.com/cloudius-systems/osv-apps/
 
 https://github.com/cloudius-systems/osv-apps/
 
+## Orion
+ * language: Java
+ * Included in osv-apps: no
+ * Capstan: no
+
+http://blog.megam.co/archives/1321
+
+
 ## Rogue
  * Included in osv-apps: yes
  * Capstan: no
