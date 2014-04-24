@@ -1,3 +1,8 @@
+##### Step 0: System considerations
+
+At least on Mac OS X you should be using the latest version of VirtualBox,
+earlier ones are known to break. The one that is known to work is 4.3.10
+
 ##### Step 1: Prepare VirtualBox network
 Select VirtualBox -> Preferences -> Network -> Host-only Networks
 
