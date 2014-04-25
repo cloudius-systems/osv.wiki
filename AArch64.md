@@ -1,5 +1,38 @@
 The AArch64 Port of OSv has been started, initially targeting the QEMU [Mach-virt](http://git.qemu.org/?p=qemu.git;a=blob;f=hw/arm/virt.c) platform, running on the [ARM Foundation Model v8](http://www.arm.com/products/tools/models/fast-models/foundation-model.php).
 
+## Functional Status
+
+Only the main() function of the loader is reached, prints the args and halts.
+
+## Component Status
+
+* **external dependencies**: mostly **done**, some surprises might come from the Java part (we are far from there)
+[https://github.com/hw-claudio/osv_external_aarch64](https://github.com/hw-claudio/osv_external_aarch64)
+
+* **libc**: pthread.cc _pthread::allocate_stack_ and _pthread::free_stack_ are implemented with malloc and free, while we should use _mmu::map_anon_. This is not done yet because of missing page fault handling.
+
+* **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Alternative: devicetree.
+
+* **ELF64**: only the initial relocations for get_init() are supported. Much more work is required later to be able to actually run applications.
+
+* **memcpy_decode, memcpy_fixup**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
+
+* **console**: only basic pl011 UART output for the debug_console is available, no input.
+
+* **backtrace**: currently only abort()s, for the implementation we need the **fault fixup** to be able to implement the **safe_ptr** which are needed for the backtrace.
+
+* **power**: currently stubbed, needs **ACPI** - alternative PSCI? Would prefer to avoid both PSCI and DeviceTree and just use ACPI on the server as it should be in the long term.
+
+* **exception handling**: currently only puts debugging info into registers and halts. Work in progress.
+
+* **interrupts**: Nothing there, but work in progress on this.
+
+* **GIC**: Nothing there, but a model of GICv2 is being worked on.
+
+* **Generic Timers**: Nothing there, but some code is being worked on.
+
+* **scheduling**: Nothing there, but work in progress on this.
+
 These are some brief instructions about how to cross-compile OSv's loader.img (very incomplete still) on an X86-64 build host machine.
 
 At the time of writing this, the available functionality is minimal: the loader image boots, minimal exception vectors are installed, the minimal kernel ELF dynamic relocations needed are done, tls is set up and the many constructors required to initialize the machine, the kernel, and the C++ runtime are run.
