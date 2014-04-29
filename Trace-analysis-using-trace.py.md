@@ -425,9 +425,9 @@ You can filter-out infrequently hit paths using `--min-hits`, eg:
 # Tracing network layer
 
 OSv has support for creating trace samples from network packets. To enable capturing of packets enable the following tracepoints:
- * `net_packet_loopback` 
- * `net_packet_eth`
- * or just `net_packet*` to cover all
+ * `net_packet_loopback` - called in send path
+ * `net_packet_eth` - called when packet is received (enqueued) or sent via virtio-net.
+ * or just `net_packet*` to enable all
 
 For example, the guest could be started like this:
 ```sh
@@ -448,6 +448,7 @@ $ trace extract
 Now we can examine the packets:
 ```sh
 $ trace tcpdump
+(...)
 20:16:49.486215 IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [S], seq 3523681620, win 29200, options [mss 1460,sackOK,TS val 92119968 ecr 0,nop,wscale 7], length 0
 20:16:49.486269 ARP, Request who-has 192.168.122.1 tell 192.168.122.89, length 28
 20:16:49.486457 ARP, Reply 192.168.122.1 is-at ba:ec:0e:fc:7f:a4, length 28
