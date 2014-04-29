@@ -421,3 +421,75 @@ You can also use `--min-duration` in time profiles to hide nodes with resident t
 You can filter-out infrequently hit paths using `--min-hits`, eg:
  * `--min-hits 500` - shows only paths which were hit at least 500 times
  * `--min-hist 10%` - shows only paths which were visited at least in 10% of cases
+
+# Tracing network layer
+
+OSv has support for creating trace samples from network packets. To enable capturing of packets enable the following tracepoints:
+ * `net_packet_loopback` 
+ * `net_packet_eth`
+ * or just `net_packet*` to cover all
+
+For example, the guest could be started like this:
+```sh
+$ sudo scripts/run.py -nv --trace net_packet*
+```
+
+To demonstrate that tracing works, let's put some network traffic through OSv:
+```sh
+$ curl http://osv:8000/os/version
+"v0.07-113-gaeafbcb"
+```
+
+Let's extract the trace:
+```sh
+$ trace extract
+```
+
+Now we can examine the packets:
+```sh
+$ trace tcpdump
+20:16:49.486215 IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [S], seq 3523681620, win 29200, options [mss 1460,sackOK,TS val 92119968 ecr 0,nop,wscale 7], length 0
+20:16:49.486269 ARP, Request who-has 192.168.122.1 tell 192.168.122.89, length 28
+20:16:49.486457 ARP, Reply 192.168.122.1 is-at ba:ec:0e:fc:7f:a4, length 28
+20:16:49.486467 IP 192.168.122.89.8000 > 192.168.122.1.43616: Flags [S.], seq 1855917805, ack 3523681621, win 65535, options [mss 1460,nop,wscale 6,sackOK,TS val 4007040777 ecr 92119968], length 0
+20:16:49.486709 IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [.], ack 1, win 229, options [nop,nop,TS val 92119968 ecr 4007040777], length 0
+20:16:49.487197 IP truncated-ip - 20 bytes missing! 192.168.122.1.43616 > 192.168.122.89.8000: Flags [P.], seq 1:83, ack 1, win 229, options [nop,nop,TS val 92119968 ecr 4007040777], length 82
+20:16:49.487758 IP truncated-ip - 23 bytes missing! 192.168.122.89.8000 > 192.168.122.1.43616: Flags [P.], seq 1:86, ack 83, win 1040, options [nop,nop,TS val 4007040778 ecr 92119968], length 85
+20:16:49.487840 IP 192.168.122.89.8000 > 192.168.122.1.43616: Flags [F.], seq 86, ack 83, win 1040, options [nop,nop,TS val 4007040778 ecr 92119968], length 0
+20:16:49.487980 IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [.], ack 86, win 229, options [nop,nop,TS val 92119968 ecr 4007040778], length 0
+20:16:49.488048 IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [F.], seq 83, ack 87, win 229, options [nop,nop,TS val 92119968 ecr 4007040778], length 0
+20:16:49.488061 IP 192.168.122.89.8000 > 192.168.122.1.43616: Flags [.], ack 84, win 1040, options [nop,nop,TS val 4007040779 ecr 92119968], length 0
+```
+
+Note that some data packets have this `X bytes missing!` warning. That's because there is a limit on how many bytes are captured per-packet. That limit is currently 128 bytes (See `capture_limit` @ `net_trace.cc`).
+
+You can also see raw samples in `trace list`:
+
+```sh
+$ trace list
+...
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.487980366 net_packet_eth       if=2, data={52 54 00 12 34 56 ba ec 0e fc 7f a4 08 00 45 00 00 34 be f7 40 00 40 06 06 21 c0 a8 7a 01 c0 a8 7a 59 aa 60 1f 40 d2 07 1d a7 6e 9f 0f 43 80 10 00 e5 75 d2 00 00 01 01 08 0a 05 7d a3 a0 ee d6 97 0a}
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.488048553 net_packet_eth       if=2, data={52 54 00 12 34 56 ba ec 0e fc 7f a4 08 00 45 00 00 34 be f8 40 00 40 06 06 20 c0 a8 7a 01 c0 a8 7a 59 aa 60 1f 40 d2 07 1d a7 6e 9f 0f 44 80 11 00 e5 75 d2 00 00 01 01 08 0a 05 7d a3 a0 ee d6 97 0a}
+```
+
+You can convert packet data to human readable form in the listing by passing `--tcpdump` flag:
+```sh
+$ trace list --tcpdump
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.486467838 net_packet_eth       IP 192.168.122.89.8000 > 192.168.122.1.43616: Flags [S.], seq 1855917805, ack 3523681621, win 65535, options [mss 1460,nop,wscale 6,sackOK,TS val 4007040777 ecr 92119968], length 0
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.486709595 net_packet_eth       IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [.], ack 1855917806, win 229, options [nop,nop,TS val 92119968 ecr 4007040777], length 0
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.487197876 net_packet_eth       IP truncated-ip - 20 bytes missing! 192.168.122.1.43616 > 192.168.122.89.8000: Flags [P.], seq 3523681621:3523681703, ack 1855917806, win 229, options [nop,nop,TS val 92119968 ecr 4007040777], length 82
+0xffffc0003e352010                  0 1398795409.487758398 net_packet_eth       IP truncated-ip - 23 bytes missing! 192.168.122.89.8000 > 192.168.122.1.43616: Flags [P.], seq 1855917806:1855917891, ack 3523681703, win 1040, options [nop,nop,TS val 4007040778 ecr 92119968], length 85
+0xffffc0003e352010                  0 1398795409.487840176 net_packet_eth       IP 192.168.122.89.8000 > 192.168.122.1.43616: Flags [F.], seq 1855917891, ack 3523681703, win 1040, options [nop,nop,TS val 4007040778 ecr 92119968], length 0
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.487980366 net_packet_eth       IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [.], ack 1855917891, win 229, options [nop,nop,TS val 92119968 ecr 4007040778], length 0
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.488048553 net_packet_eth       IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [F.], seq 3523681703, ack 1855917892, win 229, options [nop,nop,TS val 92119968 ecr 4007040778], length 0
+0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.488061905 net_packet_eth       IP 192.168.122.89.8000 > 192.168.122.1.43616: Flags [.], ack 3523681704, win 1040, options [nop,nop,TS val 4007040779 ecr 92119968], length 0
+```
+
+The last method may be very useful in some situations, for example when one needs to correlate network packet traffic with other tracepoints.
+
+Another thing you can use the listing for is to determine which path in the OS triggered particular packet to be sent (remember to pass `--trace-backtrace` to run.py). Example:
+```sh
+$ trace list --tcpdump -bL
+...
+0xffffc0003e352010                  0 1398796772.218804121 net_packet_eth       IP 192.168.122.89.8000 > 192.168.122.1.43812: Flags [F.], seq 3676057925, ack 1421681876, win 1040, options [nop,nop,TS val 3400817508 ecr 92460269], length 0   [if_transmit:124, ether_output_frame:391, ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*):613, tcp_output:1235, tcp_output_disconnect:304, sys_shutdown:719, shutdown:298, 0x10000009a346, 0x10000009a961
+```
