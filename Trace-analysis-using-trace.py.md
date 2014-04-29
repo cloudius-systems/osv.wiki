@@ -448,7 +448,6 @@ $ trace extract
 Now we can examine the packets:
 ```sh
 $ trace tcpdump
-(...)
 20:16:49.486215 IP 192.168.122.1.43616 > 192.168.122.89.8000: Flags [S], seq 3523681620, win 29200, options [mss 1460,sackOK,TS val 92119968 ecr 0,nop,wscale 7], length 0
 20:16:49.486269 ARP, Request who-has 192.168.122.1 tell 192.168.122.89, length 28
 20:16:49.486457 ARP, Reply 192.168.122.1 is-at ba:ec:0e:fc:7f:a4, length 28
@@ -468,7 +467,7 @@ You can also see raw samples in `trace list`:
 
 ```sh
 $ trace list
-...
+(...)
 0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.487980366 net_packet_eth       if=2, data={52 54 00 12 34 56 ba ec 0e fc 7f a4 08 00 45 00 00 34 be f7 40 00 40 06 06 21 c0 a8 7a 01 c0 a8 7a 59 aa 60 1f 40 d2 07 1d a7 6e 9f 0f 43 80 10 00 e5 75 d2 00 00 01 01 08 0a 05 7d a3 a0 ee d6 97 0a}
 0xffffc0003e24b2b0 virtio-net-rx    0 1398795409.488048553 net_packet_eth       if=2, data={52 54 00 12 34 56 ba ec 0e fc 7f a4 08 00 45 00 00 34 be f8 40 00 40 06 06 20 c0 a8 7a 01 c0 a8 7a 59 aa 60 1f 40 d2 07 1d a7 6e 9f 0f 44 80 11 00 e5 75 d2 00 00 01 01 08 0a 05 7d a3 a0 ee d6 97 0a}
 ```
@@ -491,6 +490,5 @@ The last method may be very useful in some situations, for example when one need
 Another thing you can use the listing for is to determine which path in the OS triggered particular packet to be sent (remember to pass `--trace-backtrace` to run.py). Example:
 ```sh
 $ trace list --tcpdump -bL
-...
 0xffffc0003e352010                  0 1398796772.218804121 net_packet_eth       IP 192.168.122.89.8000 > 192.168.122.1.43812: Flags [F.], seq 3676057925, ack 1421681876, win 1040, options [nop,nop,TS val 3400817508 ecr 92460269], length 0   [if_transmit:124, ether_output_frame:391, ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*):613, tcp_output:1235, tcp_output_disconnect:304, sys_shutdown:719, shutdown:298, 0x10000009a346, 0x10000009a961
 ```
