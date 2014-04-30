@@ -3,7 +3,7 @@ The following drivers are currently supported on OSv
 ### Network 
 * virtio-net 
 * vmxnet3 
-*xenfront-net
+* xenfront-net
 
 ### Block 
 * virtio-block 
