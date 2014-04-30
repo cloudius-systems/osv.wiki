@@ -5,13 +5,13 @@ Welcome to the OSv wiki!
 ### Getting Started
 
 * [[OSv support on Hypervisors and Cloud Providers]]
+* [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
 * [[Running OSv on EC2]]
 * [[Running OSv on Google Compute Engine]]
 * [[Running OSv on VirtualBox]]
 * [[Running OSv on VMware ESXi]]
 * [[Running OSv on VMware Workstation, Fusion and Player]]
-* [Running OSv with Capstan](https://github.com/cloudius-systems/capstan#capstan)
 
 ###  Developing and deploying with OSv
 * [[Porting native applications to OSv]]
