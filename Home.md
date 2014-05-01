@@ -16,7 +16,7 @@ Welcome to the OSv wiki!
 ###  Developing and deploying with OSv
 * [[Porting Java applications to OSv]]
 * [[Porting Clojure applications to OSv]]
-* [[Porting Linux applications to OSv]]
+* [[Porting native applications to OSv]]
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
