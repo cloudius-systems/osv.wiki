@@ -37,9 +37,9 @@ Welcome to the OSv wiki!
 ### Releases
 * [[OSv Release 0.04|OSv-release-0.04]] [download [image](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.qcow2), launch EC2 [AMI](https://github.com/cloudius-systems/osv/wiki/OSv-0.04-EC2-AMI-list) ] 
 * [[OSv Release 0.05|OSv-release-0.05]] [download [image](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.05.qcow2), launch EC2 [AMI](https://github.com/cloudius-systems/osv/wiki/OSv-0.05-EC2-AMI-list) ]
-* [OSv Release 0.06](osv.io/alpha), launch EC2 [AMI](OSv-0.06-EC2-AMI-list)
-* [OSv Release 0.07](osv.io/alpha), launch EC2 [AMI](OSv-0.07-EC2-AMI-list)
-* [OSv Release 0.08](osv.io/alpha), launch EC2 [AMI](OSv-0.08-EC2-AMI-list)
+* [OSv Release 0.06](http://osv.io/alpha), launch EC2 [AMI](OSv-0.06-EC2-AMI-list)
+* [OSv Release 0.07](http://osv.io/alpha), launch EC2 [AMI](OSv-0.07-EC2-AMI-list)
+* [OSv Release 0.08](http://osv.io/alpha), launch EC2 [AMI](OSv-0.08-EC2-AMI-list)
 
 ### Architecture Ports
 * [[ARM 64 bit Architecture|AArch64]]
