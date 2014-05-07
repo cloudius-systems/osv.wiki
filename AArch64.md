@@ -7,7 +7,7 @@ Only the main() function of the loader is reached, prints the args and halts.
 ## Component Status
 
 * **external dependencies**: mostly **done**, some surprises might come from the Java part (we are far from there)
-[https://github.com/hw-claudio/osv_external_aarch64](https://github.com/hw-claudio/osv_external_aarch64)
+[https://github.com/huawei-erc/osv_external_aarch64](https://github.com/huawei-erc/osv_external_aarch64)
 * **libc**: pthread.cc _pthread::allocate_stack_ and _pthread::free_stack_ are implemented with malloc and free, while we should use _mmu::map_anon_. This is not done yet because of missing page fault handling.
 Also, we need to implement setjmp, longjmp and signal variants.
 * **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Alternative: devicetree.
@@ -19,7 +19,7 @@ Also, we need to implement setjmp, longjmp and signal variants.
 * **exception handling**: currently only puts debugging info into registers and halts. Work in progress.
 * **page fault and VMA handling**: work in progress.
 * **interrupts**: Nothing there, but work in progress on this.
-* **GIC**: Nothing there, but a model of GICv2 is being worked on.
+* **GIC**: done, needs some additional features.
 * **Generic Timers**: Nothing there, but some code is being worked on.
 * **scheduling**: Nothing there yet, will come.
 * **signals**: Nothing there yet, will come.
@@ -80,7 +80,7 @@ If you are skipping the user space initialization via something like init=/bin/s
 The external dependencies are still not bolted in as a git submodule.
 Therefore you will need to manually fetch:
 
-[https://github.com/hw-claudio/osv_external_aarch64](https://github.com/hw-claudio/osv_external_aarch64)
+[https://github.com/huawei-erc/osv_external_aarch64](https://github.com/huawei-erc/osv_external_aarch64)
 
 and for example symlink to that material from the external directory as **aarch64**. For example:
 
