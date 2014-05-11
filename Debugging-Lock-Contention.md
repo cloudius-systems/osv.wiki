@@ -27,3 +27,5 @@ Memcached for OSV, based on Memcached 1.4.15
 
 [/]% 
 ```
+
+In the shell prompt, the `perf stat <tracepoints>` command can be used to periodically show the frequency of the given tracepoints. In the following example, 
