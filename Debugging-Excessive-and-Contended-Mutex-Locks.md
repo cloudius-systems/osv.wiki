@@ -166,7 +166,7 @@ The biggest culprits are:
 
 14%: rwlock()::runlock() and rlock() in two places in arpresolve() in ether_output()
 
-11.3% from _GLOBAL__sub_I_gdb_trace_function_entry. What is this? A fluke?
+11.3% from _GLOBAL__sub_I_gdb_trace_function_entry. Not a fluke - apparently real! What is this?
 
 10.5% in in_pbclookup_hash() in udp_input():
       7% rwlock()::runlock() and rlock() in in_pbclookup_hash()
