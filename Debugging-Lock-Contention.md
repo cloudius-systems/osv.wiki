@@ -45,4 +45,5 @@ In the shell prompt, the `perf stat <tracepoints>` command can be used to period
         97062      49180           13143    4736282
        107685      54459           14739    4651545
         94802      48192           12786    4721227
+...
 ```
