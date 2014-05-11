@@ -4,6 +4,19 @@ When a thread needs a mutex but it's already locked, this causes a context switc
 
 In some workloads, we can discover that one mutex is causing much of this lock contention, and perhaps it can be replaced by a lock-free algorithm or RCU (e.g., when the mutex is protecting a read-mostly data structure) which will avoid this contention. This document explains how to find these problematic mutexes.
 
+The text below follows a real example of running "memcached" with UDP, using the image
+```
+make image=memcached,mgmt.shell
+```
+
 For more information, check out [Debugging OSv](Debugging OSv), [Trace analysis using trace.py](Trace analysis using trace.py).
 
-## Finding the number of contended locks
+## Counting mutex waits
+The first step is to verify that we do have a problem with excessive mutex-related context switches, by counting the frequency of context switches, mutex-caused context switches, and mutex use in general.
+One easy way to do this counting is with the "perf stat" command in our shell.
+
+Our image includes both the shell and memcached, so let's just run it:
+```
+sudo scripts/run.py -m4G -c1 -Vnv
+```
+The "-nv" is needed to enable networking for the memcached server. "-V" is to show debugging messages, including the guest's IP address (which we need to know).
