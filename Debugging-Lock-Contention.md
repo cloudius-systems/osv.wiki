@@ -28,4 +28,21 @@ Memcached for OSV, based on Memcached 1.4.15
 [/]% 
 ```
 
-In the shell prompt, the `perf stat <tracepoints>` command can be used to periodically show the frequency of the given tracepoints. In the following example, 
+In the shell prompt, the `perf stat <tracepoints>` command can be used to periodically show the frequency of the given tracepoints. In the following example, we look at the `sched_switch` (number of context switches), `sched_wait` (number of times a thread yielded because it started to wait), `mutex_lock_wait` (number of times such a wait was caused by a mutex::lock()), and `mutex_lock` (the total number of mutex::lock() calls).
+
+```
+[/]% perf stat sched_switch,sched_wait,mutex_lock_wait,mutex_lock
+ sched_switch sched_wait mutex_lock_wait mutex_lock
+           42         26               0       6443
+          157         77               0        366
+          145         79               0        299
+          137         75               0        350
+          140         76               0        257
+          149         82               1        790
+        89186      45628           12122    4740993
+       104427      53004           14461    4714123
+        91227      46281           12417    4544367
+        97062      49180           13143    4736282
+       107685      54459           14739    4651545
+        94802      48192           12786    4721227
+```
