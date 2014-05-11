@@ -47,8 +47,63 @@ In the shell prompt, the `perf stat <tracepoints>` command can be used to period
         94802      48192           12786    4721227
 ...
 ```
+**TODO: this mutex_lock_wait number is lower than I saw previously... Or below.**
 
 ## Finding where the mutex waits happen
+First, we need to run the workload with the `mutex_lock_wait` and `mutex_lock_wake` tracepoints enabled, together with backtraces:
+```
+sudo scripts/run.py --trace=mutex_lock_wake,mutex_lock_wait --trace-backtrace -m4G -c1 -Vnv -e "memcached.so -u root -t 1 -m 3000"
+```
+And run in the background the "memaslap" benchmark which loads this server.
+Now, use `scripts/trace.py extract` to extract these tracepoints pairs.
+We can use `scripts/trace.py summary` to show the time the time period these tracepoints span, and their number in this period:
+```
+$ scripts/trace.py summary
+Collected 30701 samples spanning 535.26 ms
+
+Tracepoint statistics:
+
+  name               count
+  ----               -----
+  mutex_lock_wait    15350
+  mutex_lock_wake    15351
+```
+Now, `scripts/trace.py prof-lock -FL` can extract and summarize these tracepoint pairs.
+
+The first block in the summary shows that 76% of the contended locks happened in in_pcblookup_hash():
+```
+38.66 ms (100.00%, #15350) All
+ log /data/nyh/osv/include/osv/trace.hh:363
+ lockfree::mutex::lock() /data/nyh/osv/core/lfmutex.cc:87
+ |-- 29.38 ms (76.01%, #10598) mutex_lock /data/nyh/osv/include/osv/mutex.h:33
+ |    |-- 29.04 ms (75.12%, #10409) in_pcblookup_hash /data/nyh/osv/bsd/sys/neti
+net/in_pcb.cc:1647
+ |    |    udp_input(mbuf*, int) /data/nyh/osv/bsd/sys/netinet/udp_usrreq.cc:546
+ |    |    ip_input /data/nyh/osv/bsd/sys/netinet/ip_input.cc:780
+ |    |    netisr_dispatch_src /data/nyh/osv/bsd/sys/net/netisr.cc:769
+ |    |    ether_input_internal /data/nyh/osv/bsd/sys/net/if_ethersubr.cc:733
+ |    |    ether_nh_input /data/nyh/osv/bsd/sys/net/if_ethersubr.cc:746
+ |    |    netisr_dispatch_src /data/nyh/osv/bsd/sys/net/netisr.cc:769
+ |    |    virtio::net::receiver() /data/nyh/osv/drivers/virtio-net.cc:452
+ |    |    sched::thread::main() /data/nyh/osv/core/sched.cc:813
+ |    |   
+ |    \-- 344.25 us (0.89%, #189) udp_output /data/nyh/osv/bsd/sys/netinet/udp_u
+srreq.cc:940
+ |         udp_send /data/nyh/osv/bsd/sys/netinet/udp_usrreq.cc:1533
+ |         sosend_dgram /data/nyh/osv/bsd/sys/kern/uipc_socket.cc:910
+ |         kern_sendit /data/nyh/osv/bsd/sys/kern/uipc_syscalls.cc:506
+ |         linux_sendit /data/nyh/osv/bsd/sys/compat/linux/linux_socket.cc:499
+ |         sendmsg /data/nyh/osv/bsd/sys/kern/uipc_syscalls_wrap.cc:239
+ |         0x1000000136f4
+ |         0x100000014585
+ |         0x10000001491d
+ |         0x100000410a43
+
+```
+
+We see here two paths which do INP_LOCK(inpcb): The first is the input path, run from the virtio receiver thread. The second is the output path, where the application thread uses sendmsg() to send a reply.
+
+**TODO: say that netchannels would solve this**
 
 ## Finding where the mutex locks happen
 While mutex waits are much slower than ordinary lock/unlock, when the number of lock/unlock pairs is huge - almost 5 millions time a second in the example above, this can add up. When the mutex is only used from a single CPU, a lock/unlock pair takes on my machine roughly 25 nanoseconds, so 5 million of them take 0.125 seconds - i.e., 12.5% of the run time is locking and unlocking the mutex!
