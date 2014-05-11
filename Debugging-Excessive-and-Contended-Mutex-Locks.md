@@ -138,3 +138,45 @@ The rest is negligable.
 
 ## Finding where the mutex locks happen
 While mutex waits are much slower than ordinary lock/unlock, when the number of lock/unlock pairs is huge - almost 5 millions time a second in the example above, this can add up. When the mutex is only used from a single CPU, a lock/unlock pair takes on my machine roughly 25 nanoseconds, so 5 million of them take 0.125 seconds - i.e., 12.5% of the run time is locking and unlocking the mutex!
+
+```
+$ sudo scripts/run.py --trace=mutex_lock --trace-backtrace -m4G -c
+1 -Vnv -e "memcached.so -u root -t 1 -m 3000"
+```
+```
+$ scripts/trace.py extract
+$ scripts/trace.py summary
+$ scripts/trace.py summary
+Collected 30696 samples spanning 14.71 ms
+
+Tracepoint statistics:
+
+  name          count
+  ----          -----
+  mutex_lock    30696
+$ scripts/trace.py prof -FL |less
+```
+The biggest culprits are:
+
+28% in rtalloc1_fib() in rtalloc_ign_fib() in ip_output() or in_pbcladdr() in udp_output():
+     14%: rwlock()::runlock() and rlock() in rtalloc1_fib()
+     7%: Similarly, a lock RT_LOCK(newrt) in rtalloc1_fib()
+     7%: Also RT_LOCK(rt) in_matroute() (rn = rnh->rnh_matchaddr(dst, rnh);) in rtalloc1_fib()
+
+14%: rwlock()::runlock() and rlock() in two places in arpresolve() in ether_output()
+
+11.3% from _GLOBAL__sub_I_gdb_trace_function_entry. What is this? A fluke?
+
+10.5% in in_pbclookup_hash() in udp_input():
+      7% rwlock()::runlock() and rlock() in in_pbclookup_hash()
+      3.5% for mutex_lock() in in_pbclookup_hash
+
+10.5% poll related:
+      7%: mutex_lock() in pipe_buffer::write_events() socket_file::poll(), called from poll_scan() called from epoll_wait().
+      3.5% mutex_lock() in sopoll_generic()
+
+7% rwlock()::runlock() and rlock() in udp_output() (INP_HASH_RUNLOCK(&V_udbinfo), RLOCK).
+3.5%: RTFREE() in in_pbcladdr() and ip_output().
+3.5%: mutex_lock() in if_transmit()
+3.5%: mutex_lock() in sosend_dgram()
+3.5%: mutex_lock() in soreceive_dgram()
