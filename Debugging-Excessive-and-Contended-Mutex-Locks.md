@@ -180,3 +180,4 @@ The biggest culprits are:
 3.5%: mutex_lock() in if_transmit()
 3.5%: mutex_lock() in sosend_dgram()
 3.5%: mutex_lock() in soreceive_dgram()
+```
