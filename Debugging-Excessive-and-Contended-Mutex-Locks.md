@@ -103,7 +103,38 @@ srreq.cc:940
 
 We see here two paths which do INP_LOCK(inpcb): The first is the input path, run from the virtio receiver thread. The second is the output path, where the application thread uses sendmsg() to send a reply.
 
+The receiver thread runs udp_input() which runs
+```
+		inp = in_pcblookup_mbuf(&V_udbinfo, ip->ip_src, uh->uh_sport,
+		    ip->ip_dst, uh->uh_dport, INPLOOKUP_WILDCARD |
+		    INPLOOKUP_LOCKPCB, ifp, m);
+```
+The INPLOOKUP_LOCKPCB flag is the one which causes the inpcb's locking, and the contention.
+
 **TODO: say that netchannels would solve this**
+
+## Finding where any waits happen
+Run with `sched_wait` tracepoint enabled, and backtraces:
+```
+sudo scripts/run.py --trace=sched_wait --trace-backtrace -m4G -c1 -Vnv -e "memcached.so -u root -t 1 -m 3000"
+```
+Run the memaslap benchmark on the host, and `scripts/trace.py extract`.
+```
+$ scripts/trace.py summary
+Collected 32755 samples spanning 323.73 ms
+
+Tracepoint statistics:
+
+  name          count
+  ----          -----
+  sched_wait    32755
+```
+
+Then run `scripts/trace.py prof -FL` to understand where these 32755 waits (in 1/3rd of a second) come from. It turns out that:
+
+1. 59% of the waits, 19314 in 1/3rd second, happen where net::receiver (virtio_net.cc) calls `virtio_driver::wait_for_queue(vq, &vring::used_ring_not_empty);`
+2. About 35% of the waits happen in mutex locks. As above about 75% of those is the inpcb lock on input, and most of the rest is in the poll() implementation.
+The rest is negligable.
 
 ## Finding where the mutex locks happen
 While mutex waits are much slower than ordinary lock/unlock, when the number of lock/unlock pairs is huge - almost 5 millions time a second in the example above, this can add up. When the mutex is only used from a single CPU, a lock/unlock pair takes on my machine roughly 25 nanoseconds, so 5 million of them take 0.125 seconds - i.e., 12.5% of the run time is locking and unlocking the mutex!
