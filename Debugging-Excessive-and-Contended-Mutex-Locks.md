@@ -158,6 +158,7 @@ $ scripts/trace.py prof -FL |less
 ```
 The biggest culprits are:
 
+```
 28% in rtalloc1_fib() in rtalloc_ign_fib() in ip_output() or in_pbcladdr() in udp_output():
      14%: rwlock()::runlock() and rlock() in rtalloc1_fib()
      7%: Similarly, a lock RT_LOCK(newrt) in rtalloc1_fib()
