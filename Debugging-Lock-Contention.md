@@ -19,4 +19,11 @@ Our image includes both the shell and memcached, so let's just run it:
 ```
 sudo scripts/run.py -m4G -c1 -Vnv
 ```
-The "-nv" is needed to enable networking for the memcached server. "-V" is to show debugging messages, including the guest's IP address (which we need to know).
+The "-nv" is needed to enable networking for the memcached server. You'll now see output like:
+```
+OSv v0.08-63-g7166013
+eth0: 192.168.122.89
+Memcached for OSV, based on Memcached 1.4.15
+
+[/]% 
+```
