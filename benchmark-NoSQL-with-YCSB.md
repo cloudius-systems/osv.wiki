@@ -57,3 +57,7 @@ Command line: -db com.yahoo.ycsb.db.CassandraClient10 -p hosts=192.168.122.89 -P
 [READ], 95thPercentileLatency(ms), 1
 [READ], 99thPercentileLatency(ms), 3
 ```
+
+### More resources:
+* Testing [Redis with YCSB](http://robertlehmann.de/img/redis.pdf)
+* Using YCSB to [compare Cassandra, HBase and MongoDB](http://www.datastax.com/wp-content/uploads/2013/02/WP-Benchmarking-Top-NoSQL-Databases.pdf) 
