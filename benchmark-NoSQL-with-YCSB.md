@@ -31,6 +31,7 @@ exit;
 
 ## Benchmark
 Each benchmark have two phases:
+
 1. upload the test data to DB
 2. execute transactions 
 
