@@ -498,7 +498,7 @@ $ trace list --tcpdump -bL
 
 # Tracing lock contention
 
-Lock contention often drags the performance down. Uncontended locks are less of an issue. Contended locks can be easily identified using `mutex_lock_wait` tracepoint, which is hit when a thread is about to block after a failed lock attempt. In addition to that `mutex_lock_wake` tracepoint may be used together with `mutex_lock_wait` to measure the duration for which threads were scheduled out because of contention and thus asses its cost.
+Lock contention often drags the performance down. Contended locks can be easily identified using `mutex_lock_wait` tracepoint, which is hit when a thread is about to block after a failed lock attempt. In addition to that `mutex_lock_wake` tracepoint may be used together with `mutex_lock_wait` to measure the duration for which threads were scheduled out because of contention and thus asses its cost.
 
 There is a command which shows a duration profile of mutex waits: `trace prof-lock`. To see that profile, the guest should be started like this:
 
@@ -545,18 +545,6 @@ $ trace prof-lock
 (...)
 ```
 
-It's not always obvious which lock is contended based on the function name only when that function takes multiple locks. The exact lock can be identified by uncovering line numbers with `-L` and file names with `-F`, if needed, like this:
-
-```text
-$ trace prof-lock -LF
-8.38 m (100.00%, #10770) All
- |-- 7.86 m (93.80%, #7363) lockfree::mutex::lock() /home/tgrabiec/src/osv/core/lfmutex.cc:87
- |    lockfree_mutex_lock /home/tgrabiec/src/osv/core/lfmutex.cc:282
- |    |-- 2.87 m (34.18%, #2494) in_matroute /home/tgrabiec/src/osv/bsd/sys/netinet/in_rmx.cc:114
- |    |    rtalloc1_fib /home/tgrabiec/src/osv/bsd/sys/net/route.cc:346
-
-```
-
 The profile above reports that a lock taken inside `in_matroute` is contended, causing threads to be stalled for over 8 minutes in 14.66 seconds. That time is longer than the tracing period because blocks of all threads are summed up. Individual threads cannot block for longer than tracing period, which can be seen when the profile is grouped by thread:
 
 ```text
@@ -579,4 +567,16 @@ $ trace prof-lock -g thread
  |    |    |    sendit
  |    |    |   
 (...)
+```
+
+It's not always obvious which lock is contended based on the function name only when that function takes multiple locks. The exact lock can be identified by uncovering line numbers with `-L` and file names with `-F`, if needed, like this:
+
+```text
+$ trace prof-lock -LF
+8.38 m (100.00%, #10770) All
+ |-- 7.86 m (93.80%, #7363) lockfree::mutex::lock() /home/tgrabiec/src/osv/core/lfmutex.cc:87
+ |    lockfree_mutex_lock /home/tgrabiec/src/osv/core/lfmutex.cc:282
+ |    |-- 2.87 m (34.18%, #2494) in_matroute /home/tgrabiec/src/osv/bsd/sys/netinet/in_rmx.cc:114
+ |    |    rtalloc1_fib /home/tgrabiec/src/osv/bsd/sys/net/route.cc:346
+
 ```
