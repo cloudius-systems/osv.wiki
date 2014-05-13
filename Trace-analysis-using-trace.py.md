@@ -506,7 +506,8 @@ There is a command which shows a duration profile of mutex waits: `trace prof-lo
 $ scripts/run.py --trace mutex_lock_wa* --trace-backtrace
 ```
 
-Then 
+Then:
+
 ```text
 $ trace extract
 $ trace summary
