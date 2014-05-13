@@ -545,7 +545,9 @@ $ trace prof-lock
 (...)
 ```
 
-The profile above reports that a lock taken inside `in_matroute` is contended, causing threads to be stalled for over 8 minutes in 14.66 seconds. That time is longer than the tracing period because blocks of all threads are summed up. Individual threads cannot block for longer than tracing period, which can be seen when the profile is grouped by thread:
+The profile above reports that a lock taken inside `in_matroute` is contended, causing threads to be stalled for almost 3 minutes in 14.66 seconds. There are other contended locks too, but this is the most contended one (34%).
+
+The reported duration is longer than the tracing period because blocks of all threads are summed up. Individual threads cannot block for longer than tracing period, which can be seen when the profile is grouped by thread:
 
 ```text
 $ trace prof-lock -g thread
