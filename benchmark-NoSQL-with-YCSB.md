@@ -36,15 +36,16 @@ Each benchmark have two phases:
 
 ### Loading test data 
 ```
-./bin/ycsb **load** cassandra-10 -p hosts="192.168.122.89" -P workloads/workloada > workloada_load_res.txt
+./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -P workloads/workloada > workloada_load_res.txt
 ```
 
 ### Running the benchmark
 ```
- ./bin/ycsb **run** cassandra-10 -threads 10 -p hosts="192.168.122.89" -P workloads/workloada > workloada_run_res.txt
+ ./bin/ycsb run cassandra-10 -threads 10 -p hosts="192.168.122.89" -P workloads/workloada > workloada_run_res.txt
 ```
 The results will be available at *workloada_run_res.txt*:
-```$ head workloada_res.txtYCSB Client 0.1
+```
+$ head workloada_res.txtYCSB Client 0.1
 Command line: -db com.yahoo.ycsb.db.CassandraClient10 -p hosts=192.168.122.89 -P workloads/workloadc -s -threads 10 -target 100 -t
 [OVERALL], RunTime(ms), 10139.0
 [OVERALL], Throughput(ops/sec), 98.62905611993293
