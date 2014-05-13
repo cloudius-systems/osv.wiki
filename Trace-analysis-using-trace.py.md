@@ -495,3 +495,88 @@ $ trace list --tcpdump -bL
 0xffffc0003e35a010                  0 1399278414.647043943 net_packet_out       IP truncated-ip - 22 bytes missing! 192.168.122.89.8000 > 192.168.122.1.41735: Flags [P.], seq 2124970474:2124970558, ack 3199657685, win 1040, options [nop,nop,TS val 4266404731 ecr 178516383], length 84   [log:363, trace_slow_path:343, operator():29, log_packet_out(mbuf*, int):148, ether_output_frame:392, ether_output:361, ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*):613, tcp_output:1235, tcp_output_send:282, tcp_usr_send:839, sosend_generic:1083, kern_sendit:506, linux_sendit:499, sendmsg:239]
 0xffffc0003e35a010                  0 1399278414.647149563 net_packet_out       IP 192.168.122.89.8000 > 192.168.122.1.41735: Flags [F.], seq 2124970558, ack 3199657685, win 1040, options [nop,nop,TS val 4266404731 ecr 178516383], length 0   [log:363, trace_slow_path:343, operator():29, log_packet_out(mbuf*, int):148, ether_output_frame:392, ether_output:361, ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*):613, tcp_output:1235, tcp_output_disconnect:304, tcp_usr_shutdown:713, sys_shutdown:719, shutdown:298, 0x10000009ab60, 0x10000009b17b]
 ```
+
+# Tracing lock contention
+
+Lock contention often drags the performance down. Uncontended locks are less of an issue. Contended locks can be easily identified using `mutex_lock_wait` tracepoint, which is hit when a thread is about to block after a failed lock attempt. In addition to that `mutex_lock_wake` tracepoint may be used together with `mutex_lock_wait` to measure the duration for which threads were scheduled out because of contention and thus asses its cost.
+
+There is a command which shows a duration profile of mutex waits: `trace prof-lock`. To see that profile, the guest should be started like this:
+
+```sh
+$ scripts/run.py --trace mutex_lock_wa* --trace-backtrace
+```
+
+Then 
+```text
+$ trace extract
+$ trace summary
+Collected 21376 samples spanning 14.66 s
+
+Tracepoint statistics:
+
+  name               count
+  ----               -----
+  mutex_lock_wait    10771
+  mutex_lock_wake    10605
+
+$ trace prof-lock
+8.38 m (100.00%, #10770) All
+ |-- 7.86 m (93.80%, #7363) lockfree::mutex::lock()
+ |    lockfree_mutex_lock
+ |    |-- 2.87 m (34.18%, #2494) in_matroute
+ |    |    rtalloc1_fib
+ |    |    rtalloc_ign_fib
+ |    |    ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*)
+ |    |    tcp_output
+ |    |    |-- 2.78 m (33.11%, #2321) tcp_output_send
+ |    |    |    tcp_usr_send
+ |    |    |    sosend_generic
+ |    |    |    kern_sendit
+ |    |    |    sendit
+ |    |    |   
+ |    |    |-- 5.32 s (1.06%, #171) tcp_do_segment
+ |    |    |    tcp_net_channel_packet
+ |    |    |    std::function<void (mbuf*)>::operator()(mbuf*) const
+ |    |    |    net_channel::process_queue()
+ |    |    |    |-- 4.15 s (0.83%, #128) flush_net_channel
+ |    |    |    |    sosend_generic
+ |    |    |    |   
+ |    |    |    \-- 1.16 s (0.23%, #43) socket_file::poll(int)
+(...)
+```
+
+It's not always obvious which lock is contended based on the function name only when that function takes multiple locks. The exact lock can be identified by uncovering line numbers with `-L` and file names with `-F`, if needed, like this:
+
+```text
+$ trace prof-lock -LF
+8.38 m (100.00%, #10770) All
+ |-- 7.86 m (93.80%, #7363) lockfree::mutex::lock() /home/tgrabiec/src/osv/core/lfmutex.cc:87
+ |    lockfree_mutex_lock /home/tgrabiec/src/osv/core/lfmutex.cc:282
+ |    |-- 2.87 m (34.18%, #2494) in_matroute /home/tgrabiec/src/osv/bsd/sys/netinet/in_rmx.cc:114
+ |    |    rtalloc1_fib /home/tgrabiec/src/osv/bsd/sys/net/route.cc:346
+
+```
+
+The profile above reports that a lock taken inside `in_matroute` is contended, causing threads to be stalled for over 8 minutes in 14.66 seconds. That time is longer than the tracing period because blocks of all threads are summed up. Individual threads cannot block for longer than tracing period, which can be seen when the profile is grouped by thread:
+
+```text
+$ trace prof-lock -g thread
+
+=== Thread 0xffffc00018c75010 ===
+
+2.78 s (100.00%, #65) All
+ |-- 2.16 s (77.59%, #34) lockfree::mutex::lock()
+ |    lockfree_mutex_lock
+ |    |-- 963.92 ms (34.69%, #12) in_matroute
+ |    |    rtalloc1_fib
+ |    |    rtalloc_ign_fib
+ |    |    ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*)
+ |    |    tcp_output
+ |    |    |-- 942.47 ms (33.92%, #11) tcp_output_send
+ |    |    |    tcp_usr_send
+ |    |    |    sosend_generic
+ |    |    |    kern_sendit
+ |    |    |    sendit
+ |    |    |   
+(...)
+```
