@@ -23,6 +23,19 @@ You will need both cassandra-cli and YCSB installed to test Cassandra
 ### cassandra-cli
 ```sudo yum install cassandra12```
 
+if the repository is not available
+```sudo vi /etc/yum.repos.d/datastax.repo```
+
+insert the following:
+```
+[datastax]
+name = DataStax Repo for Apache Cassandra
+baseurl = http://rpm.datastax.com/community
+enabled = 1
+gpgcheck = 0
+```
+and try ```sudo yum install cassandra12``` again
+
 ### YCSB
 [install](https://github.com/brianfrankcooper/YCSB#getting-started)
 
