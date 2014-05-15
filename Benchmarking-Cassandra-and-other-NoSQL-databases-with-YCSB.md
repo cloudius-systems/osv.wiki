@@ -5,7 +5,7 @@ YCSB comes with 6 out of the box workload, each testing a different common use c
 
 * Workload A: Update heavy workload
 This workload has a mix of 50/50 reads and writes. An application example is a session store recording recent actions.
-*Workload B: Read mostly workload
+* Workload B: Read mostly workload
 This workload has a 95/5 reads/write mix. Application example: photo tagging; add a tag is an update, but most operations are to read tags.
 * Workload C: Read only
 This workload is 100% read. Application example: user profile cache, where profiles are constructed elsewhere (e.g., Hadoop).
