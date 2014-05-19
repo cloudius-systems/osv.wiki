@@ -1,4 +1,4 @@
-OSv is **mostly** implements Linux's ABI. This means that **most** unmodified executable code compiled for Linux can be run in OSv. There are only a few areas where OSv is known to be imperfectly compatible with Linux. This document will list these cases.
+OSv **mostly** implements Linux's ABI. This means that **most** unmodified executable code compiled for Linux can be run in OSv. There are only a few areas where OSv is known to be imperfectly compatible with Linux. This document will list these cases.
 
 # Executable formats
 Currently, OSv can only run executables in relocatable shared object (".so") form. Support for running position-independent executables ("PIE") is planned, but not yet available. Support for running a standard Linux executable (non-relocatable dynamically linked executable) is also planned. Support for running statically linked executables will be harder.
