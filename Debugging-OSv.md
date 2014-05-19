@@ -1,6 +1,7 @@
 This document explains various techniques that have proved useful for debugging OSV itself, or applications running on OSV.
 
 ##### Table of Contents  
+* [Booting OSv with verbose option enabled](Debugging-OSv#booting-osv-with-verbose-option-enabled)
 * [OSv build modes](Debugging-OSv#osv-build-modes)
 * [Debugging OSV with GDB](Debugging-OSv#debugging-osv-with-gdb)
 * [Debug printouts, aborts and assertions](Debugging-OSv#debug-printouts-aborts-and-assertions)
@@ -8,6 +9,10 @@ This document explains various techniques that have proved useful for debugging 
 * [Memory leak detection](Debugging-OSv#memory-leak-detection)
 * [Memory debugging](Debugging-OSv#memory-debugging)
 * [Profiling](Debugging-OSv#profiling)
+
+# Booting OSv with verbose option enabled
+Allow the user to see debug messages which are only supposed to be seen with the verbose option enabled.
+./scripts/run.py --verbose
 
 # OSV build modes
 OSV’s build process offers two modes, “make mode=debug” and “make mode=release”.
