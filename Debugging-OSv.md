@@ -12,7 +12,10 @@ This document explains various techniques that have proved useful for debugging 
 
 # Booting OSv with verbose option enabled
 Allow the user to see debug messages which are only supposed to be seen with the verbose option enabled.
+
+```
 ./scripts/run.py --verbose
+```
 
 # OSV build modes
 OSV’s build process offers two modes, “make mode=debug” and “make mode=release”.
