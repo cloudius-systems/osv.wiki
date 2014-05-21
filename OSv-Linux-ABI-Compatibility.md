@@ -7,6 +7,7 @@ Currently, OSv can only run executables in relocatable shared object (".so") for
 OSv supports only a single process. Therefore, **fork()**, **vfork()** and **clone()** are not supported (their use in an executable will cause a crash because of a missing symbol).
 
 Moreover, in OSv there is no isolation between the single process and the kernel - we do not track which memory, and which resources (threads, mutexes, etc.) belong to the process and which to the kernel. So exec() in an attempt to switch only the process but not the kernel, is not supported. So all exec() variants - **execl()**, **execlp()**, **execle()**, **execv()**, **execvp()**, **execvpe()**, and **execve()** - are not supported. Instead, if you want to run another executable, you can load it as a new shared object (with dlopen() or equivalent) and run its main() (see also osv::run(3o)), and attempt to free the old shared object's resources, and to unload it.
+**NOTE:** Some of the exec functions were implemented. This section must be updated.
 
 # Users
 OSv is designed to support a single application on a VM, and with only a single application trying to isolate different _users_ is pointless. Therefore, OSv only supports a single user - with uid=0 and gid=0. Trying to set a different user will fail. Permission bits on files are ignored _(TODO: only the owner/group/other difference, or also the writable bit?)_
@@ -20,4 +21,5 @@ It is hoped that this difference will not matter to most actual uses of kill() (
 
 # Special files
 Most linux /proc/* files are not yet supported on OSV.
-/dev/urandom is not yet available (/dev/urandom is, implemented using a hardware random number generator, not using software sources of entropy like is done in Linux).
+/dev/urandom and /dev/random are available. Both of them are implemented on top of FreeBSD CPRNG that uses the Yarrow algorithm.
+**NOTE**: most of entropy comes from hardware sources, e.g. virtio-rng; software sources should be registered though).
