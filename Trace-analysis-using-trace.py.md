@@ -291,7 +291,7 @@ $ trace list-timed --sort=duration | grep pwritev | head
 We now know **when** the issue happened. Now we can pass that information to `prof-wait` (note the presence of time units in parameters):
 
 ```sh
-$ trace prof-wait --since 1389797838.338931799s --period 2430.869ms
+$ trace prof-wait --since 1389797838.338931799 --period 2430.869ms
 ```
 
 What we do here is called **time slicing**. The profile will include only samples which overlap with specified period. If a sample crosses the edge of the time range its duration will be trimmed to reflect only the overlapping part.
