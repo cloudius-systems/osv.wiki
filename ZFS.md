@@ -2,6 +2,7 @@ ZFS is the default disk-based filesystem used in OSv. ZFS has outstanding featur
 
 ## Resources
 
+* [The Zettabyte File System](http://users.soe.ucsc.edu/~scott/courses/Fall04/221/zfs_overview.pdf) (Jeff Bonwick, Matt Ahrens, Val Henson, Mark Maybee, Mark Shellenbaum) (ZFS Internals-Overview-very good paper!)
 * [ZFS trivia: metaslabs and growing vdevs](http://dtrace.org/blogs/ahl/2012/11/08/zfs-trivia-metaslabs/) (Adam Leventhal, 2012)
 * [ZFS fundamentals: transaction groups](http://dtrace.org/blogs/ahl/2012/12/13/zfs-fundamentals-transaction-groups/) (Adam Leventhal, 2012)
 * [ZFS fundamentals: the write throttle](http://dtrace.org/blogs/ahl/2013/12/27/zfs-fundamentals-the-write-throttle/) (Adam Leventhal, 2013)
