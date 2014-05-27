@@ -13,6 +13,10 @@ Welcome to the OSv wiki!
 * [[Running OSv on VMware ESXi]]
 * [[Running OSv on VMware Workstation, Fusion and Player]]
 
+### Contributing to OSv
+
+ * [[Formatting and sending patches]]
+
 ###  Developing and deploying with OSv
 * [[Porting Java applications to OSv]]
 * [[Porting Clojure applications to OSv]]
