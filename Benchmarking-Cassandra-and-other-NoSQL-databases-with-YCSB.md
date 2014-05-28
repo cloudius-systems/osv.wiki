@@ -86,6 +86,20 @@ Command line: -db com.yahoo.ycsb.db.CassandraClient10 -p hosts=192.168.122.89 -P
 [READ], 99thPercentileLatency(ms), 3
 ```
 
+### Troubleshooting
+If you see the following errors
+```
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+```
+You are missing a few jars.
+Download the latest [slf](http://www.slf4j.org/download.html)
+and copy *slf4j-simple-1.7.7.jar* and *slf4j-api-1.7.7.jar* to the ycsb dir
+
+
+
 ### More resources:
 * Testing [Redis with YCSB](http://robertlehmann.de/img/redis.pdf)
 * Using YCSB to [compare Cassandra, HBase and MongoDB](http://www.datastax.com/wp-content/uploads/2013/02/WP-Benchmarking-Top-NoSQL-Databases.pdf) 
+
