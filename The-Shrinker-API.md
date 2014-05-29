@@ -26,7 +26,7 @@ The method release_memory will be called when for any reason there is shortage o
 
 In most invocations, the parameter "hard" will be set by OSv as "false". This indicates that the system is acting preemptively, and pressure is starting to build up. The application is free to defer the freeing of objects to a later stage. Having this method called with "hard" set to true, however, means that OSv is under severe memory pressure, and may be unable to serve allocations. If not enough memory is freed, the system may be forced to abort.
 
-The release_memory method is allowed to allocate memory, even in hard shrinks. There is an emergency pool destined for such allocations, but it is not big and is shared among all users of the shrinker interface. Although possible, allocating new memory during release_memory is strongly discouraged.
+The request_memory method is allowed to allocate memory, even in hard shrinks. There is an emergency pool destined for such allocations, but it is not big and is shared among all users of the shrinker interface. Although possible, allocating new memory during request_memory is strongly discouraged.
 
 **C applications**
 
