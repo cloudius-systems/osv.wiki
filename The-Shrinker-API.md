@@ -40,7 +40,7 @@ void *osv_register_shrinker(const char *name,
 An application in C can just do:
 
 <pre>
-extern void *osv_register_shrinker(const char *name, size_t (*func)(size_t target, bool hard));
+extern void *osv_register_shrinker(const char *, size_t (*)(size_t, bool));
 
 int main () {
  ...
