@@ -8,7 +8,7 @@ A C++ example is the **osv-memcached** project: https://github.com/cloudius-syst
 
 ### Using the shrinker interface
 
-For people building applications in tandem with the OSv source code, one should include the header <osv/shrinker.h>. That header can be included for both C and C++ applications
+For people building applications in tandem with the OSv source code, one should include the header `<osv/shrinker.h>`. That header can be included for both C and C++ applications
 
 To use the shrinker, C++ users can just create a class that inherits from
 memory::shrinker and implement the method release_memory. An example is as
