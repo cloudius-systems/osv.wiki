@@ -1,4 +1,4 @@
-OSv provides a simple callback-based API for notifying your application of memory pressure. It's simple to use, and can save your administrators a lot of time over configuring memory usage settings manually.
+OSv provides a simple callback-based API for notifying your application of memory pressure. It's simple to use, and can save your administrators a lot of time over configuring memory usage settings manually. **NOTE:** Shrinker API was introduced at OSv v0.08.
 
 The **_memory-hog_** project is a simple example of a C application that uses the shrinker API.  It's available from: https://github.com/dmarti/memory-hog
 
