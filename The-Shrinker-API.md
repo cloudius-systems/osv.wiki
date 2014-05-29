@@ -17,7 +17,7 @@ follows:
 class my_shrinker : public memory::shrinker {
 public:
    explicit my_shrinker() : memory::shrinker("Example Shrinker") {}
-   size_t release_memory(size_t s, bool hard);
+   size_t request_memory(size_t target, bool hard);
 };
 
 The method release_memory will be called when for any reason there is shortage of memory in the system. The parameter "target" tells the application how much memory OSv expects it to free. The bigger the target, the more pressure there is in the system. The method release_memory should return the amount of memory actually freed by the shrinker.
