@@ -28,6 +28,7 @@ Welcome to the OSv wiki!
 * [[Telling the time]]
 * [[OSv Linux ABI Compatibility]]
 * [[ZFS]]
+* [[The Shrinker API]]
 * [[The RESTful API]]
 
 ### Running applications on OSv
