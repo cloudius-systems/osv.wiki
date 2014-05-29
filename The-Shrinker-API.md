@@ -4,6 +4,8 @@ The **_memory-hog_** project is a simple example of a C application that uses th
 
 A C++ example is the **osv-memcached** project: https://github.com/cloudius-systems/osv/wiki/osv-memcached
 
+**NOTE:** Shrinker API is available on OSv since version 0.08.
+
 ### Using the shrinker interface
 
 For people building applications in tandem with the OSv source code, one should include the header <osv/shrinker.h>. That header can be included for both C and C++ applications
@@ -41,5 +43,3 @@ int main () {
  ...
  return 0;
 }
-
-**NOTE:** Shrinker API is available on OSv since version 0.08.
