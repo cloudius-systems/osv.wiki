@@ -8,7 +8,7 @@ A C++ example is the **osv-memcached** project: https://github.com/cloudius-syst
 
 ### Using the shrinker interface
 
-For people building applications in tandem with the OSv source code, one should include the header `<osv/shrinker.h>`. That header can be included for both C and C++ applications
+For people building applications in tandem with the OSv source code, one should include the header `<osv/shrinker.h>`. That header can be included for both C and C++ applications.
 
 To use the shrinker, C++ users can just create a class that inherits from
 memory::shrinker and implement the method release_memory. An example is as
@@ -22,7 +22,7 @@ public:
 };
 </pre>
 
-The method release_memory will be called when for any reason there is shortage of memory in the system. The parameter "target" tells the application how much memory OSv expects it to free. The bigger the target, the more pressure there is in the system. The method release_memory should return the amount of memory actually freed by the shrinker.
+The method release_memory will be called when for any reason there is shortage of memory in the system. The parameter "target" tells the application how much memory OSv expects it to free. The bigger the target, the more pressure there is in the system. The method request_memory should return the amount of memory actually freed by the shrinker.
 
 In most invocations, the parameter "hard" will be set by OSv as "false". This indicates that the system is acting preemptively, and pressure is starting to build up. The application is free to defer the freeing of objects to a later stage. Having this method called with "hard" set to true, however, means that OSv is under severe memory pressure, and may be unable to serve allocations. If not enough memory is freed, the system may be forced to abort.
 
