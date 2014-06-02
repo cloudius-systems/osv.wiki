@@ -44,3 +44,5 @@ Upload standalone images:
 ```
 $ ./scripts/upload-standalone-release
 ```
+
+Finally, remember to update download links on the web site and in the wiki.
