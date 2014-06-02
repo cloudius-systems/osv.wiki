@@ -45,6 +45,7 @@ Welcome to the OSv wiki!
 * [OSv Release 0.06](http://osv.io/alpha), launch EC2 [AMI](OSv-0.06-EC2-AMI-list)
 * [OSv Release 0.07](http://osv.io/alpha), launch EC2 [AMI](OSv-0.07-EC2-AMI-list)
 * [OSv Release 0.08](http://osv.io/alpha), launch EC2 [AMI](OSv-0.08-EC2-AMI-list)
+* [OSv Release 0.09](http://osv.io/alpha), launch EC2 [AMI](OSv-0.09-EC2-AMI-list)
 
 ### Architecture Ports
 * [[ARM 64 bit Architecture|AArch64]]
