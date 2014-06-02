@@ -525,7 +525,7 @@ To start sampling go to the "**Sampler**" tab and click on "CPU" button. By defa
 At any time you can create a snapshot by clicking on the “**Snapshot**” button just above the samples table.
 
 #ZFS Stats
-There is a GDB command that shows ZFS statistics in general (e.g. ZFS tunables, ARC stats) which may be useful for understanding its behavior.
+There is a GDB command that shows ZFS statistics in general (e.g. ZFS tunables, ARC stats) which may be useful for understanding the ZFS behavior.
 <pre>
 $ <b>gdb build/release/loader.elf</b>       # or build/debug/loader.elf
 (gdb) <b>connect</b>
