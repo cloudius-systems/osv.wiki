@@ -39,6 +39,13 @@ Welcome to the OSv wiki!
   * [[Cassandra quickstart on OSv with KVM]]
   * [[Examples of applications running on OSv]]
 
+### Debugging OSv
+
+* [[Debugging OSv]]
+* [[Trace analysis|Trace-analysis-using-trace.py]]
+* [[Troubleshooting]]
+* [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
+
 ### Releases
 * [[OSv Release 0.04|OSv-release-0.04]] [download [image](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.04.qcow2), launch EC2 [AMI](https://github.com/cloudius-systems/osv/wiki/OSv-0.04-EC2-AMI-list) ] 
 * [[OSv Release 0.05|OSv-release-0.05]] [download [image](http://downloads.osv.io.s3-website-us-east-1.amazonaws.com/qemu/osv-v0.05.qcow2), launch EC2 [AMI](https://github.com/cloudius-systems/osv/wiki/OSv-0.05-EC2-AMI-list) ]
@@ -52,13 +59,6 @@ Welcome to the OSv wiki!
 
 ### Case Studies
 * [[OSv Case Study: Memcached]]
-
-### Troubleshooting 
-
-* [[Trace analysis|Trace-analysis-using-trace.py]]
-* [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
-* [[Debugging OSv]]
-* [[Troubleshooting]]
 
 ### Release Engineering
 
