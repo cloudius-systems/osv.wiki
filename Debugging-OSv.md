@@ -9,6 +9,7 @@ This document explains various techniques that have proved useful for debugging 
 * [Memory leak detection](Debugging-OSv#memory-leak-detection)
 * [Memory debugging](Debugging-OSv#memory-debugging)
 * [Profiling](Debugging-OSv#profiling)
+* [ZFS statistics](Debugging-OSv#zfs-stats)
 
 # Booting OSv with verbose option enabled
 Allow the user to see debug messages which are only supposed to be seen with the verbose option enabled.
@@ -522,3 +523,11 @@ To connect with the JVM inside OSv you need to first configure a connection:
 To start sampling go to the "**Sampler**" tab and click on "CPU" button. By default thread stacks are sampled every 100ms and the view is updated every second. You can change that in the settings: to do so tick the "**Settings**" checkbox in the upper right corner.
 
 At any time you can create a snapshot by clicking on the “**Snapshot**” button just above the samples table.
+
+#ZFS Stats
+Shows ZFS statistics in general which may be useful for understanding its behavior.
+<pre>
+$ <b>gdb build/release/loader.elf</b>       # or build/debug/loader.elf
+(gdb) <b>connect</b>
+(gdb) <b>osv zfs</b>
+</pre>
