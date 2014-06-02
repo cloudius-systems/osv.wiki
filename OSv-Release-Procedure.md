@@ -20,15 +20,15 @@ $ git submodule update --init -f --recursive
 Build Capstan images:
 
 ```
-$ ./scripts/build-osv-release capstan
+$ ./scripts/build-capstan-images
 ```
 
 The command builds Capstan images in ``build/release/capstan``.
 
-Build standalone images:
+Build standalone virtual machine images:
 
 ```
-$ ./scripts/build-osv-release standalone
+$ ./scripts/build-vm-images
 ```
 
 The command builds standalone images in ``build/release/standalone``.
