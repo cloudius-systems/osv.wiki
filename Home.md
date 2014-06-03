@@ -63,3 +63,4 @@ Welcome to the OSv wiki!
 ### Release Engineering
 
 * [[OSv Release Procedure]]
+* [[Upload OSv AMI from EC2 instance]]
