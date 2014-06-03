@@ -45,4 +45,8 @@ Upload standalone images:
 $ ./scripts/upload-standalone-release
 ```
 
+Upload OSv EC2 AMIs:
+
+https://github.com/cloudius-systems/osv/wiki/Upload-OSv-AMI-from-EC2-instance
+
 Finally, remember to update download links on the web site and in the wiki.
