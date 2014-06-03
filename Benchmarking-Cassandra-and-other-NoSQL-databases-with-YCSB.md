@@ -99,13 +99,12 @@ and copy *slf4j-simple-1.7.7.jar* and *slf4j-api-1.7.7.jar* to the ycsb dir
 
 * Running Cassandra on Linux
 When installing and running Cassandra on linux, make sure to update 
-```./etc/cassandra/default.conf/cassandra.yaml```
-
+*/etc/cassandra/default.conf/cassandra.yaml*
 from 
 ```rpc_address: localhost```
-
 to
 ```rpc_address: 0.0.0.0```
+
 without this change Cassandra will not be available from remote.
 
 ### More resources:
