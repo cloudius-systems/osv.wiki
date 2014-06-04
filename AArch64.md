@@ -2,34 +2,51 @@ The AArch64 Port of OSv has been started, initially targeting the QEMU [Mach-vir
 
 ## Functional Status
 
-Only the main() function of the loader is reached, prints the args and halts.
+The aarch64-next branch already can support the loader image and running of a simple "hello world" C application on top of OSv.
+
+https://github.com/hw-claudio/osv_aarch64.git
+https://github.com/hw-claudio/osv_aarch64/tree/aarch64-next
+
+mainline is a bit behind but we hope to fill the gap as soon as possible by posting the necessary patches.
 
 ## Component Status
 
 * **external dependencies**: mostly **done**, some surprises might come from the Java part (we are far from there)
 [https://github.com/huawei-erc/osv_external_aarch64](https://github.com/huawei-erc/osv_external_aarch64)
-* **libc**: pthread.cc _pthread::allocate_stack_ and _pthread::free_stack_ are implemented with malloc and free, while we should use _mmu::map_anon_. This is not done yet because of missing page fault handling.
-Also, we need to implement setjmp, longjmp and signal variants.
-* **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Alternative: devicetree.
-* **ELF64**: only the initial relocations for get_init() are supported. Much more work is required later to be able to actually run applications.
-* **memcpy_decode, memcpy_fixup**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
+
+* **libc**: We need to implement setjmp, longjmp and signal code.
+
+* **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Work in progress for the ACPI guest support.
+
+* **ELF64**: initial relocations for get_init() are supported, plus basic relocs necessary to run simple applications. More work is foreseen to support more complex applications.
+
+* **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
+
 * **console**: only basic pl011 UART output for the debug_console is available, no input.
-* **backtrace**: currently only abort()s, for the implementation we need the **fault fixup** to be able to implement the **safe_ptr** which are needed for the backtrace.
-* **power**: currently stubbed, needs **ACPI** - alternative PSCI? Would prefer to avoid both PSCI and DeviceTree and just use ACPI on the server as it should be in the long term.
-* **exception handling**: currently only puts debugging info into registers and halts. Work in progress.
-* **page fault and VMA handling**: work in progress.
-* **interrupts**: Nothing there, but work in progress on this.
-* **GIC**: done, needs some additional features.
-* **Generic Timers**: Nothing there, but some code is being worked on.
-* **scheduling**: Nothing there yet, will come.
-* **signals**: Nothing there yet, will come.
+
+* **backtrace**: basic functionality now available.
+
+* **power**: currently stubbed, depends on the **ACPI** work.
+
+* **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
+
+* **page fault and VMA handling**: basic functionality now available.
+
+* **interrupts**: basic functionality now available.
+
+* **GIC**: more or less done.
+
+* **Generic Timers**: basic functionality available, needs a patch for the host bootwrapper for the foundation models (CNTFRQ_EL0 needs to be set to the correct value in the Makefile => 100Mhz)
+
+* **scheduling**: basic support for task switching available (switch-to-first, switch-to)
+
+* **signals**: work started.
 
 ## Build instructions
 
 These are some brief instructions about how to cross-compile OSv's loader.img (very incomplete still) on an X86-64 build host machine.
 
-At the time of writing this, the available functionality is minimal: the loader image boots, minimal exception vectors are installed, the minimal kernel ELF dynamic relocations needed are done, tls is set up and the many constructors required to initialize the machine, the kernel, and the C++ runtime are run.
-Command line arguments are passed to main, a welcome string is displayed, and the system halts.
+At the time of writing this, the available functionality is minimal: the loader image boots, gic is initialized, timers are initialized, etc, and a simple hello world application is started on top of OSv.
 
 ## Crosscompiler Tools and Host Image from Linaro
 
