@@ -583,3 +583,134 @@ $ trace prof-lock -LF
  |    |    rtalloc1_fib /home/tgrabiec/src/osv/bsd/sys/net/route.cc:346
 
 ```
+
+# Tracing memory allocations
+
+Memory allocations can be tracked using `memory_malloc_*` tracepoints. Collected data contains requested alignment and size, the allocator responsible for each allocation as well as the number of bytes actually allocated, which, due to the internal fragmentation, often will be different than the requested object size. There is a command `trace memory-analyzer` which shows this information in a readable way. Moreover, if backtraces are collected code responsible for particular type of memory allocations is identified and presented in a manner similar to the other tracing commands described in this document.
+
+**Example**
+
+To analyse memory allocations, start the guest like this:
+```sh
+$  scripts/run.py --trace memory_malloc_* --trace-backtrace -H -e tests/tst-align.so
+```
+When the test finishes execute the following commands to extract and print memory allocation analysis:
+```sh
+$ trace extract
+$ trace memory-analyzer
+```
+Output will be similar to this:
+```text
+All
+count: 7714
+unused: 15%
+ |-- large
+ |   count: 2043
+ |   unused: 15%
+ |    |-- 16 alignment
+ |    |   count: 153
+ |    |   unused: 19%
+ |    |    |-- 8192 allocated
+ |    |    |   count: 50
+ |    |    |   unused: 52%
+ |    |    |    |-- 2560 requested
+ |    |    |    |   count: 5
+ |    |    |    |   unused: 68%
+ |    |    |    |    \-- (100.00% #5) zfs_kmem_alloc
+ |    |    |    |        vdev_queue_io_to_issue
+ |    |    |    |        vdev_queue_io_done
+ |    |    |    |        zio_vdev_io_done
+ |    |    |    |        zio_execute
+ |    |    |    |        taskqueue_run_locked
+ |    |    |    |        taskqueue_thread_loop
+ |    |    |    |        sched::thread::main()
+ |    |    |    |   
+ |    |    |    |-- 3072 requested
+ |    |    |    |   count: 2
+ |    |    |    |   unused: 62%
+ |    |    |    |    \-- (100.00% #2) zfs_kmem_alloc
+ |    |    |    |        vdev_queue_io_to_issue
+ |    |    |    |        vdev_queue_io_done
+ |    |    |    |        zio_vdev_io_done
+ |    |    |    |        zio_execute
+ |    |    |    |        taskqueue_run_locked
+ |    |    |    |        taskqueue_thread_loop
+ |    |    |    |        sched::thread::main()
+```
+`large` memory allocator serviced 2043 out of 7714 registered allocations. 153 of them requested the default alignment 16. 50 resulted in allocating 8192 bytes, but five of them asked only for 2560 bytes.
+
+**Filtering**
+
+Rare allocations can be filtered out using option `--min-count` which makes memory analyzer show only allocations at least as frequent as the given argument. Moreover, backtraces can be filtered using options `--min-hits` and `--max-levels` exactly in the same way like it is described in "Profile options" section of this document. When option `--no-backtrace` is added backtraces will not be shown at all even if they were collected.
+
+**Grouping**
+
+Using `-g` or `--group-by` option memory allocations can be grouped by the following criteria:
+* `allocator` - memory allocator responsible for an allocation
+* `alignment` - requested alignment
+* `allocated` - number of bytes actually allocated
+* `requested` - number of requested bytes
+
+The default grouping is `-g allocator alignment allocated requested`.
+
+Example:
+```text
+$ trace memory-analyzer -g alignment --no-backtrace
+All
+count: 7714
+unused: 15%
+ |-- 16 alignment
+ |   count: 4924
+ |   unused: 18%
+ |   
+ |-- 32 alignment
+ |   count: 200
+ |   unused: 33%
+ |   
+ |-- 512 alignment
+ |   count: 200
+ |   unused: 74%
+ |   
+ |-- 1024 alignment
+ |   count: 600
+ |   unused: 26%
+ |   
+ |-- 2048 alignment
+ |   count: 290
+ |   unused: 25%
+ |   
+```
+
+**Sorting**
+
+Option `-s` or `--sort` allows sorting allocations by one of the following criteria:
+* `count` - number of allocations of that type
+* `unused` - percentage of memory lost due to internal fragmentation
+* `size` - size of an allocation
+
+Example:
+```text:
+All
+count: 7714
+unused: 15%
+ |-- mempool
+ |   count: 5671
+ |   unused: 24%
+ |    |-- 2048 alignment
+ |    |   count: 200
+ |    |   unused: 74%
+ |    |    \-- 2048 allocated
+ |    |        count: 200
+ |    |        unused: 74%
+ |    |         |-- 8 requested
+ |    |         |   count: 100
+ |    |         |   unused: 99%
+ |    |         |   
+ |    |         \-- 1024 requested
+ |    |             count: 100
+ |    |             unused: 50%
+ |    |   
+ |    |-- 512 alignment
+ |    |   count: 200
+ |    |   unused: 74%
+```
