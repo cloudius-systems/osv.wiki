@@ -40,6 +40,8 @@ Avi suggests trying to use Fedora packages instead, but for now they don't work 
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
 
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **MMU**: done, but need to revisit for the sigfault detection speedup feature added to x64 (and stubbed on AArch64). Also there might be an issue with permissions of the page tables which triggers in QEMU sys emulation and not in the Foundation Model.
+
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **page fault and VMA handling**: basic functionality now available.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **interrupts**: basic functionality now available.
