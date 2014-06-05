@@ -54,6 +54,14 @@ Avi suggests trying to use Fedora packages instead, but for now they don't work 
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **signals**: work started.
 
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **arch trace**: nothing available.
+
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **sampler**: sampler support missing for AArch64.
+
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **scripts**: most scripts have not even been looked at for AArch64
+
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests*: some tests build but most don't because of other missing components. No attempt to run any tests beside tst-hello.so.
+
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
 
 ## Build instructions
