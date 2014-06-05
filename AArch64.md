@@ -49,6 +49,10 @@ One theoretical short term workaround solution identified is to use qemu tcg sys
 
 * **signals**: work started.
 
+* **devices support**: NONE available at the moment. A PCI bus should be added to the Mach-Virt Platform (or some alternative solution should be found to make it possible to see a PCI bus from the OSv guest). On top of that, virtio devices should be added and tested.
+
+* **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
+
 ## Build instructions
 
 These are some brief instructions about how to cross-compile OSv's loader.img (very incomplete still) on an X86-64 build host machine.
