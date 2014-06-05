@@ -11,48 +11,48 @@ mainline is a bit behind but we hope to fill the gap as soon as possible by post
 
 ## Component Status
 
-* **build system**: the first pass mostly works through cross-compilation, but there are **major issues** to proceed any further. The build system produces the final image on x86_64 by performing multiple passes where at each stage the image generated in the previous step is executed to generate the successive. This multiple stage build has not been designed with cross-compilation in mind, and this involves not only the compilation and linking of binaries, but a lot of scripts launched externally by the build system as well (see scripts/).
+![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass mostly works through cross-compilation, but there are **major issues** to proceed any further. The build system produces the final image on x86_64 by performing multiple passes where at each stage the image generated in the previous step is executed to generate the successive. This multiple stage build has not been designed with cross-compilation in mind, and this involves not only the compilation and linking of binaries, but a lot of scripts launched externally by the build system as well (see scripts/).
 One theoretical short term workaround solution identified is to use qemu tcg system emulation to run an AArch64 image in software on x86_64, but currently qemu system emulation does not run the AArch64 image successfully. It would also do nothing to fix the scripts (which would still need to be reworked quite a bit). A better solution would be to avoid the multi-stage build completely, and just perform the tasks that currently require running OSv in a user space process as part of the normal build. However there seem to be issues related to zfs to make this work.
 
-* **qemu-system-aarch64 tcg software system emulation**: currently the AArch64 image runs on the Foundation Model but does not run successfully on the QEMU tcg software system emulation. At first glance this seems to be related to page table intermediate levels "x" (executable) permissions, but more work is necessary to get to the root causes. There seems to also be a problem when trying to read the GIC cpumask from the boot cpu, which does not affect the Foundation Model instead.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **qemu-system-aarch64 tcg software system emulation**: currently the AArch64 image runs on the Foundation Model but does not run successfully on the QEMU tcg software system emulation. At first glance this seems to be related to page table intermediate levels "x" (executable) permissions, but more work is necessary to get to the root causes. There seems to also be a problem when trying to read the GIC cpumask from the boot cpu, which does not affect the Foundation Model instead.
 
-* **tests with available hardware (development boards)**: preliminary tests with the hardware currently available should be done. This is also an alternative short term route to get a full build working (with the real long term solution still remaining making the build fully cross-compilable, and avoiding unnecessary multistage builds).
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests with available hardware (development boards)**: preliminary tests with the hardware currently available should be done. This is also an alternative short term route to get a full build working (with the real long term solution still remaining making the build fully cross-compilable, and avoiding unnecessary multistage builds).
 
-* **external dependencies**: mostly **done**, some surprises might come from the Java part (we are far from there). Currently they are taken from the Linaro toolchain and LEG Image (for OpenJDK8).
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **external dependencies**: mostly **done**, some surprises might come from the Java part (we are far from there). Currently they are taken from the Linaro toolchain and LEG Image (for OpenJDK8).
 [https://github.com/huawei-erc/osv_external_aarch64](https://github.com/huawei-erc/osv_external_aarch64)
 Avi suggests trying to use Fedora packages instead, but for now they don't work for me.
 
-* **devices support**: NONE available at the moment. A PCI bus should be added to the Mach-Virt Platform (or some alternative solution should be found to make it possible to see a PCI bus from the OSv guest). On top of that, virtio devices should be added and tested.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **devices support**: NONE available at the moment. A PCI bus should be added to the Mach-Virt Platform (or some alternative solution should be found to make it possible to see a PCI bus from the OSv guest). On top of that, virtio devices should be added and tested.
 
-* **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
 
-* **libc**: We need to implement setjmp, longjmp and signal code.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp and signal code.
 
-* **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Work in progress for the ACPI guest support.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Work in progress for the ACPI guest support.
 
-* **ELF64**: initial relocations for get_init() are supported, plus basic relocs necessary to run simple applications. More work is foreseen to support more complex applications.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **ELF64**: initial relocations for get_init() are supported, plus basic relocs necessary to run simple applications. More work is foreseen to support more complex applications.
 
-* **console**: only basic pl011 UART output for the debug_console is available, no input.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **console**: only basic pl011 UART output for the debug_console is available, no input.
 
-* **backtrace**: basic functionality now available.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **backtrace**: basic functionality now available.
 
-* **power**: currently stubbed, depends on the **ACPI** work.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **power**: currently stubbed, depends on the **ACPI** work.
 
-* **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
 
-* **page fault and VMA handling**: basic functionality now available.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **page fault and VMA handling**: basic functionality now available.
 
-* **interrupts**: basic functionality now available.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **interrupts**: basic functionality now available.
 
-* **GIC**: more or less done, v2.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **GIC**: more or less done, v2.
 
-* **Generic Timers**: basic functionality available, needs a patch for the host bootwrapper for the foundation models (CNTFRQ_EL0 needs to be set to the correct value in the Makefile => 100Mhz)
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **Generic Timers**: basic functionality available, needs a patch for the host bootwrapper for the foundation models (CNTFRQ_EL0 needs to be set to the correct value in the Makefile => 100Mhz)
 
-* **scheduling**: basic support for task switching available (switch-to-first, switch-to)
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **scheduling**: basic support for task switching available (switch-to-first, switch-to)
 
-* **signals**: work started.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **signals**: work started.
 
-* **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
 
 ## Build instructions
 
