@@ -11,3 +11,4 @@ ZFS is the default disk-based filesystem used in OSv. ZFS has outstanding featur
 * [Activity of the ZFS ARC](http://dtrace.org/blogs/brendan/2012/01/09/activity-of-the-zfs-arc/) (Brendan Gregg, 2012)
 * [How many uberblock copies ZFS writes on transaction group commits](http://utcc.utoronto.ca/~cks/space/blog/solaris/ZFSUberblockWrites) (2010)
 * [Reliability Analysis of ZFS](http://pages.cs.wisc.edu/~kadav/zfs/zfsrel.pdf) - has diagram with ZFS internal data structures.
+* [Things Nobody Told You About ZFS](http://nex7.blogspot.ch/2013/03/readme1st.html) (Andrew Galloway, 2013)
