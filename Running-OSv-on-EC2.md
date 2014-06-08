@@ -5,7 +5,7 @@ Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV
 However possible to run native Linux HVM images, it is a lot easier to adapt Microsoft Windows images, which is what we do. You can build your own custom OSv image and upload it into EC2, merely replacing the disk of a Windows VM with an OSv disk. Instructions on how to do this will be available soon.
 
 ### OSv AMIs ###
-For direct links to latest OSv AMI list: [[OSv 0.08 EC2 AMI list]]
+For direct links to latest OSv AMI list: [[OSv 0.09 EC2 AMI list]]
 
 For other versions, go to [EC2](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:), click the Community AMIs tab, and look for OSv.
 Choose your favorite OSv Virtual Appliance and version. 
