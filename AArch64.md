@@ -62,6 +62,8 @@ Avi is working on replacing these with Fedora packages, which seem to work for h
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **scripts**: most scripts have not even been looked at for AArch64
 
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **management tools**: management tools have not been looked at yet for AArch64
+
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests**: some tests build but most don't because of other missing components. No attempt to run any tests beside tst-hello.so.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
