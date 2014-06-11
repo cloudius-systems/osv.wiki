@@ -714,3 +714,88 @@ unused: 15%
  |    |   count: 200
  |    |   unused: 74%
 ```
+
+# CPU sampler
+
+OSv has a simple timer-based stack-sampling profiler which is using tracing infrastructure as sample storage. It can be enabled from the command line via the `--sampler` switch:
+```sh
+$ scripts/run.py --sampler 
+```
+
+By default it will sample each CPU **1000** times a second. The frequency can be changed by putting the desired frequency in Hz after the `--sampler` switch, eg the following will result in sampling rate of 500 times a seconds:
+```sh
+$ scripts/run.py --sampler 500
+```
+
+You can then extract samples at any time with `trace extract`. The summary will look like this:
+
+```sh
+$ trace summary
+Collected 32728 samples spanning 8.54 s
+
+Tracepoint statistics:
+
+  name            count
+  ----            -----
+  sampler_tick    32728
+```
+
+Currently the best way to visualize the samples is by using `trace prof`, which will present a statistical picture of what is executing on the CPU:
+
+```text
+$ trace prof
+(100.00%, #32728) All
+ |-- (99.39%, #32529) sched::cpu::idle()
+ |    operator()
+ |    sched::thread::main()
+ |   
+ |-- (0.44%, #144) sched::cpu::do_idle()
+ |    sched::cpu::idle()
+ |    operator()
+ |    sched::thread::main()
+ |   
+ |-- (0.03%, #11) do_wait_until
+ |    |-- (0.02%, #6) wait_until<mmu::flush_tlb_all()::__lambda3>
+ |    |    mmu::flush_tlb_all()
+ |    |    pagecache::access_scanner::run()
+ |    |    sched::thread::main()
+```
+
+Note that you can apply all the standard transformations, eg:
+```text
+$ trace prof -g cpu --min-hits 1%
+=== CPU 0x03 ===
+
+(100.00%, #6082) All
+ |-- (93.49%, #5686) sched::cpu::idle()
+ |    operator()
+ |    sched::thread::main()
+ |   
+ \-- (1.53%, #93) sched::cpu::do_idle()
+      sched::cpu::idle()
+      operator()
+      sched::thread::main()
+
+=== CPU 0x02 ===
+
+(100.00%, #6017) All
+ |-- (89.11%, #5362) sched::cpu::idle()
+ |    operator()
+ |    sched::thread::main()
+ |   
+ |-- (3.86%, #232) do_wait_until
+ |    \-- (3.61%, #217) wait_until<virtio::virtio_driver::wait_for_queue(virtio::vring*, bool (virtio::vring::*)()const
+)::__lambda3>
+ |         virtio::virtio_driver::wait_for_queue(virtio::vring*, bool (virtio::vring::*)() const)
+ |         virtio::net::receiver()
+ |         operator()
+ |         sched::thread::main()
+ |   
+ \-- (3.56%, #214) sched::cpu::do_idle()
+      sched::cpu::idle()
+      operator()
+```
+
+**Sampling precision**
+
+It is important to note that this sampler has some limitations which should be taken under consideration when interpreting the results. Because the profiler is using regular APIC timer for sampling it will only show code which is running with interrupts enabled. It is good to compare the output with `perf kvm top`.
