@@ -496,6 +496,7 @@ You can use 'perf kvm' for profiling:
 perf kvm --guestvmlinux=build/release/loader.elf top
 </pre>
 
+You can also use a timer-based sampling profiler described [here](https://github.com/cloudius-systems/osv/wiki/Trace-analysis-using-trace.py#cpu-sampler).
 
 #Profiling Java applications
 This section describes how to profile a JVM inside OSv using **jvisualvm**, a standard monitoring tool which ships with the OpenJDK since 1.6
