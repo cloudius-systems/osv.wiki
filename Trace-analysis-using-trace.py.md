@@ -717,7 +717,9 @@ unused: 15%
 
 # CPU sampler
 
-OSv has a simple timer-based stack-sampling profiler which is using tracing infrastructure as sample storage. It can be enabled from the command line via the `--sampler` switch:
+OSv has a simple timer-based stack-sampling profiler which is using tracing infrastructure. 
+
+It can be enabled from the command line with the `--sampler` switch:
 ```sh
 $ scripts/run.py --sampler 
 ```
@@ -727,7 +729,7 @@ By default it will sample each CPU **1000** times a second. The frequency can be
 $ scripts/run.py --sampler 500
 ```
 
-You can then extract samples at any time with `trace extract`. The summary will look like this:
+You can extract samples at any time with `trace extract`. The summary will look like this:
 
 ```sh
 $ trace summary
@@ -740,7 +742,7 @@ Tracepoint statistics:
   sampler_tick    32728
 ```
 
-Currently the best way to visualize the samples is by using `trace prof`, which will present a statistical picture of what is executing on the CPU:
+Currently the best way to visualize the samples is by using `trace prof`, which will present a statistical picture of what's running on CPUs:
 
 ```text
 $ trace prof
@@ -761,7 +763,9 @@ $ trace prof
  |    |    sched::thread::main()
 ```
 
-Note that you can apply all the standard transformations, eg:
+The profile above tells us that the guest is pretty much idle in terms of CPU usage.
+
+Note that you can apply all the standard transformations to the profile, eg:
 ```text
 $ trace prof -g cpu --min-hits 1%
 === CPU 0x03 ===
@@ -796,6 +800,6 @@ $ trace prof -g cpu --min-hits 1%
       operator()
 ```
 
-**Sampling precision**
+**A note on sampling precision**
 
 It is important to note that this sampler has some limitations which should be taken under consideration when interpreting the results. Because the profiler is using regular APIC timer for sampling it will only show code which is running with interrupts enabled. It is good to compare the output with `perf kvm top`.
