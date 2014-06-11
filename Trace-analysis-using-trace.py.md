@@ -763,42 +763,31 @@ $ trace prof
  |    |    sched::thread::main()
 ```
 
-The profile above tells us that the guest is pretty much idle in terms of CPU usage.
+The profile above tells us that the guest was pretty much idle in terms of CPU usage.
 
-Note that you can apply all the standard transformations to the profile, eg:
-```text
-$ trace prof -g cpu --min-hits 1%
-=== CPU 0x03 ===
+Note that the profile shows all the collected samples which in this case span 8 seconds. The period may vary depending on the size of trace buffers and sampling frequency. It may be worthwhile to use time slicing to see how the load evolved. For example, to show the last second:
 
-(100.00%, #6082) All
- |-- (93.49%, #5686) sched::cpu::idle()
- |    operator()
- |    sched::thread::main()
- |   
- \-- (1.53%, #93) sched::cpu::do_idle()
-      sched::cpu::idle()
-      operator()
-      sched::thread::main()
-
-=== CPU 0x02 ===
-
-(100.00%, #6017) All
- |-- (89.11%, #5362) sched::cpu::idle()
- |    operator()
- |    sched::thread::main()
- |   
- |-- (3.86%, #232) do_wait_until
- |    \-- (3.61%, #217) wait_until<virtio::virtio_driver::wait_for_queue(virtio::vring*, bool (virtio::vring::*)()const
-)::__lambda3>
- |         virtio::virtio_driver::wait_for_queue(virtio::vring*, bool (virtio::vring::*)() const)
- |         virtio::net::receiver()
- |         operator()
- |         sched::thread::main()
- |   
- \-- (3.56%, #214) sched::cpu::do_idle()
-      sched::cpu::idle()
-      operator()
 ```
+$ end=$(trace list | tail -n1 | awk '{print $4}')
+$ trace prof --until $end --period 1s
+(100.00%, #3583) All
+ |-- (81.11%, #2906) sched::cpu::idle()
+ |    operator()
+ |    sched::thread::main()
+ |   
+ |-- (4.61%, #165) sched::cpu::do_idle()
+ |    sched::cpu::idle()
+ |    operator()
+ |    sched::thread::main()
+ |   
+ |-- (4.61%, #165) void sched::thread::do_wait_for<lockfree::mutex, sched::wait_object<net_channel>, sched::wait_object<waitqueue>, sched::wait_object<sched::timer>, sched::wait_object<signal_catcher> >(lockfree::mutex&, sched::wait_object<net_channel>&&, sched::wait_object<waitqueue>&&, sched::wait_object<sched::timer>&&, sched::wait_object<signal_catcher>&&)
+ |    void sched::thread::wait_for<net_channel&, waitqueue&, sched::timer&, signal_catcher&>(lockfree::mutex&, net_channel&, waitqueue&, sched::timer&, signal_catcher&)
+ |    int sbwait_tmo<osv::clock::uptime>(socket*, sockbuf*, boost::optional<std::chrono::time_point<osv::clock::uptime, osv::clock::uptime::duration> >)
+ |    socket_file::poll_sync(pollfd&, boost::optional<std::chrono::time_point<osv::clock::uptime, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)
+ |    poll_one
+ |    poll
+```
+
 
 **A note on sampling precision**
 
