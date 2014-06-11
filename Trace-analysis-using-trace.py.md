@@ -733,39 +733,54 @@ You can extract samples at any time with `trace extract`. The summary will look 
 
 ```sh
 $ trace summary
-Collected 32728 samples spanning 8.54 s
+Collected 23999 samples spanning 6.42 s
 
 Tracepoint statistics:
 
   name            count
   ----            -----
-  sampler_tick    32728
+  sampler_tick    23999
 ```
 
 Currently the best way to visualize the samples is by using `trace prof`, which will present a statistical picture of what's running on CPUs:
 
 ```text
 $ trace prof
-(100.00%, #32728) All
- |-- (99.39%, #32529) sched::cpu::idle()
+(100.00%, #23998) All
+ |-- (84.25%, #20218) sched::cpu::idle()
  |    operator()
  |    sched::thread::main()
  |   
- |-- (0.44%, #144) sched::cpu::do_idle()
+ |-- (3.51%, #843) sched::cpu::do_idle()
  |    sched::cpu::idle()
  |    operator()
  |    sched::thread::main()
  |   
- |-- (0.03%, #11) do_wait_until
- |    |-- (0.02%, #6) wait_until<mmu::flush_tlb_all()::__lambda3>
+ |-- (2.05%, #493) do_wait_until
+ |    |-- (1.82%, #436) wait_until<virtio::virtio_driver::wait_for_queue(virtio::vring*, bool (virtio::vring::*)()const)::__lambda3>
+ |    |    virtio::virtio_driver::wait_for_queue(virtio::vring*, bool (virtio::vring::*)() const)
+ |    |    |-- (1.70%, #409) virtio::net::receiver()
+ |    |    |    operator()
+ |    |    |    sched::thread::main()
+ |    |    |   
+ |    |    |-- (0.09%, #21) virtio::blk::req_done()
+ |    |    |    operator()
+ |    |    |    sched::thread::main()
+ |    |    |   
+ |    |    \-- (0.03%, #6) virtio::rng::refill()
+ |    |         virtio::rng::worker()
+ |    |         operator()
+ |    |   
+ |    |-- (0.23%, #55) wait_until<mmu::flush_tlb_all()::__lambda3>
  |    |    mmu::flush_tlb_all()
- |    |    pagecache::access_scanner::run()
- |    |    sched::thread::main()
+ |    |    |-- (0.23%, #54) pagecache::access_scanner::run()
+ |    |    |    sched::thread::main()
+ |    |    |   
 ```
 
 The profile above tells us that the guest was pretty much idle in terms of CPU usage.
 
-Note that the profile shows all the collected samples which in this case span 8 seconds. The period may vary depending on the size of trace buffers and sampling frequency. It may be worthwhile to use time slicing to see how the load evolved. For example, to show the last second:
+Note that the profile shows all the collected samples which in this case span 6 seconds. The maximum period may vary depending on the size of trace buffers and sampling frequency. It may be worthwhile to use time slicing to see how the load evolved. For example, to show the last second:
 
 ```
 $ end=$(trace list | tail -n1 | awk '{print $4}')
@@ -787,7 +802,6 @@ $ trace prof --until $end --period 1s
  |    poll_one
  |    poll
 ```
-
 
 **A note on sampling precision**
 
