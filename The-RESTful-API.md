@@ -1,6 +1,6 @@
 ## Overview
 ### Introduction
-The RESTfull API is a machine-friendly alternative for using the shell. Request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and results are returned in JSON format.
+The RESTfull API is a machine-friendly alternative for using the shell. Request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and the results are returned in JSON format.
 
 ### Using the API
 You can use the API from an application, a browser or the curl command. For example to get the os version, after the host is up and the host ip address is 192.168.122.89
@@ -8,7 +8,7 @@ a call to `curl http://192.168.122.89:8000/os/version` will return the os versio
 
 A call to ` curl -X POST  http://192.168.122.89:8000/os/shutdown` will shotdown the host
 ### Swagger definition files
-[Swagger](http://swagger.wordnik.com) is a REST definition format written in JSON. The latest definitions can be found on the git project at https://github.com/cloudius-systems/osv-rest-api
+[Swagger](http://swagger.wordnik.com) is a REST definition format written in JSON. The latest definitions can be found on the git project at https://github.com/cloudius-systems/mgmt/ under httpserver/api-doc
 
 When running OSv locally you can take advantage of
 `./scripts/run.py --api`. This option will redirect local host port 8000 to the OSv HTTP server.
@@ -26,16 +26,16 @@ The httpserver located under the mgmt sub-module handle the different API reques
 An implementation is a class inherit from handler_base (see handlers.hh) that implements the `handle` method. There are two options to create such an implementation by inherit directly or by using lambda function
 #### Implementation by inherit handler_base
 The following handler, uses two parameters a path parameter called str and a query parameters called str1 and return the string concatenated. If a string is missing or empty an error will be returned.
- 
+    
     class my_handler : public handler_base {
     public:
         bool handle(const std::string& path, parameters* parts,
                     const http::server::request& req, http::server::reply& rep)
         override {
-            auto str = (*parts)["str"]
+            auto str = req.param["str"]
             auto str1 = req.get_query_param("str1");
             if (str1 == "") {
-               throw bad_param_exception("missing mandatory parameters");
+               throw missing_param_exception("str1");
             }
             rep.content.append(str + str1);
             set_headers(rep, "txt");
@@ -43,19 +43,32 @@ The following handler, uses two parameters a path parameter called str and a que
         }
     };
 
-Note the use of path parameter in `(*parts)["str"]` query parameter in `req.get_query_param("str1");` and the use of exception to return an error.
+Note the use of path parameter in `req.param["str"]` query parameter in `req.get_query_param("str1");` and the use of exception to return an error.
 
-All panhandled exception will be caught by the server and will result in a 500 result. Throwing the not_found_exception will result in a 404 reply.
+Exception that inherits from httpserver::base_exception mapped to their own error code, for example: throwing not_found_exception will result in a 404 reply. And throwing missing_param_exception will result in 400 bad request.
+
+All unhandled exception will be caught by the server and will result in a 500 result. 
+
+
 #### Using a lambda function
 C++11 adds an anonymous function creation. For simple implementation the `function_handler` can be use which get as a parameter to its constructor a lambda function
 
-        function_handler* os_version = new function_handler([](const_req req)
+       getOSversion.set_handler("json", [](const_req req)
         {
             return formatter::to_json(osv::version());
-        }, "json"); 
+        });
 
-Two things to note for the second parameter to the constructor `"json"` This should be equivalent to the file extension which would have been used to return the result and mark the content type that will be return, see the previous example for returning text.
-Second, see the use of the formatter::to_json method, it can be used with all primitive types to be represented in a json format
+Note that the first parameter set the return type, json format is the default and can be emitted:
+
+        getOSversion.set_handler([](const_req req)
+        {
+            return formatter::to_json(osv::version());
+        }); 
+
+A few things to note in the example:
+1. getOSversion is created by the code generation according to the swagger definition file. You can pass a handler or a lambda expression to it.
+2. The optional type  `"json"` This should be equivalent to the file extension which would have been used to return the result and mark the content type that will be return, see the previous example for returning text.
+3. See the use of the formatter::to_json method, it can be used with all primitive types to be represented in a json format and with json objects that are created by the code generation based on the swagger definition file.
 
 ### Mapping a handler to a URL
 The previous section explained how to create an implementation, this section will explain how to do the mapping between a URL e.g. `/os/version` or `/file/{path}` to a handler. 
@@ -80,19 +93,24 @@ Note here the use of the url object that can be use to add additional parameters
 #### Starting from a Swagger definition
 In most cases, adding an implementation will start from a Swagger definition file. In those cases the httpserver compilation will auto generate related code and mapping for you.
 
-By default the httpserver makefile will auto generate code from all json files found under `mgmt/api/listings/`.
+By default the httpserver makefile will auto generate code from all json files found under `mgmt/api-doc/listings/`.
+
+The code generation would create a parameter based on the command nickname declare in the swagger file that can be used to set the handler.
+
+The use of the generated command is the prefer way, it would enforce compatibility of the code to the definition. It also enforces mandatory parameters, so it is not required to check them in the handler, if they are missing the caller would get a 400 stating that the parameter is missing.
+
 ##### Add a Swagger definition file
 look at the files under `mgmt/api/listings/` for examples. You should also add a link in `mgmt/api/api-docs.json` to the new file.
 
 After you add a Swagger definition file it is best to run the httpserver compilation so the code generation would create the files for you and your IDE could use them.
 ##### Add an implementation
-The implementation should be placed under the api directory in the httpserver, the convention is that if the json file is os.json the implementation is os.cc and os.hh under the api directory.
+The implementation should be placed under the api directory in the httpserver, the convention is that if the json file is called os.json the implementation is os.cc and os.hh under the api directory.
 
 Include the header file of the auto generated file. For the os.json the hh file will be `#include "autogen/os.json.hh"`
 
 From the init method call the auto generated init method for the os.json it will be `os_json_init_path();`
 
-Now you can use the `add_path` method that uses the nickname of the operation, `routes.add_path("getOSversion", handler);`
+Now you can use the `set_handler` method that uses the nickname of the operation, `getOSversion.set_handler(handler);`
 
 ##### Using the Json objects
 The code generation also define any object that is placed under the models section in the swagger definition file. 
@@ -121,4 +139,4 @@ You can use in the code
 5. Inside the init method add a call to the auto-generated code init
 6. add the implementation and mapping
 7. add an include in main.cc to the file under api 
-8. add call from main to the init
+8. add call from main to the init note that file mapping init should be last, don't put anything after it
