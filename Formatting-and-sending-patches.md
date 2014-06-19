@@ -1,11 +1,17 @@
 You commit locally to your git tree and then prepare patches that you
 send to the mailing list.
 
-First, make sure your git config works properly:
+First, make your name and email address are configured for git:
 
 ```
 $ git config user.name "Your Name"
 $ git config user.email "your@mail.com"
+```
+
+Also configure git to detect renames and copies to make ``git format-patch`` output easier to review:
+
+```
+git config --global diff.renames copies
 ```
 
 Then, make your modifications in your own private branch:
