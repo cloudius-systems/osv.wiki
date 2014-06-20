@@ -72,7 +72,7 @@ A better solution would be to avoid the multi-stage build completely, and just p
 
 These are some brief instructions about how to cross-compile OSv's loader.img (very incomplete still) on an X86-64 build host machine.
 
-At the time of writing this, the available functionality is minimal: the loader image boots, gic is initialized, timers are initialized, etc, and a simple hello world application is started on top of OSv.
+At the time of writing this, the available functionality is minimal: the loader image boots, gic is initialized, timers are initialized, etc, and a simple hello world application is started on top of OSv (in the case of aarch64-next), or you will get an abort with a backtrace in zfs (for master).
 
 ## Crosscompiler Tools and Host Image from Linaro
 
@@ -88,10 +88,14 @@ For the host root filesystem for AArch64, a good option is the Linaro LEG Image
 
 [http://releases.linaro.org/13.12/openembedded/aarch64/](http://releases.linaro.org/13.12/openembedded/aarch64/)
 
+You can experiment with other images and compilers from Linaro, but those I am using right now.
+
 ## Crosscompiler Tools for Ubuntu
 
 For Ubuntu there are AArch64 crosscompilers available in the official
 repositories as well. Packages are named **g++-4.8-aarch64-linux-gnu** and **gcc-4.8-aarch64-linux-gnu**.
+
+Ubuntu is also used over here, and works ok.
 
 ## Preparing the AArch64 Host
 
@@ -120,24 +124,14 @@ If you are skipping the user space initialization via something like init=/bin/s
 
 ## Preparing the guest: External dependencies
 
-The external dependencies are still not bolted in as a git submodule.
-Therefore you will need to manually fetch:
-
-[https://github.com/huawei-erc/osv_external_aarch64](https://github.com/huawei-erc/osv_external_aarch64)
-
-and for example symlink to that material from the external directory as **aarch64**. For example:
-
-```
-cd ~/osv/external
-ln -s ~/osv_external_aarch64 aarch64
-```
+Nothing to do anymore, since they are now part of the mainline tree.
 
 ## Preparing the guest: Environment Variables for make
 
 In addition to the general requirements for building OSv (see [README.md](https://github.com/cloudius-systems/osv/blob/master/README.md)),
 
-note that the simple build system recognizes the **CROSS_PREFIX**
-environment variable, and looks for the following build tools:
+note that the simple build system recognizes the **ARCH** and **CROSS_PREFIX**
+environment variables, and looks for the following build tools:
 
 ```
 CXX=$(CROSS_PREFIX)g++
@@ -147,6 +141,8 @@ STRIP=$(CROSS_PREFIX)strip
 OBJCOPY=$(CROSS_PREFIX)objcopy
 HOST_CXX=g++
 ```
+
+In order to build AArch64, countrary to the past when the target architecture was automatically detected by running the supplied compiler, you need to explicitly say make ARCH=aarch64, otherwise the build system will try to detect ARCH running uname on the host machine, and try to build x64.
 
 At the beginning of the build process, look for this message:
 
@@ -159,7 +155,8 @@ build.mk:
 If the message does not say **arch=aarch64**, the crosscompiler could not be found or run correctly.
 In this case, check the **CROSS_PREFIX** variable,
 or the compiler binary name if it's not canonical (do you need to add a symlink for example from g++-4.8.3 to g++ ?).
-As a last resort, you can manually override all the tools using environment variables for each one of them.
+
+Note that this message is currently broken on master (patch queued).
 
 ```
 Jani Kokkonen <jani.kokkonen@huawei.com>
