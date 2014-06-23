@@ -14,6 +14,7 @@ sudo yum install git
 sudo yum install ant autoconf automake boost-static gcc-c++ genromfs libvirt libtool flex bison 
 sudo yum install qemu-system-x86 qemu-img maven maven-shade-plugin python-dpkt tcpdump gdb
 git clone https://github.com/cloudius-systems/osv.git
+git submodule update --init --recursive
 ```
 [source](https://github.com/cloudius-systems/osv)
 
