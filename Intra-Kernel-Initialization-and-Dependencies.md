@@ -1,4 +1,4 @@
-# List of Kernel Core Dependencies
+# Intra Kernel Initialization and Dependencies
 
 this should eventually be more structured, but lets start from somewhere.
 
