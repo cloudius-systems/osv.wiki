@@ -30,3 +30,8 @@ Choose your favorite OSv Virtual Appliance and version.
 ```
 ssh -i your-key-pair.pem your-public-dns.amazonaws.com
 ```
+## Creating your own Image ##
+To upload your own image, use the release-ec2.sh script found under the scripts directory. For the different options call
+```
+scripts/release-ec2.sh --help
+```
