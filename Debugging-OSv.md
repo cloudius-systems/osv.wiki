@@ -351,6 +351,8 @@ Does a page table walk on the given address.
 * `osv runqueue`
 Shows the runqueue on each CPU. The runqueue is the list of threads which are ready to run as soon as the currently-running thread sleeps or is preempted (the currently-running thread is not listed on the runqueue). Each runqueue is listed in order of dynamic priority (vruntime) - the first listed thread would run next if the running thread went to sleep now.
 The threads listed by “osv runqueue” are the same as those listed as “queued” in the output of “osv info threads”.
+* `osv percpu <expr> [fields to descend to]
+Prints the value of a `PERCPU(typ, expr)` variable for all CPUs. You can print a specific field from this variables.
 ## Core dumps
 We currently only support attaching to a running guest - dumping a core file and debugging from it later isn’t currently supported.
 
