@@ -183,7 +183,7 @@ Now let's allocate another page
 
 Indeed, another megabyte of free pages is retrieved from the global free pages list.
 
-What happens when the page buffer is full, and the CPU tries to free a page? This page is added to the global `free_page_ranges`.
+What happens when the page buffer is full, and the CPU tries to free a page? In `unfill_page_buffer`, half of the pages in the page buffer are returned to `free_page_ranges`.
 
 Here you go, no synchronization cost for most page allocations and deallocations, yet, a a simple design.
 
