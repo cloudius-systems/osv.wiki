@@ -1,9 +1,7 @@
 ##### Case 1: Download OSv Image
 Open vSpehere Client, click File -> Deploy OVF Template
-Input following URL:
-```
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.esx.ova
-```
+Input URL which copied from [OSv download page](http://osv.io/downloads/).
+
 Go though wizard by clicking Next button, it will deploy 'osv' instance automatically.
 
 ##### Case 2: Build OSv Image
