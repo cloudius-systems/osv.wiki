@@ -14,9 +14,7 @@ sudo apt-get install libvirt0
 
 **Download OSv image**
 
-```text
-wget http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.qemu.qcow2
-```
+Download the latest QCOW2 image for KVM from [here](http://osv.io/downloads)
 
 **Create a KVM/QEMU networking bringup script**
 
