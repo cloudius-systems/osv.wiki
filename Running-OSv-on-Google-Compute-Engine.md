@@ -7,10 +7,8 @@ https://cloud.google.com/console
 https://developers.google.com/cloud/sdk
 
 ##### Step 3: Download or generate OSv GCE image
-To download the image from our website. [Note, we will provide this link soon]
-```
-$ wget http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.gce.tar.gz
-```
+Download the image from our [website](http://osv.io/downloads/)
+
 To generate your own:
 ```
 $ cd src/osv
