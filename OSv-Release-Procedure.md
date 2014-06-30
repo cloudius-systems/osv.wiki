@@ -70,6 +70,9 @@ Upload OSv to Google Cloud Storage:
     $ zcat build/capstan/cloudius/osv-iperf/osv-iperf.gce.gz
     gs://osv/v0.09-10-g140ac67/osv-iperf.gce.tar.gz
 
+    $ gsutil cp -a public-read build/capstan/cloudius/osv-iperf/osv-iperf.gce.tar.gz gs://osv/v0.09-10-g140ac67/osv-iperf.gce.tar.gz
+
 We need to make a directory named 'v0.09-10-g140ac67' under gs://osv, and upload osv-iperf.gce.tar.gz to that directory.
+
 
 
