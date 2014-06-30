@@ -11,7 +11,8 @@ Make sure vboxnet0 is available. If not, create it by clicking the ADD button.
 Make sure the DHCP server for vboxnet0 is enabled by clicking the EDIT button.
 
 ##### Step 2: Download or generate an OSv VirtualBox Appliance
-[Click here](http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.06.vbox.ova) to download image
+Download the relevant oav file from [here](osv.io/downloads)
+
 
 or
 
