@@ -35,7 +35,7 @@ Unfortunately there is no magic configuration file that address all of this, so 
 
 ### Configure include paths and defines to OSv
 
-Project -> Properties -> C/C++ General -> Preprocessor Includes -> GNU C++ -> CDT User Setting Entries -> Add a "Preprocessor Macro"; Name: __GXX_EXPERIMENTAL_CXX0X__ value: 1
+Project -> Properties -> C/C++ General -> Preprocessor Includes -> GNU C++ -> CDT User Setting Entries -> Add a "Preprocessor Macro"; Name: ```no-highlight __GXX_EXPERIMENTAL_CXX0X__ value: 1 ```
 
 Project -> Properties -> C/C++ General -> Preprocessor Includes -> GNU C++ -> CDT User Setting Entries -> Add a “Include Directory”, in “Filesystem”, “/usr/include”
 
