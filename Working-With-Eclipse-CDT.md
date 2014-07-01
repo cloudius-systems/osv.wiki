@@ -35,15 +35,9 @@ Unfortunately there is no magic configuration file that address all of this, so 
 
 ### Configure include paths and defines to OSv
 
-Inside OSv source code there is a script that do the work. So first you'll need to enter conf directory (you must be inside this directory because it assumes ../ is OSV_HOME) and run:
+Project -> Properties -> C/C++ General -> Preprocessor Includes -> GNU C++ -> CDT User Setting Entries -> Add a "Preprocessor Macro"; Name: __GXX_EXPERIMENTAL_CXX0X__ value: 1
 
-`./eclipse-cdt-config.sh > /tmp/eclipse-config.xml'
-
-Then, under eclipse go to:
-
-Project -> Properties -> C/C++ General -> Paths and Symbols
-
-You'll find a button called "Import Settings..." Import the generated XML.
+Project -> Properties -> C/C++ General -> Preprocessor Includes -> GNU C++ -> CDT User Setting Entries -> Add a “Include Directory”, in “Filesystem”, “/usr/include”
 
 ### Configure g++ special arguments
 
