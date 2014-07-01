@@ -449,6 +449,25 @@ $ scripts/trace.py list trace_file
 
 For more information checkout [Trace analysis using trace.py](Trace-analysis-using-trace.py)
 
+## Tracepoint control via REST Api
+Available trace points and their status (on/off, backtrace) can be listed through the 
+[REST API](The-RESTful-API). 
+
+* `GET http://<address>:<port>/trace/status[?match=<regex>]`
+<br/>Returns a list of available trace points. You can use an optional regular expression to match against the trace point id to control the returned set contents. 
+* `GET http://<address>:<port>/trace/event/{eventid}`
+<br/>Returns information for a single trace point based on the `eventid` parameter
+
+Trace point status can also be controlled, during run time, using either regex selectors or for individual ids:
+
+* `POST http://<address>:<port>/trace/status[?match=<regex>]?enabled=<bool>[?backtrace=<bool>]`
+<br/>Sets status for a set of trace points matching the optional regex (or all, if empty). 
+
+* `POST http://<address>:<port>/trace/event/{eventid}?enabled=<bool>[?backtrace=<bool>]`
+<br/>Sets status for a single trace point based on the `eventid` parameter.
+
+Both modifying calls return the previous status for the affected trace points. 
+
 ## Tracepoint counts
 ## Tracepoint call-graph histograms
 ## Function tracing
