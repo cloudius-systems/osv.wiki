@@ -473,7 +473,7 @@ Trace data can be downloaded in the trace dump format via the rest call:
 `GET http://<address>:<port>/trace/buffers`
 
 This will collect all available trace point data from the instance, along with various meta information,
-and return this as a binary blob. The data can be used and visualized with the [tracing scripts](Trace-analysis-using-trace.py#REST API)
+and return this as a binary blob. The data can be used and visualized with the [tracing scripts](Trace-analysis-using-trace.py#rest-api)
 
 ### Dump format
 
