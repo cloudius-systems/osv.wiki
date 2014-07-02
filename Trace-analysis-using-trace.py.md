@@ -27,7 +27,10 @@ For brevity I will use the shorter version in this document.
 
 # Obtaining trace file
 
-Currently the trace file can be obtained only via GDB. Support for direct download from OSv instance is planned.
+There are currently two ways to extract trace data from an OSv instance.
+
+## GDB
+If running in KVM on an accessible host, the trace file can be obtained via GDB. 
 
 To save the trace execute:
 ```sh
@@ -36,6 +39,37 @@ $ trace extract
 
 This will invoke GDB and the trace will be saved to a file named `tracefile` (by default).
 
+## REST API
+Trace data can also be downloaded in the trace dump format via REST. This data can then be converted into the format used by the analysis tools.
+
+To download:
+```sh
+$ trace download \
+         [--url <prot><address>:<port> (default http://192.168.122.89:8000/] \
+         [-f <trace dump file> (default "buffers")]
+```
+Downloaded data can then be converted to a tracefile by using:
+```sh
+$ trace convert [-f <trace dump file> (default "buffers")] [tracefile]
+```
+
+Or all in one go:
+```sh
+$ trace download --convert \
+         [--url <prot><address>:<port> (default http://192.168.122.89:8000/] \
+         [-f <trace dump file> (default "buffers")] \
+         [tracefile]
+```
+Which will download to a temporary file and convert on the fly. (Recommended).
+
+Thus, in most cases when you run locally with KVM
+```sh
+$ trace extract
+```
+would be equivalent to:
+```sh
+$ trace download --convert 
+```
 # Simple example
 
 First, run OSv with tracepoints enabled. I use one of the tests in this example:
