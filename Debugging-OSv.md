@@ -468,6 +468,108 @@ Trace point status can also be controlled, during run time, using either regex s
 
 Both modifying calls return the previous status for the affected trace points. 
 
+## Downloading trace data via REST
+Trace data can be downloaded in the trace dump format via the rest call:
+`GET http://<address>:<port>/trace/buffers`
+
+This will collect all available trace point data from the instance, along with various meta information,
+and return this as a binary blob. The data can be used and visualized with the [tracing scripts](Trace-analysis-using-trace.py#REST API)
+
+### Dump format
+
+The trace dump consists of a series of RIFF/IFF-like chunks, the file itself being one (thus embeddable in a binary stream).
+
+Note: All chunks are aligned on eight (8, `sizeof(uint64_t)`).
+Otherwise data is aligned on the "natural" alignment.
+Semi-structs such as strings are aligned on the first member.
+
+Chunks are typed with a 32-bit FOURCC tag, written in native
+endian, i.e. 'ROCK' on LE becomes the string "KCOR".
+Size is a somewhat overzealous uint64_t value, thus in effect
+there is a "reserved" 32-bit value between tag and size.
+
+Any chunk type may appear more than once, and in no particular order,
+except that actual trace data chunks should appear last.
+
+<pre>
+
+string = {
+  uint16_t len;
+  char data[len];
+};
+
+dump = <chunk> {
+  uint32_t tag = ‘OSVT’;
+  uint64_t size = <dump size>;
+  uint32_t format_version;
+
+  trace_dictionary = <chunk, align 8> {
+    uint32_t tag = 'TRCD';
+    uint64_t size = <cs>;
+    uint32_t backtrace_len; // how long are all backtraces
+    // array of trace point definitions
+    uint32_t n_types;
+    struct {
+      uint64_t tag;
+      string id;
+      string name;
+      string prov;
+      string format;
+      // array of arguments
+      uint32_t n_args;
+      struct {
+        string name;
+        char type;
+      } [n_args];
+    } [n_types];
+  } +; // one or more, may repeat
+
+  loaded_moduled = <chunk, align 8> {
+    uint32_t tag = ‘MODS’;
+    uint64_t size = <chunk size>;
+    // array of module info
+    uint32_t n_modules;
+    struct {
+      string path;
+      uint64_t base;
+      // array of loaded segments
+      uint32_t n_segments;
+      struct {
+        string name;
+        uint32_t type;
+        uint32_t info
+        uint64_t flags;
+        uint64_t address;
+        uint64_t offset;
+        uint64_t size;
+      } [n_segments];
+    } [n_modules];
+  } *; // zero or more, may repeat
+
+  symbol_table = <chunk, align 8> {
+    uint32_t tag = 'SYMB';
+    uint32_t size = <cs>;
+    // array of symbol entries
+    uint32_t n_symbols;
+    struct {
+      string name;
+      uint64_t address;
+      uint64_t size;
+    } [n_symbols];
+  } *; // zero or more, may repeat
+
+  trace_data = <chunk, align 8> {
+    uint32_t tag = ‘TRCS’;
+    uint64_t size = <chunk size>;
+    <align 8>
+    //<raw traces, but with gaps removed>
+  } +; // 1 or more
+};
+
+
+</pre>
+. 
+
 ## Tracepoint counts
 ## Tracepoint call-graph histograms
 ## Function tracing
