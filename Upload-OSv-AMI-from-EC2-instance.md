@@ -2,9 +2,11 @@ The following describe the steps require to set up a working OSv dev machine on 
 Uploading images from EC2 is much faster and cheaper than from a local machine.
 
 ## Setting a OSv dev environment on EC2
-* Run a Linux instance on EC2. Amazon Linux AMI is missing a few dependencies, so Fedora or CentOS are preferred.
-I tested the following on RHEL ami-5b697332
-* connect to the instance
+
+**1.** Run a Linux instance on EC2. 
+You can either launch a Fedora or CentOS and follow steps **2-4** below, or a [launch a preset dev AMI](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-023ffb6a) with all the required installation, and jump to step **5**.
+
+**2.** connect to the instance
 ```
 ssh -i key-pair.pem ec2-user@your-instance-ip
 ```
@@ -26,7 +28,8 @@ $ sudo ./awscli-bundle/install -i /usr/local/aws -b /usr/local/bin/aws
 ```
 [source](http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-getting-set-up.html)
 
-* Install EC2 tools
+**3.** Install EC2 tools
+
 ```
 $ wget http://s3.amazonaws.com/ec2-downloads/ec2-api-tools.zip
 $ sudo mkdir /usr/local/ec2
@@ -34,16 +37,18 @@ $ sudo unzip ec2-api-tools.zip -d /usr/local/ec2
 ```
 [source](http://docs.aws.amazon.com/AWSEC2/latest/CommandLineReference/set-up-ec2-cli-linux.html#setting_up_ec2_command_linux)
 
-* set env vars
+**4.** set env vars
+export EC2_HOME=/usr/local/ec2/ec2-api-tools-1.6.14.1/
+export JAVA_HOME="/usr/lib/jvm/jre-1.7.0-openjdk.x86_64/"
+
+**5.** set EC2 env vars
 ```
 export AWS_ACCESS_KEY_ID=my key
 export AWS_SECRET_ACCESS_KEY=my access key
-export EC2_HOME=/usr/local/ec2/ec2-api-tools-1.6.14.1/
-export JAVA_HOME="/usr/lib/jvm/jre-1.7.0-openjdk.x86_64/"
 ```
 [source](http://docs.aws.amazon.com/AWSEC2/latest/CommandLineReference/set-up-ec2-cli-linux.html)
 
-* create a text file with the images you want to upload.
+**6.** create a text file with the images you want to upload.
 For example, for release 0.09, I used the following:
 ```
 v0.09-small
@@ -66,7 +71,7 @@ http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-iperf/osv-iperf-v0.09.qemu
 large
 ```
 
-* Finally you are ready to upload the images
+**7.** Finally you are ready to upload the images
 ```
 cd osv
 ./scripts/upload-ec2.sh < ~/images_0.09.txt
