@@ -10,14 +10,15 @@ Some of the noteworthy performance improvement are in this release are:
 
 ### Features
 Some of the noteworthy additions are:
-* New REST API for:
-* Query thread status
-* Activate/Deactivate trace points
-* Controlling sampling profiler
-*Get environment variables 
+* New REST API
+  * Query thread status
+  * Activate/Deactivate trace points
+  * Controlling sampling profiler
+  *Get environment variables 
+
 New API schema is available [here](http://osv.io/api/swagger-ui/dist/index.html) 
 
-libosv.so, a library containing all visible OSv symbols. Useful for loading as a module for JNI or JNA users.
+* libosv.so, a library containing all visible OSv symbols. Useful for loading as a module for JNI or JNA users.
 
 
 ### Ported applications
