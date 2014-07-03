@@ -55,4 +55,10 @@ Upload OSv EC2 AMIs:
 
 https://github.com/cloudius-systems/osv/wiki/Upload-OSv-AMI-from-EC2-instance
 
-Finally, remember to update download links on the web site and in the wiki.
+Finally, remember to update:
+* download links on the web site [osv.io/downloads](osv.io/downloads) 
+* publish release announcement in Wiki -  [release 0.10 example](https://github.com/cloudius-systems/osv/wiki/OSv-Release-0.10)
+* Add latest AMI list to the Wiki - [release 0.10 example](https://github.com/cloudius-systems/osv/wiki/OSv-0.10-EC2-AMI-list) 
+* Update [API on the osv.io site](osv.io/api/swagger-ui/dist/index.html) 
+
+Send a mail to the osv-dev list, Twitter, etc 
