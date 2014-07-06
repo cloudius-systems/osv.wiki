@@ -27,6 +27,8 @@ The httpserver located under the mgmt sub-module handle the different API reques
 ### handler - An Implementation
 An implementation is a class inherit from handler_base (see handlers.hh) that implements the `handle` method. There are two options to create such an implementation by inherit directly or by using lambda function
 #### Implementation by inherit handler_base
+For the most cases, this is over complication, use it only when you actually need an object. Unless you have a good reason, skip this section and use a lambda expression (next section)
+
 The following handler, uses two parameters a path parameter called str and a query parameters called str1 and return the string concatenated. If a string is missing or empty an error will be returned.
     
     class my_handler : public handler_base {
@@ -71,14 +73,19 @@ A few things to note in the example:
 1. getOSversion is created by the code generation according to the swagger definition file. You can pass a handler or a lambda expression to it.
 2. The optional type  `"json"` This should be equivalent to the file extension which would have been used to return the result and mark the content type that will be return, see the previous example for returning text.
 3. See the use of the formatter::to_json method, it can be used with all primitive types to be represented in a json format and with json objects that are created by the code generation based on the swagger definition file.
-
+### Handling and Reporting Errors
+The http protocol defines few standard error codes to reflect errors while handling a request. Though you can set the error result yourself (when you have the reply object) this is typically over complication.
+The error handling in the server is based on exceptions. look at the various http server predefined exception, found at exception.hh. Any general exception will be caught by the server and a 500 (Internal server error) will be returned.
+The nice part, is that for most of the exception, you don't need to do anything.
+The other two widely used error are 404 (not found) that will be return for all url that are not mapped, but can also return for a missing resource (e.g. call to the jvm when the jvm is not available)
+The other is 400 (bad request) this one is used for example when there is something is wrong with the given parameters. The httpserver return a 400 when a parameter that is define as mandatory is missing.
 ### Mapping a handler to a URL
 The previous section explained how to create an implementation, this section will explain how to do the mapping between a URL e.g. `/os/version` or `/file/{path}` to a handler. 
 Note that path parameter is part of the url definition.
 
 There are two options of adding the mapping, do it explicitly in the code or taken it from the swagger definition.
 
-Adding the mapping is done on the route object and is typically done in an init function that is called from the main.
+Adding the mapping is done on the route object and is typically done in an init function that is called from the global_server set_route.
 
 In all the following example we assume that the handler implementation is `handler`
 
@@ -92,6 +99,7 @@ The first parameter is the http command (GET, PUT, POST or DELETE) the second is
 If the handler uses path parameter use the `add` method, `routes.add(GET, url("/api").remainder("path"), api);`
 Note here the use of the url object that can be use to add additional parameters to the URL, `remainder` catches the remaining URL to its end.
 
+Note, if you find yourself using the above method, you are most likely doing something wrong. In most cases you should have a swagger definition for your API and you should use the method below. Writing your routes by yourself is error pron.
 #### Starting from a Swagger definition
 In most cases, adding an implementation will start from a Swagger definition file. In those cases the httpserver compilation will auto generate related code and mapping for you.
 
