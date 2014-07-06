@@ -1,6 +1,8 @@
 ## Overview
 ### Introduction
 The RESTfull API is a machine-friendly alternative for using the shell. Request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and the results are returned in JSON format.
+If you want go do down to business you can skip the introduction to the using the swagger API and using a lambda expression.
+Make sure you are going over the check list at the end.
 
 ### Using the API
 You can use the API from an application, a browser or the curl command. For example to get the os version, after the host is up and the host ip address is 192.168.122.89
@@ -140,6 +142,5 @@ You can use in the code
 4. add an init method
 5. Inside the init method add a call to the auto-generated code init
 6. add the implementation and mapping
-7. add an include in main.cc to the file under api 
-8. add call from main to the init note that file mapping init should be last, don't put anything after it
-9. add a call in global_server::set_routes to call the init function
+7. add an include in global_server.cc to the new header file (under api) 
+8. add a call in global_server::set_routes to call the init function Note that file mapping init should be last, don't put anything after it
