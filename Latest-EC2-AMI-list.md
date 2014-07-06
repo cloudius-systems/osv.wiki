@@ -1,4 +1,4 @@
-### Launch OSv AMI instances (us-east-1 region):
+### Launch OSv v0.10 AMI instances (us-east-1 region):
 
 OSv virtaul Appleince | Launch EC2 instance
 ----------------------|---------------------
