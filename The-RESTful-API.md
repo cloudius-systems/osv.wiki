@@ -112,6 +112,8 @@ From the init method call the auto generated init method for the os.json it will
 
 Now you can use the `set_handler` method that uses the nickname of the operation, `getOSversion.set_handler(handler);`
 
+Update the global_server init routes function global_server::set_routes and include a call to     api::os::init(_routes);
+ 
 ##### Using the Json objects
 The code generation also define any object that is placed under the models section in the swagger definition file. 
 
@@ -140,3 +142,4 @@ You can use in the code
 6. add the implementation and mapping
 7. add an include in main.cc to the file under api 
 8. add call from main to the init note that file mapping init should be last, don't put anything after it
+9. add a call in global_server::set_routes to call the init function
