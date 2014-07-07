@@ -763,7 +763,17 @@ By default it will sample each CPU **1000** times a second. The frequency can be
 $ scripts/run.py --sampler 500
 ```
 
-You can extract samples at any time with `trace extract`. The summary will look like this:
+It can also be controlled remotely using RESTful API. To start it:
+```sh
+$ curl -X POST http://osv:8000/trace/sampler?freq=1000
+```
+
+To stop it pass 0 as the frequency:
+```sh
+$ curl -X POST http://osv:8000/trace/sampler?freq=0
+```
+
+You can extract samples at any time with `trace extract` or `trace download`. The summary will look like this:
 
 ```sh
 $ trace summary
