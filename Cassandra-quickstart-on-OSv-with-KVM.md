@@ -26,7 +26,7 @@ Java and Cassandra configuration are in the file `apps/cassandra/start-cassandra
 Run the startup script:
 
 ```
-sudo apps/cassandra-start-cassandra
+sudo apps/cassandra/start-cassandra
 ```
 
 (The `sudo` is required in order to set up networking.)
