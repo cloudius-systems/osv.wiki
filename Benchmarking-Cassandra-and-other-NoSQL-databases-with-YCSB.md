@@ -46,16 +46,17 @@ running Cassandra on OSv
 
 ### Configure Cassandra
 YCSB do not have a function to configure each NoSQL DB Prerequisites.
-For Cassandra, the following need be executed:
 
-```cassandra-cli -h 192.168.122.89```
-(use proper ip of your Cassandra server, 192.168.122.89 is the default IP for KVM with network bridge)
+Create setup-ycsb.cql file like that:
 ```
-create keyspace usertable;
+create keyspace usertable with placement_strategy = 'SimpleStrategy' and strategy_options = {replication_factor:1};
 use usertable;
 create column family data;
-exit;
 ```
+
+Execute:
+```cassandra-cli -h 192.168.122.89 -f setup-ycsb.cql```
+(use proper ip of your Cassandra server, 192.168.122.89 is the default IP for KVM with network bridge)
 
 ## Benchmark
 Each benchmark have two phases:
@@ -65,12 +66,12 @@ Each benchmark have two phases:
 
 ### Loading test data 
 ```
-./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -P workloads/workloada > workloada_load_res.txt
+./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -P workloads/workloada -s > workloada_load_res.txt
 ```
 
 ### Running the benchmark
 ```
- ./bin/ycsb run cassandra-10 -threads 10 -p hosts="192.168.122.89" -P workloads/workloada > workloada_run_res.txt
+ ./bin/ycsb run cassandra-10 -threads 10 -p hosts="192.168.122.89" -P workloads/workloada -s  > workloada_run_res.txt
 ```
 The results will be available at *workloada_run_res.txt*:
 ```
