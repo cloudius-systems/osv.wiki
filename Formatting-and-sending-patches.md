@@ -46,7 +46,7 @@ $ git format-patch -n --cover-letter master
 for a single patch:
 
 ```
-$ git format-patch master
+$ git format-patch master^
 ```
 
 Verify the generated patch files and then use git send-email to send them out:
