@@ -27,6 +27,11 @@ User data
 5. Add Storage
 6. Launch
 
+**You now have a running Cassandra cluster**
+
+The nodes find each other automatically using a centralize Datastax service.
+
+
 ## test machine
 8. Create a EC2 Linux instance
 9. follow the [instructions](https://github.com/cloudius-systems/osv/wiki/Benchmarking-Cassandra-and-other-NoSQL-databases-with-YCSB) to test the cluster.
