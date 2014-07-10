@@ -1,0 +1,42 @@
+## Start a Cassandra cluster
+
+Closely following the [Datastax](http://www.datastax.com/documentation/cassandra/2.0/cassandra/install/installAMILaunch.html) instructions
+
+I manage to run, but not benchmark, a C* cluster.
+Here is how I did it, what didn't work, an important notes on Cloud-init and a existential question.
+
+1. Launch AMI [ami-ada2b6c4](https://console.aws.amazon.com/ec2/home?region=us-east-1#launchAmi=ami-ada2b6c4)
+2. Use cassandra-cluster security group
+3. Choose one of the recommended instance:
+* Development and light production: m3.large
+* Moderate production: m3.xlarge
+* SSD production with light data: c3.2xlarge
+* Largest heavy production: m3.2xlarge (PV) or i2.2xlarge (HVM)
+
+4.Choose number of VM to run, and set user data (3 in the following example)
+![VM info](https://cloud.githubusercontent.com/assets/170200/3538034/7f4192d6-0829-11e4-8e6d-d7d008ad6b3e.png)
+
+User data
+```
+--clustername name test-cluster
+--totalnodes 3
+--version community
+--opscenter no
+```
+
+5. Add Storage
+6. Launch
+
+## test machine
+8. Create a EC2 Linux instance
+9. follow the [instructions](https://github.com/cloudius-systems/osv/wiki/Benchmarking-Cassandra-and-other-NoSQL-databases-with-YCSB) to test the cluster.
+Make sure to use 
+```
+strategy_options = {replication_factor:3};
+```
+to take advantage of the cluster replication
+
+
+
+
+
