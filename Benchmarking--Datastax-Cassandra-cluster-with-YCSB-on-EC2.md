@@ -35,8 +35,4 @@ Make sure to use
 strategy_options = {replication_factor:3};
 ```
 to take advantage of the cluster replication
-
-
-
-
-
+replication factor of 3 is used by Google C* [benchmark](http://googlecloudplatform.blogspot.co.il/2014/03/cassandra-hits-one-million-writes-per-second-on-google-compute-engine.html)
