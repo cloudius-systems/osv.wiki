@@ -41,8 +41,3 @@ strategy_options = {replication_factor:3};
 ```
 to take advantage of the cluster replication
 replication factor of 3 is used by Google C* [benchmark](http://googlecloudplatform.blogspot.co.il/2014/03/cassandra-hits-one-million-writes-per-second-on-google-compute-engine.html)
-
-To access all 3 servers, use commas between server ip:
-```
-./bin/ycsb run cassandra-10 -threads 10 -p hosts="54.90.189.119,23.22.155.144,54.90.57.59" -P workloads/workloada -s  > workloada_run_res_hosts.txt
-```
