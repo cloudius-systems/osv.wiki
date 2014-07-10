@@ -1,5 +1,3 @@
-# Not yet reviewed by OSv team, might contain errors and inaccuracies
-
 What happens after the computer is turned on? How do you
 write the very first lines of code the CPU would execute
 right after the computer starts?
