@@ -24,10 +24,9 @@ Download the latest QCOW2 image for KVM from [here](http://osv.io/downloads)
 
 cat > qemu-ifup.sh << EOF
 #!/bin/sh
-#!/bin/sh
 export OSV_BRIDGE=virbr0
-brctl stp \$OSV_BRIDGE off
 brctl addif \$OSV_BRIDGE \$1
+brctl stp \$OSV_BRIDGE off
 ifconfig \$1 up
 EOF
 chmod u+x qemu-ifup.sh
