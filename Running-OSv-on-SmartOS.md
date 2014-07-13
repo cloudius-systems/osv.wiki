@@ -10,7 +10,7 @@ since we need sufficient disk space and /root is mounted
 on / which is a 250MiB ram disk
 
 ```
-[root@f4-ce-46-81-57-01 ~]# cd /var/tmp/`
+[root@f4-ce-46-81-57-01 ~]# cd /var/tmp/
 ```
 Get the desired QCOW2 image from the URL of your choice
 
@@ -83,12 +83,14 @@ EOF
 ```
 
 Create the VM, and then define VMID and VMDISK0 as shell variables  
-to simplify provisioning and test.
+to simplify provisioning and test. (VMID is the UUID of the VM, and  
+VMDISK0 is the path to VM 'disk0' virtual block device on its own ZVOL.)
 ```
-[root@f4-ce-46-81-57-01 /var/tmp]# vmadm create -v -f osv-v0.10a.json
+[root@f4-ce-46-81-57-01 /var/tmp]# vmadm create -v -f osv-v0.10.json
 Successfully created VM 86e2f43a-6166-48e4-88c0-5d71f39cd73f
 
 [root@f4-ce-46-81-57-01 /var/tmp]# VMID=$(vmadm lookup alias=osv010a) ; echo $VMID
+86e2f43a-6166-48e4-88c0-5d71f39cd73f
 
 [root@f4-ce-46-81-57-01 /var/tmp]# VMDISK0=`vmadm get $VMID | json disks[0].path` ; echo $VMDISK0
 /dev/zvol/rdsk/zones/86e2f43a-6166-48e4-88c0-5d71f39cd73f-disk0
@@ -107,7 +109,7 @@ Now, start up the VM and confirm it is 'running'.
 Successfully started VM 86e2f43a-6166-48e4-88c0-5d71f39cd73f
 
 [root@f4-ce-46-81-57-01 /var/tmp]# vmadm list | grep $VMID
-86e2f43a-6166-48e4-88c0-5d71f39cd73f  KVM   512      running           osv010
+86e2f43a-6166-48e4-88c0-5d71f39cd73f  KVM   512   running     osv010a
 ```
 
 Connect to the serial console of the VM (may take a few seconds).  
