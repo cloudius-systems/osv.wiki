@@ -144,6 +144,17 @@ You can use in the code
     return formatter::to_json(b);
 ## Testing
 The API test suite if found under tests directory. Tests are split into files according to the APIs, so for every file under httpserver/api there should be a python test file located under httpserver/tests/api.
+
+The test suite will start the httpserver for you and would call all tests under the api directory.
+When adding tests, inherit your test class from basetest.Basetest it would add some useful functionality to your testing to ease describing the API and test their result.
+
+Avoid specifying the url path when possible and relay on the path defining in the swagger definition file.
+
+Look at httpserver/tests/api/testenv.py for a simple test that set and get an environment variable via the API.
+
+To run tests do:
+   cd module/httpserver
+   make check
  
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
