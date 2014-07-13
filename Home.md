@@ -12,6 +12,7 @@ Welcome to the OSv wiki!
 * [[Running OSv on VirtualBox]]
 * [[Running OSv on VMware ESXi]]
 * [[Running OSv on VMware Workstation, Fusion and Player]]
+* [[Running OSv on SmartOS]]
 
 ### Contributing to OSv
 
