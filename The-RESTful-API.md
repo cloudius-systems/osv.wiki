@@ -142,7 +142,9 @@ You can use in the code
     httpserver::json::Balloon b;
     b.size = 3;
     return formatter::to_json(b);
-
+## Testing
+The API test suite if found under tests directory. Tests are split into files according to the APIs, so for every file under httpserver/api there should be a python test file located under httpserver/tests/api.
+ 
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
 2. under the `httpserver/api` directory add the equivelent `cc` and `hh` files
@@ -152,3 +154,4 @@ You can use in the code
 6. add the implementation and mapping
 7. add an include in global_server.cc to the new header file (under api) 
 8. add a call in global_server::set_routes to call the init function Note that file mapping init should be last, don't put anything after it
+9. add test for the new API
