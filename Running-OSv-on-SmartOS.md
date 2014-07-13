@@ -118,7 +118,10 @@ Wait for '[/]%' prompt to appear.
 [root@f4-ce-46-81-57-01 /var/tmp]# vmadm console $VMID
 ```
 
-And now a few commands to build confidence...
+And now a few commands to build confidence...  
+(Note: use Ctrl-], control key with right-bracket, to disconnect.  
+ Do not use Ctrl-D or 'exit', as this will shut down the VM.  
+ Using 'vmadm console' and Ctrl=], reconnect as often as desired.)
 ```
 [/]% ls -l -t
 drwx------ 10 osv osv      16 Jul 13 18:47 .
@@ -182,7 +185,7 @@ run_elf(): running main() in the context of thread 0xffff80001d5ed040
 And, for the curious, all the switches and arguments provided to qemu-system-x86_64  
 can be viewed using:
 ```
-[root@f4-ce-46-81-56-01 /var/tmp]# grep "qemu-system-x86_64" /zones/${VMID}/root/startvm
+[root@f4-ce-46-81-57-01 /var/tmp]# grep "qemu-system-x86_64" /zones/${VMID}/root/startvm
 
     exec /smartdc/bin/qemu-exec /smartdc/bin/qemu-system-x86_64 "-m" "768"
  "-name" "86e2f43a-6166-48e4-88c0-5d71f39cd73f" "-uuid" "86e2f43a-6166-48e4-88c0-5d71f39cd73f" "-cpu" "qemu64" "-smp" "2"
