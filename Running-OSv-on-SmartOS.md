@@ -109,7 +109,7 @@ Now, start up the VM and confirm it is 'running'.
 Successfully started VM 86e2f43a-6166-48e4-88c0-5d71f39cd73f
 
 [root@f4-ce-46-81-57-01 /var/tmp]# vmadm list | grep $VMID
-86e2f43a-6166-48e4-88c0-5d71f39cd73f  KVM   512   running     osv010a
+86e2f43a-6166-48e4-88c0-5d71f39cd73f  KVM   768   running     osv010a
 ```
 
 Connect to the serial console of the VM (may take a few seconds).  
@@ -177,4 +177,21 @@ BSD shrinker: unlocked, running
 run_elf(): running main() in the context of thread 0xffff80001d5ed040
 
 [/]% _
+```
+
+And, for the curious, all the switches and arguments provided to qemu-system-x86_64  
+can be viewed using:
+```
+[root@f4-ce-46-81-56-01 /var/tmp]# grep "qemu-system-x86_64" /zones/${VMID}/root/startvm
+
+    exec /smartdc/bin/qemu-exec /smartdc/bin/qemu-system-x86_64 "-m" "768"
+ "-name" "86e2f43a-6166-48e4-88c0-5d71f39cd73f" "-uuid" "86e2f43a-6166-48e4-88c0-5d71f39cd73f" "-cpu" "qemu64" "-smp" "2"
+ "-drive" "file=/dev/zvol/rdsk/zones/86e2f43a-6166-48e4-88c0-5d71f39cd73f-disk0,if=virtio,index=0,media=disk,boot=on"
+ "-boot" "order=cd" "-device" "virtio-net-pci,mac=f2:3a:f9:1d:53:8d,tx=timer,x-txtimer=200000,x-txburst=128,vlan=0"
+ "-net" "vnic,name=net0,vlan=0,ifname=net0,ip=192.168.1.244,netmask=255.255.255.0,gateway_ip=192.168.1.1,hostname=osv010a.lan.local,dns_ip0=192.168.1.1"
+ "-smbios" "type=1,manufacturer=Joyent,product=SmartDC HVM,version=6.2012Q1,serial=86e2f43a-6166-48e4-88c0-5d71f39cd73f,uuid=86e2f43a-6166-48e4-88c0-5d71f39cd73f,sku=001,family=Virtual Machine"
+ "-pidfile" "/tmp/vm.pid" "-vga" "std" "-chardev" "socket,id=qmp,path=/tmp/vm.qmp,server,nowait"
+ "-qmp" "chardev:qmp" "-chardev" "socket,id=serial0,path=/tmp/vm.console,server,nowait"
+ "-serial" "chardev:serial0" "-chardev" "socket,id=serial1,path=/tmp/vm.ttyb,server,nowait"
+ "-serial" "chardev:serial1" "-vnc" "unix:/tmp/vm.vnc" "-parallel" "none" "-usb" "-usbdevice" "tablet" "-k" "en-us" 
 ```
