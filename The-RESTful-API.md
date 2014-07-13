@@ -153,8 +153,9 @@ Avoid specifying the url path when possible and relay on the path defining in th
 Look at httpserver/tests/api/testenv.py for a simple test that set and get an environment variable via the API.
 
 To run tests do:
-   cd module/httpserver
-   make check
+
+       cd module/httpserver
+       make check
  
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
