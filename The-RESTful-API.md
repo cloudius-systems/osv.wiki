@@ -154,8 +154,8 @@ Look at httpserver/tests/api/testenv.py for a simple test that set and get an en
 
 To run tests do:
 
-       cd module/httpserver
-       make check
+    cd module/httpserver
+    make check
  
 #### Adding an API Check List
 1. add a swagger definition file (compile and see that the auto-generated code is created)
