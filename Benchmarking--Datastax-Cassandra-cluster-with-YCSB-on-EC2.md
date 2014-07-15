@@ -32,7 +32,21 @@ User data
 
 The nodes find each other automatically using a centralize Datastax service.
 
-
+To validate cluster status, ssh into one of the cluster members and run
+```
+nodetool status
+```
+This will present a list of the cluster members:
+```
+Datacenter: us-east
+===================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address         Load       Tokens  Owns (effective)  Host ID                               Rack
+UN  10.233.78.197   40.97 KB   256     71.1%             edae6d05-4f12-4d57-b518-9b83d1bee493  1c
+UN  10.79.142.68    40.94 KB   256     64.0%             aa30ea76-5ec7-41c4-b457-3e88bd6904d9  1c
+UN  10.146.227.234  40.95 KB   256     65.0%             ec0fccbb-63b7-42ce-9f8b-17ea321b830c  1c
+```
 ## test machine
 8. Create a EC2 Linux instance
 9. follow the [instructions](https://github.com/cloudius-systems/osv/wiki/Benchmarking-Cassandra-and-other-NoSQL-databases-with-YCSB) to test the cluster.
