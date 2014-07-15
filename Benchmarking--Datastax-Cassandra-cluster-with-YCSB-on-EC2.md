@@ -5,7 +5,8 @@ Closely following the [Datastax](http://www.datastax.com/documentation/cassandra
 I manage to run, but not benchmark, a C* cluster.
 Here is how I did it, what didn't work, an important notes on Cloud-init and a existential question.
 
-1. Launch AMI [ami-ada2b6c4](https://console.aws.amazon.com/ec2/home?region=us-east-1#launchAmi=ami-ada2b6c4)
+1. Launch AMI [ami-ada2b6c4](https://console.aws.amazon.com/ec2/home?region=us-east-1#launchAmi=ami-ada2b6c4)(HVM) or [ami-f9a2b690](https://console.aws.amazon.com/ec2/home?region=us-east-1#launchAmi=ami-ami-f9a2b690) (PV)
+For large deployment, use PV (see below)
 2. Use cassandra-cluster security group
 3. Choose one of the recommended instance:
 * Development and light production: m3.large
