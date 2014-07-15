@@ -87,6 +87,15 @@ Command line: -db com.yahoo.ycsb.db.CassandraClient10 -p hosts=192.168.122.89 -P
 [READ], 99thPercentileLatency(ms), 3
 ```
 
+### Longer test
+TO run a longer test, you can override the workload file properties:
+```
+./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -p operationcount=1000000 -p recordcount=800000 -P workloads/workloada -s > workloada_load_res.txt
+
+ ./bin/ycsb run cassandra-10 -threads 10 -p hosts="192.168.122.89" -p operationcount=1000000 -p recordcount=800000 -P workloads/workloada -s  > workloada_run_res.txt
+
+```
+
 ### Troubleshooting
 * If you see the following errors
 ```
