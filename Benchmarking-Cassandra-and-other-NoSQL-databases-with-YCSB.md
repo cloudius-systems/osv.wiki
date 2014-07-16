@@ -90,9 +90,9 @@ Command line: -db com.yahoo.ycsb.db.CassandraClient10 -p hosts=192.168.122.89 -P
 ### Longer test
 TO run a longer test, you can override the workload file properties:
 ```
-./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -threads 128 -p fieldcount=20 -p operationcount=900000 -p recordcount=15000000 -requestdistribution=zipfian -P workloads/workloada -s > workloada_load_res.txt
+./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -threads 128 -p fieldcount=20 -p operationcount=900000 -p recordcount=15000000 -p requestdistribution=zipfian -P workloads/workloada -s > workloada_load_res.txt
 
-./bin/ycsb run cassandra-10 -p hosts="192.168.122.89" -threads 128 -p fieldcount=20 -p operationcount=900000 -p recordcount=15000000 -requestdistribution=zipfian -P workloads/workloada -s  > workloada_run_res.txt
+./bin/ycsb run cassandra-10 -p hosts="192.168.122.89" -threads 128 -p fieldcount=20 -p operationcount=900000 -p recordcount=15000000 -p requestdistribution=zipfian -P workloads/workloada -s  > workloada_run_res.txt
 
 ```
 Parameters above are base one DataStax [benchmark](http://www.datastax.com/wp-content/uploads/2013/02/WP-Benchmarking-Top-NoSQL-Databases.pdf)
