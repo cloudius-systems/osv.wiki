@@ -55,6 +55,12 @@ Verify the generated patch files and then use git send-email to send them out:
 $ git send-email  --to osv-dev@googlegroups.com 00*.patch
 ```
 
+If you need to send more than one revision of the patch, please remember to use patch versioning:
+
+```
+$ git format-patch --subject-prefix="PATCH v2"
+```
+
 You can find information on how to configure git to use gmail here:
 
 http://morefedora.blogspot.se/2009/02/configuring-git-send-email-to-use-gmail.html
