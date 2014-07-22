@@ -31,6 +31,7 @@ Welcome to the OSv wiki!
 * [[ZFS]]
 * [[The Shrinker API]]
 * [[The RESTful API]]
+* [[Cloud init]]
 
 ### Running applications on OSv
   * [[Running compiled code on OSv]]
