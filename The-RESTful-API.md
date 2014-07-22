@@ -167,3 +167,7 @@ To run tests do:
 7. add an include in global_server.cc to the new header file (under api) 
 8. add a call in global_server::set_routes to call the init function Note that file mapping init should be last, don't put anything after it
 9. add test for the new API
+
+# Configuring SSL
+
+TODO
