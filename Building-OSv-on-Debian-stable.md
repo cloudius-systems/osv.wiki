@@ -60,6 +60,7 @@ tar -xvjpf gdb-7.6.2.tar.bz2
 cd gdb-7.6.2/
 mkdir build
 cd build
+../configure
 make
 su -c "make install"
 ```
