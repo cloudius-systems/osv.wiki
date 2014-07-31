@@ -16,8 +16,8 @@ Latest additions are:
 Introducing a new optional Lua CLI module 
 Lua CLI can run on OSv, when building the image with make -image=cli, or externally, using REST API to interact with the OSv server.
 Lua CLI have low footprint, and does not relay on the JVM.
-More on the Lua CLI here
-https://github.com/cloudius-systems/osv/tree/master/modules/cli/doc
+More on the Lua CLI [here](https://github.com/cloudius-systems/osv/tree/master/modules/cli/doc)
+
 
 ### New page range allocator
 The original memory allocation algorithm for large objects was first-fit linear search. 
@@ -26,22 +26,20 @@ Small unallocated memory blocks are kept, depending on their size, in one of 16 
 Free areas too large to fit in any of these lists are stored in a tree that guarantees logarithmic complexity.
 
 ### Cloud-init 
-(formally known as osv-init) now support sections in user data.
+now support sections in user data.
 Each section can refer to a particular module/application.
 
 ### Random 
-(experimental, use at your own risk)
+*experimental, use at your own risk*
+
 collect entropy from interrupts, 1 bit from the following sources:
-     - interrupt vector number
-     - instruction pointer
-     - cycles counter
+* interrupt vector number
+* instruction pointer
+* cycles counter
 and  provides RDRAND as a source of entropy for CSPRNG
 
 ### EC2 Simulator
 A new testing tool, which allows testing EC2 metadata query locally
-
-* Images of the new release are available at [osv.io/downloads](osv.io/downloads) and using [capstan](https://github.com/cloudius-systems/capstan) search
-* EC2 community AMI are available [here](https://github.com/cloudius-systems/osv/wiki/Latest-EC2-AMI-list) 
 
 ## Performance 
 Some of the latest improvements
@@ -51,8 +49,10 @@ Some of the latest improvements
 * Add fast path in ARP lookups, caching IPv4 address and MAC address
 * Decrease lock contention within the TCP accept case
 
-Images of the new release are available at osv.io/downloads and using capstan search
-EC2 community AMI are available here here
+## Image Download
+* Images of the new release are available at [osv.io/downloads](osv.io/downloads) and using [capstan](https://github.com/cloudius-systems/capstan) search
+* EC2 community AMI are available [here](https://github.com/cloudius-systems/osv/wiki/Latest-EC2-AMI-list) 
+
 
 ## Full List of contributions
 ```
