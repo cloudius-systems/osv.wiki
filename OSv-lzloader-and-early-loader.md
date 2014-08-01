@@ -219,7 +219,7 @@ Very broadly speaking, we have:
 console = 101,
 ```
 
-That initialize the RS232 console, and allows us to print debug messages.
+That initialize the platform specific console (16550A UART on x86-64) and allows us to print debug messages.
 
 ```
 sort
@@ -253,7 +253,7 @@ Initialize OSv's memory allocator.
 pagecache
 ```
 
-OSv implementation of swap.
+OSv implementation of page cache that is used for file-backed memory maps.
 
 ```
 cpus,
