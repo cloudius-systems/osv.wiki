@@ -1,7 +1,7 @@
 [YCSB](https://github.com/brianfrankcooper/YCSB/) is a popular benchmark tool for NoSQL.
 It have ready adapters for different NoSQL DB like Cassandra, Mongo, Redis and others.
 
-YCSB comes with 6 out of the box workload, each testing a different common use case
+YCSB comes with 6 out of the box workloads, each testing a different common use case
 
 * Workload A: Update heavy workload
 This workload has a mix of 50/50 reads and writes. An application example is a session store recording recent actions.
