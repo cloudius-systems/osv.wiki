@@ -61,3 +61,15 @@ Each command must have a GET, PUT, POST or DELETE instruction with the proper ur
     # run an application
     - PUT: /app/java.so
       params: -jar myjar.jar
+
+# Configuring instances in the cloud
+
+The way you pass cloud init configuration varies depending on your cloud provider.
+
+On **EC2** you pass the configuration in the *user data* field.
+
+On **GCE** you pass the configuration in the "user-data" meta data attribute. For example:
+
+```
+gcutil addinstance test-instance --metadata_from_file=user-data:<config-file> --project=<project-id>
+```
