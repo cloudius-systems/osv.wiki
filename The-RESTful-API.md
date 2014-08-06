@@ -210,7 +210,7 @@ The OSv's `httpserver` expects to find server-side artifact in the following loc
 
 ### In the cloud
 
-When you start an instance in the cloud you can pass the SSL artifacts via cloud init configuraiton using the following syntax:
+When you start an instance in the cloud you can pass the SSL artifacts via cloud init configuration using the following syntax:
 
 ```
 ssl:
@@ -254,7 +254,7 @@ Clients need to present a valid certificate when connecting to server. In additi
 Invoke curl like this:
 
 ```
-$ curl --cacert cacert.pem --cert client.pem --key client.key https://osv:8433/os/version
+$ curl --cacert cacert.pem --cert client.pem --key client.key https://osv:8000/os/version
 ```
 
 ### OSv tools
