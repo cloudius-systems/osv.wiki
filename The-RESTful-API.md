@@ -247,13 +247,19 @@ For information on how to pass such configuration to the instance check out this
 Build the image with the `certs` module. You can pick up client-side artifacts from `modules/certs/build/`. To enable SSL you need to pass the `--ssl` command line argument to httpserver. You can use the `.fg_ssl` run configuration which does exactly that:
 
 ```sh
-make image=httpserver.fg_ssl
+make image=httpserver.fg_ssl,certs
 ```
 
 Another option is to use cloud-init to configure the server. The `certs` module produces a cloud init configuration which can be used directly (`modules/certs/build/cloud-init.yaml`). Build and run like this:
 
 ```sh
+# Need to make the certs module, if it hasn't been made before
+pushd modules/certs
+make
+popd
+
 make image=httpserver.fg,cloud-init
+
 sudo scripts/ec2-simulator -f modules/certs/build/cloud-init.yaml &
 sudo scripts/run.py -nv
 ```
