@@ -210,25 +210,32 @@ The OSv's `httpserver` expects to find server-side artifact in the following loc
 
 ### In the cloud
 
-When you start an instance in the cloud you can pass the SSL artifacts via cloud init configuration using the following syntax:
+When you start an instance in the cloud you can enable SSL and pass the artifacts via cloud init configuration using the following YAML syntax:
 
 ```
-ssl:
-  cacert: cacert.pem goes here
-  cert: server.pem goes here
-  key: server.key goes here
+httpserver:
+  ssl: yes
+files:
+   /etc/pki/server.pem: |
+      server.pem contents goes here
+   /etc/pki/private/server.key: |
+      server.key contents goes here
+   /etc/pki/CA/cacert.pem: |
+      cacert.pem contents goes here
 ```
 
 You can generate such configuration using this script, assuming you have `server.pem`, `server.key` and `cacert.pem` in your current directory:
 ```
 cat <<EOF
-ssl:
-   cert: |
-$(awk '{ print "      "$0; }' server.pem)
-   key: |
-$(awk '{ print "      "$0; }' server.key)
-   cacert: |
-$(awk '{ print "      "$0; }' cacert.pem)
+httpserver:
+   ssl: yes
+files:
+   /etc/pki/server.pem: |
+$(awk '{ print "         "$0; }' server.pem)
+   /etc/pki/private/server.key: |
+$(awk '{ print "         "$0; }' server.key)
+   /etc/pki/CA/cacert.pem: |
+$(awk '{ print "         "$0; }' cacert.pem)
 EOF
 ```
 
@@ -244,6 +251,7 @@ To enable SSL you need to pass the `--ssl` command line argument to httpserver. 
 ```
 make image=httpserver.fg_ssl
 ```
+
 
 ## Configuring client side
 
