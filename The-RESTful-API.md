@@ -177,7 +177,7 @@ The server is using SSL for both client and server authentication. In these sche
  * the client(s)
  * CA
 
-CA is trusted by both server and client. It's responsible for signing certificates for both the server and the client.
+CA is trusted by both server and client. It's responsible for signing certificates for both the server and the client. Only a trusted client can connect to the server.
 
 The table below shows which artifacts are needed to set this up and which parties need to hold them.
 
