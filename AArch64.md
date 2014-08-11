@@ -162,7 +162,8 @@ An example of command line for QEMU which works running on top of Foundation Mod
 
 ```
 
-$ qemu-system-aarch64 -nographic -M virt -enable-kvm -kernel ./loader.img -cpu host -m 1024M
+$ qemu-system-aarch64 -nographic -M virt -enable-kvm \
+    -kernel ./loader.img -cpu host -m 1024M
 
 ```
 
@@ -170,7 +171,8 @@ An example of command line for QEMU running on system emulation on an x86_64 hos
 
 ```
 
-$ qemu-system-aarch64 -nographic -M virt -kernel ./loader.img -cpu cortex-a57 -m 1024M
+$ qemu-system-aarch64 -nographic -M virt \
+    -kernel ./loader.img -cpu cortex-a57 -m 1024M
 
 ```
 
