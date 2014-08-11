@@ -156,9 +156,19 @@ If the message does not say **arch=aarch64**, the crosscompiler could not be fou
 In this case, check the **CROSS_PREFIX** variable,
 or the compiler binary name if it's not canonical (do you need to add a symlink for example from g++-4.8.3 to g++ ?).
 
-Note that this message is currently broken on master (patch queued).
-
 ```
 Jani Kokkonen <jani.kokkonen@huawei.com>
 Claudio Fontana <claudio.fontana@huawei.com>
 ```
+
+## Running the guest
+
+An example of command line for QEMU which works running on top of Foundation Model with kvm with an AArch64 qemu-system-aarch64 binary is:
+
+$ qemu-system-aarch64 -nographic -M virt -enable-kvm -kernel ./loader.img -cpu host -m 1024M
+
+An example of command line for QEMU running on system emulation on an x86_64 host with an x86_64 qemu-system-aarch64 binary is:
+
+$ qemu-system-aarch64 -nographic -M virt -kernel ./loader.img -cpu cortex-a57 -m 1024M
+
+
