@@ -22,4 +22,4 @@ It is hoped that this difference will not matter to most actual uses of kill() (
 # Special files
 Most linux /proc/* files are not yet supported on OSV.
 /dev/urandom and /dev/random are available. Both of them are implemented on top of FreeBSD CPRNG that uses the Yarrow algorithm.
-**NOTE**: most of entropy comes from hardware sources, e.g. virtio-rng; software sources should be registered though).
+**NOTE**: most of entropy comes from hardware sources, e.g. virtio-rng; interrupt timing is used as a software source of entropy).
