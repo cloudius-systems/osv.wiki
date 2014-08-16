@@ -59,6 +59,7 @@ Welcome to the OSv wiki!
 * [[OSv Release 0.04|OSv-release-0.04]]
 
 ### Architecture Ports
+* [[x86 64 bit Architecture|x86-64]]
 * [[ARM 64 bit Architecture|AArch64]]
 
 ### Case Studies
