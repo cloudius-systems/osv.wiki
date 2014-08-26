@@ -7,3 +7,7 @@ The fork() system call is not supported as OSv is a single process system.
 ## exec()
 
 The exec() system call is not supported as OSv is a single process system.
+
+## signals
+
+Signals are supported on OSv because the JVM requires them but are unlikely to be completely compatible.
