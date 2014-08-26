@@ -1,4 +1,4 @@
-This page lists POSIX APIs that are not supported by OSv by design. If you find a missing API that is _not_ listed on this page, it's likely just missing or unimplemented.
+This page lists POSIX APIs that are not supported by OSv by design. If you find a missing API that is _not_ listed on this page, it's likely just missing or unimplemented. See the [[Troubleshooting]] page for more on "failed looking up symbol" errors.
 
 ## fork()
 
