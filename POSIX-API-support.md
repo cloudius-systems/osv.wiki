@@ -1,0 +1,9 @@
+This page lists POSIX APIs that are not supported by OSv by design. If you find a missing API that is _not_ listed on this page, it's likely just missing or unimplemented.
+
+## fork()
+
+The fork() system call is not supported as OSv is a single process system.
+
+## exec()
+
+The exec() system call is not supported as OSv is a single process system.
