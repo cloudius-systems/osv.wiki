@@ -20,6 +20,15 @@ On **GCE** you pass the configuration in the "user-data" meta data attribute. Fo
 gcutil addinstance test-instance --metadata_from_file=user-data:<config-file> --project=<project-id>
 ```
 
+If you want to test cloud-init in **development** environment you can use the `scripts/ec2-simulator.py` to simulate EC2 meta data service. To use it save the OSv configuration in a file, say `osv-conf.yaml`, and start the simulator like this inside the osv.git checkout directory:
+
+```sh
+sudo scripts/ec2-simulator -f osv-conf.yaml
+```
+
+Then you can start OSv with `run.py` as usual. Remember to include the **cloud-init** module in the image.
+
+
 # Configuration format
 
 The configuration has a [YAML](http://www.yaml.org/spec/1.2/spec.html) format. At the highest level the configuration consists of sections. Every section is optional. Each section has its own, special syntax. For example the `files` section deals with creating files, `httpserver` section deals with RESTful API server configuration, `run` section allows one to issue commands.
