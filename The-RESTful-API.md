@@ -280,7 +280,7 @@ $ curl --cacert cacert.pem --cert client.pem --key client.key https://osv:8000/o
 Tools like `scripts/trace.py` and `scripts/top.py` are invoked similarly to curl:
 
 ```sh
-$ scripts/trace.py download --cacert cacert.pem --cert client.pem --key client.key [host] [port]
+$ scripts/trace.py download --cacert cacert.pem --cert client.pem --key client.key --url https://osv:8000
 $ scripts/top.py --cacert cacert.pem --cert client.pem --key client.key [host] [port]
 ```
 
