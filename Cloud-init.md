@@ -99,8 +99,7 @@ Example of a complete configuration with `run` section:
 
 ```yaml
 run:
-    # This is an example for a configuration file
-    # create a log directory
+    # Create /usr/log directory
     - PUT: /file/usr/log
       op: MKDIRS
       permission: 0777
