@@ -1,66 +1,12 @@
-# OSv System Init
-A host perform a few tasks when booting.
-The tasks falls into the following categories:
+Cloud init is a mechanism which allows one to configure the instance at the time it is started. 
 
-1. Network configuration - static/dhcp, dns etc.
-2. Environment variable
-3. File and directory handling - directory creation and file deletion.
-4. Running the application - Running the actual application with their command line arguments
+The guest can be equipped with an agent which upon OS boot will read the configuration from various sources and interpret/apply it. By default the cloud init engine will read the configuration from the **metadata service** provided by the cloud. Checkout the [Configuring instances in the cloud](Configuring instances in the cloud) section on how to pass the configuration on different clouds.
 
-## System init stages
-After the system is loaded, the following stages are done before running the application:
+To equip OSv image with cloud init agent you have to include the **cloud-init** module, like this:
 
-1. Reading the local init file
-2. Optionally, downloading a remote cloud init file
-3. Start the API for external usage
-4. Run the applications
-
-
-## OSV Init
-The OSV init is the responsible for the init tasks on the system boot. It reads the init file and starts additional applications.
-
-It's also responsible for opening the API for external usage.
-
-The OSv Init uses the API for most of its operations, it does not rely on TCP to connect to it, but would use a mediator class for direct calls. The OSv Init can use the API even if the httpserver will not run on the system.
-
-When the OSv Init executes a configuration file, it can be marked as 'once' meaning that the file was executed. Execution requests to files marked as once will be ignored.
-
-## Init file 
-The Init file is a Yaml formatted file with instruction(s) to the the OSv Init. Among the commands in the file, there could be a read request to a remote Init file, which is a command to OSv Init itself.
-
-
-## Cloud init
-Cloud init is a file that can be downloaded from a designated IP address. Cloud init in general can support multiple formats.
-OSv-Init will support Yaml format.
-
-## Configuration example
-The init configuration file compose of API calls. The file is in a Yaml format, and the commands are performed sequentially.
-Each command must have a GET, PUT, POST or DELETE instruction with the proper url.
-
-
-    # This is an example for a configuration file
-    # create a log directory
-    - PUT: /file/usr/log
-      op: MKDIRS
-      permission: 0777
-
-    - PUT: /env/path
-      value: usr/local/bin
-    # fetch remote file from a predetermined address
-    - GET: /include
-      host: 169.254.169.254
-      url: 2009-04-04/user-data
-      once: true
-    # echo to the screen
-    - GET: /shel/echo
-      message: Running the API
-
-    # open httpserver for input
-    - GET: /open-rest-api
-
-    # run an application
-    - PUT: /app/java.so
-      params: -jar myjar.jar
+```
+make image=cloud-init,<other modules>
+```
 
 # Configuring instances in the cloud
 
@@ -72,4 +18,85 @@ On **GCE** you pass the configuration in the "user-data" meta data attribute. Fo
 
 ```
 gcutil addinstance test-instance --metadata_from_file=user-data:<config-file> --project=<project-id>
+```
+
+# Configuration format
+
+The configuration has a [YAML](http://www.yaml.org/spec/1.2/spec.html) format. At the highest level the configuration consists of sections. Every section is optional. Each section has its own, special syntax. For example the `files` section deals with creating files, `httpserver` section deals with RESTful API server configuration, `run` section allows one to issue commands.
+
+Example configuration file:
+
+```yaml
+files:
+  /etc/config: |
+     my config
+     goes here
+httpserver:
+  ssl: yes
+  port: 443
+```
+
+**The `files` section**
+
+This section contains a **dictionary** where each key is a path of the file to be created and value is the contents of the file. For example the following configuration will create two files: `/etc/file1` and `/etc/file2` with contents respectively `aaa` and `bbb`:
+
+```yaml
+files:
+  /etc/file1: aaa
+  /etc/file2: bbb
+```
+
+**The `httpserver` section**
+
+This section configures the RESTful API server. It should contain a dictionary with the following keys:
+
+ * `ssl` - when present, HTTP server will be started in SSL mode. Example: `ssl: yes`
+ * `port` - override the port on which the server listens for HTTP connections. Example: `port: 80`
+ * `access-allow` - when set, the server will set the CORS headers allowing access to resources from different domains. The value can be `*` or a sequence of allowed domains.
+
+Example of a complete configuration with `httpserver` section:
+
+```yaml
+httpserver:
+   port: 8080
+   access-allow: '*'
+```
+
+
+Note that you need to include the **httpserver** module in the image for this section to have effect.
+
+
+**The `run` section**
+
+This section should contain a sequence of commands. Each command represents an HTTP request to the RESTful API server. Requests are executed in order in which they occur.
+
+Each command is represented by a dictionary. The first entry should contain a pair of request method and the request path. Request method is one of the `GET`, `PUT`, `POST` or `DELETE`. Other entries will set request parameters.
+
+For example the following command:
+
+```yaml
+    - PUT: /file/usr/log
+      op: MKDIRS
+      permission: 0777
+```
+
+is equivalent to the following request:
+
+```
+curl -X PUT http://localhost:8000/file/usr/log?op=MKDIRS&permisson=0777
+```
+
+Example of a complete configuration with `run` section:
+
+```yaml
+run:
+    # This is an example for a configuration file
+    # create a log directory
+    - PUT: /file/usr/log
+      op: MKDIRS
+      permission: 0777
+
+    # Set the 'PATH' environment variable
+    - PUT: /env/PATH
+      value: /usr/local/bin
 ```
