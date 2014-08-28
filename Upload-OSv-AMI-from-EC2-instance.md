@@ -48,32 +48,35 @@ export AWS_SECRET_ACCESS_KEY=my access key
 ```
 [source](http://docs.aws.amazon.com/AWSEC2/latest/CommandLineReference/set-up-ec2-cli-linux.html)
 
-**6.** create a text file with the images you want to upload.
+**6.** create a text file ```~/images.txt``` with the images you want to upload.
 For example, for release 0.09, I used the following:
 ```
-v0.09-small
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.09.qemu.qcow2
+v0.12-small
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.12.qemu.qcow2
 small
-v0.09
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.09.qemu.qcow2
+v0.12
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv/osv-v0.12.qemu.qcow2
 large
-v0.09-Cassandra
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-cassandra/osv-cassandra-v0.09.qemu.qcow2
+v0.12-Cassandra
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-cassandra/osv-cassandra-v0.12.qemu.qcow2
 large
-v0.09-Memcached
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-memcached-opt/osv-memcached-opt-v0.09.qemu.qcow2
+v0.12-Memcached
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-memcached-opt/osv-memcached-opt-v0.12.qemu.qcow2
 large
-v0.09-Tomcat
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-tomcat/osv-tomcat-v0.09.qemu.qcow2
+v0.12-Tomcat
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-tomcat/osv-tomcat-v0.12.qemu.qcow2
 large
-v0.09-IPerf
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-iperf/osv-iperf-v0.09.qemu.qcow2
+v0.12-IPerf
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-iperf/osv-iperf-v0.12.qemu.qcow2
+large
+v0.12-Redis-memonly
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-redis-memonly/osv-redis-memonly.qemu.qcow2
 large
 ```
 
 **7.** Finally you are ready to upload the images
 ```
 cd osv
-./scripts/upload-ec2.sh < ~/images_0.09.txt
+./scripts/upload-ec2.sh < ~/images.txt
 ```
 sit back and wait :)
