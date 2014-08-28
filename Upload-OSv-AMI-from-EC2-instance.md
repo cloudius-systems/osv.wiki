@@ -70,7 +70,7 @@ v0.12-IPerf
 http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-iperf/osv-iperf-v0.12.qemu.qcow2
 large
 v0.12-Redis-memonly
-http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-redis-memonly/osv-redis-memonly.qemu.qcow2
+http://downloads.osv.io.s3.amazonaws.com/cloudius/osv-redis-memonly/osv-redis-memonly-v0.12.qemu.qcow2
 large
 ```
 
