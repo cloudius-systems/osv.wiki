@@ -62,3 +62,8 @@ Finally, remember to update:
 * Update [API on the osv.io site](osv.io/api/swagger-ui/dist/index.html) 
 
 Send a mail to the osv-dev list, Twitter, etc 
+
+### Post release
+* Deregister old AMI from EC2 [EC2::Images::AMI](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#Images:) 
+* Remove old stand alone images from [S3](https://console.aws.amazon.com/s3/home?region=us-east-1)
+* Internally publish S3 download image statistics
