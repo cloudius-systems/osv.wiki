@@ -28,7 +28,7 @@ A better solution would be to avoid the multi-stage build completely, and just p
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp and signal code.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp and signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation.
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Work in progress for the ACPI guest support. Interim solution will probably involve device trees.
 
