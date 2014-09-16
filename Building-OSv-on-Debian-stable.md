@@ -2,7 +2,8 @@
 
 ant/maven needs to be installed after installing JDK7, otherwise apt will install older JDK.  
 ```
-su -c "apt-get install build-essential libboost-all-dev autoconf libtool openjdk-7-jdk python-dpkt tcpdump autogen pkg-config libglib2.0-dev libncurses-dev git"
+su -c "apt-get update"
+su -c "apt-get install build-essential libboost-all-dev autoconf libtool openjdk-7-jdk python-dpkt tcpdump autogen pkg-config libglib2.0-dev libncurses-dev git curl"
 su -c "apt-get install ant maven libmaven-shade-plugin-java"
 ```
 2) Enable kernel modules.
@@ -30,34 +31,34 @@ iface br0 inet dhcp
 ```
 reboot
 ```
-5) Install gcc-4.8.2 from source.
+5) Install gcc-4.8.3 from source.
 ```
-wget ftp://ftp.jaist.ac.jp/pub/GNU/gcc/gcc-4.8.2/gcc-4.8.2.tar.bz2
-tar -xvpf gcc-4.8.2.tar.bz2 
-cd gcc-4.8.2/
+wget ftp://ftp.jaist.ac.jp/pub/GNU/gcc/gcc-4.8.3/gcc-4.8.3.tar.bz2
+tar -xvpf gcc-4.8.3.tar.bz2 
+cd gcc-4.8.3/
 ./contrib/download_prerequisites 
 mkdir build
 cd build
-../configure --disable-multilib --program-suffix=-4.8.2 --enable-stage1-languages=c,c++ --enable-languages=c,c++ --disable-isl-version-check
+../configure --disable-multilib --program-suffix=-4.8.3 --enable-stage1-languages=c,c++ --enable-languages=c,c++ --disable-isl-version-check
 make
 su -c "make install"
 ```
 
-6) Install qemu-2.0.0 from source.
+6) Install qemu-2.0.2 from source.
 ```
-wget http://wiki.qemu-project.org/download/qemu-2.0.0.tar.bz2
-tar -xvpf qemu-2.0.0.tar.bz2 
-cd qemu-2.0.0/
+wget http://wiki.qemu-project.org/download/qemu-2.0.2.tar.bz2
+tar -xvpf qemu-2.0.2.tar.bz2 
+cd qemu-2.0.2/
 ./configure --target-list=x86_64-softmmu
 make
 su -c "make install"
 ```
 
-7) Install gdb-7.6.2 from source.
+7) Install gdb-7.8 from source.
 ```
-wget ftp://ftp.jaist.ac.jp/pub/GNU/gdb/gdb-7.6.2.tar.bz2
-tar -xvjpf gdb-7.6.2.tar.bz2 
-cd gdb-7.6.2/
+wget http://ftp.gnu.org/gnu/gdb/gdb-7.8.tar.gz
+tar -xvjpf gdb-7.8.tar.bz2 
+cd gdb-7.8/
 mkdir build
 cd build
 ../configure
@@ -72,9 +73,9 @@ cd osv
 git submodule update --init --recursive
 ```
 
-9) Build OSv with gcc-4.8.2
+9) Build OSv with gcc-4.8.3
 ```
-make CC=gcc-4.8.2 CXX=g++-4.8.2
+make CC=gcc-4.8.3 CXX=g++-4.8.3
 ```
 
 10) Run OSv with br0
