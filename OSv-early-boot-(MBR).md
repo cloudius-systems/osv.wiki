@@ -1,4 +1,4 @@
-What happens after the computer is turned on? How do you
+What happens after the computer is turned on? How do you2
 write the very first lines of code the CPU would execute
 right after the computer starts?
 
