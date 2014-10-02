@@ -82,7 +82,7 @@ $
 
 ```
 $ cd modules/cli
-$ ./cli --api=http://osv:8000 ls -l /etc
+$ ./cli --api=http://osv:8000 -- ls -l /etc
 total 6
 drwxrwxrwx 4  osv osv 10   Sep 10 12:29 .
 drwxrwxrwx 11 osv osv 18   Sep 10 12:35 ..
@@ -92,6 +92,8 @@ drwxrwxrwx 11 osv osv 18   Sep 10 12:35 ..
 -rwxrwxrwx 0  osv osv 0    Jan 01 1970  mnttab
 $
 ```
+
+Note the double-dash, it's so that the cli argument parser wouldn't confuse the command arguments (e.h. `-l`) for its own.
 
 Ad-hoc mode allows us to use our normal command line utilities along with this CLI. For example:
 
