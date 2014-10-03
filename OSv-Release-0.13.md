@@ -4,7 +4,7 @@ Some of the noteworthy new features and improvements below.
 ### New OSv Virtual Appliances
 * New applications are validated on OSv each month, some of the latest are [NodeJS](https://github.com/cloudius-systems/osv-apps/tree/master/node) and [MySQL 5.6](https://github.com/cloudius-systems/osv-apps/tree/master/mysql56).
 
-This mean you can now run any NodeJS application on top of OSv for a minimal OS+runtime solution. See a simple example [here](https://github.com/cloudius-systems/osv-apps/tree/master/node-demo)
+This mean you can now run any NodeJS application on top of OSv for a minimal OS+runtime solution. See a simple example [here](https://github.com/cloudius-systems/osv-apps/tree/master/node-demo). 
 NodeJS is available as Capstan base image.
 
 * New example of using New Relic agent with a Java app [here](http://osv.io/blog/blog/2014/09/24/java-newrelic-agent/)
