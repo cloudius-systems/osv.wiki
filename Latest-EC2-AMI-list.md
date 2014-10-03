@@ -1,4 +1,4 @@
-### Launch OSv v0.12 AMI instances (us-east-1 region):
+### Launch OSv v0.13 AMI instances (us-east-1 region):
 
 OSv virtual Appliance | Launch EC2 instance
 ----------------------|---------------------
