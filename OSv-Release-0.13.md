@@ -15,7 +15,7 @@ Latest additions are:
 - a new reboot API, os/reboot
 - ifconfig to return MAC address, network/ifconfig
 
-Up to date API is [here](http://osv.io/api/swagger-ui/dist/index.html)
+Up to date API spec is [here](http://osv.io/api/swagger-ui/dist/index.html)
 
 ### New CLI
 Starting from this release the [Lua CLI](https://github.com/cloudius-systems/osv/wiki/Command-line-interface) is becoming the default in our stand alone image. The new CLI can run either on OSv VM (for local VM) or externally (for both local and cloud deployment). On both cases, the CLI communicate with OSv VM over REST API and is subjected to its security (like SSL).
