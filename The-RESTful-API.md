@@ -272,7 +272,7 @@ Clients need to present a valid certificate when connecting to server. In additi
 Invoke curl like this:
 
 ```
-$ curl --cacert cacert.pem --cert client.pem --key client.key https://osv:8000/os/version
+$ curl --cacert cacert.pem --cert ./client.pem --key client.key https://osv:8000/os/version
 ```
 
 ### OSv tools
