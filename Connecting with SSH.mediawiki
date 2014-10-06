@@ -1,4 +1,14 @@
-SSH is enabled by default on the current builds of OSv.
+The SSH is obsolete and replaced with a new CLI in Lua.
+More details about it can be found in: https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-(CLI)
+
+The main reasons to switch were:
+1. Running two programs in Java within the same address space isn't correct
+   The problem that shared static data such as java.lang.*, logging, etc create conflicts
+2. CRaSH shell slowed the boot time and C++ based rest api (and a CLI over it) preserves
+   the < 1 sec boot time speed of OSV
+
+
+<strike> SSH is enabled by default on the current builds of OSv. </strike>
 
 ## Accessing Cloud instance over SSH
 For EC2 instance, OSv support key-pair authentication.
