@@ -23,4 +23,4 @@ The [Swagger-UI](https://github.com/cloudius-systems/swagger-ui) is a part of th
 http://osv.io/api/swagger-ui/dist/index.html
 
 ### Using the REST API over SSL
-[[Configuring-SSL-for-REST-API-and-OSv-GUI-Dashboard]]
+[[Configuring-SSL]]
