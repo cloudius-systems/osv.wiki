@@ -1,4 +1,5 @@
-# Editing Configuring SSL for REST API and OSv GUI Dashboard
+### Editing Configuring SSL for REST API and OSv GUI Dashboard
+
 The server is using SSL for both client and server authentication. In these scheme we can distinguish three parties:
  * the server
  * the client(s)
