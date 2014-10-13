@@ -1,5 +1,3 @@
-# Configuring SSL
-
 The server is using SSL for both client and server authentication. In these scheme we can distinguish three parties:
  * the server
  * the client(s)
