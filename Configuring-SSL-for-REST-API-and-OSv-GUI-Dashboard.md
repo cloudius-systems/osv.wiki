@@ -1,7 +1,7 @@
 The server is using SSL for both client and server authentication. In these scheme we can distinguish three parties:
  * the server
  * the client(s)
- * CA
+ * Certificate Authority (CA)
 
 CA is trusted by both server and client. It's responsible for signing certificates for both the server and the client. Only a trusted client can connect to the server.
 
