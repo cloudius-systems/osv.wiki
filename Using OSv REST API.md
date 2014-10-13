@@ -1,16 +1,16 @@
 ## Overview
 ### Introduction
-The RESTfull API is a machine-friendly alternative for using the shell. Request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and the results are returned in JSON format.
-If you want go do down to business you can skip the introduction to the using the swagger API and using a lambda expression.
-Make sure you are going over the check list at the end.
+REST API allows to interact with a remote OSv instance in a secure, programmable way.
+Following REST conventions, request are sent with HTTP GET, POST, PUT and DELETE with path and query parameters and the results are returned in JSON format.
 
 ### Using the API
 You can use the API from an application, a browser or the curl command. For example to get the os version, after the host is up and the host ip address is 192.168.122.89
 a call to `curl http://192.168.122.89:8000/os/version` will return the os version.
 
 A call to ` curl -X POST  http://192.168.122.89:8000/os/shutdown` will shotdown the host
+
 ### Swagger definition files
-[Swagger](http://swagger.wordnik.com) is a REST definition format written in JSON. The latest definitions can be found on the git project at https://github.com/cloudius-systems/mgmt/ under httpserver/api-doc
+[Swagger](http://swagger.wordnik.com) is a REST definition format in JSON. The latest definitions can be found on the git project at https://github.com/cloudius-systems/mgmt/ under httpserver/api-doc
 
 When running OSv locally you can take advantage of
 `./scripts/run.py --api`. This option will redirect local host port 8000 to the OSv HTTP server.
