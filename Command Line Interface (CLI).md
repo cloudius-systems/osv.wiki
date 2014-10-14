@@ -23,7 +23,15 @@ For help with a command type `help <command>` or `<command> --help`.
 
 ### On the host
 
-The CLI issues the commands on OSv through its API, so *where* the CLI is being executed is irrelevant, as long as it has access to the API. To run the CLI on the host, you will first need to build its executable:
+The CLI issues the commands on OSv through its API, so *where* the CLI is being executed is irrelevant, as long as it has access to the API. To run the CLI on the host, you will first need to build its executable.
+
+First, we need to build Lua and its modules as a dependency for the CLI. If you built the image with the CLI included you can skip this step.
+
+```
+$ cd modules/lua && make
+```
+
+And to build the executable
 
 ```
 $ cd modules/cli && make cli
