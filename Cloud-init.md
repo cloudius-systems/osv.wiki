@@ -2,7 +2,7 @@ Cloud init is a mechanism which allows one to configure the instance at the time
 
 The guest can be equipped with an agent which upon OS boot will read the configuration from various sources and interpret/apply it. By default the cloud init engine will read the configuration from the **metadata service** provided by the cloud. Checkout the [Configuring instances in the cloud](Configuring instances in the cloud) section on how to pass the configuration on different clouds.
 
-To equip OSv image with cloud init agent you have to include the **cloud-init** module, like this:
+To equip OSv image with the cloud init agent you have to include the **cloud-init** module, like this:
 
 ```
 make image=cloud-init,<other modules>
@@ -20,13 +20,15 @@ On **GCE** you pass the configuration in the "user-data" meta data attribute. Fo
 gcutil addinstance test-instance --metadata_from_file=user-data:<config-file> --project=<project-id>
 ```
 
-If you want to test cloud-init in **development** environment you can use the `scripts/ec2-simulator.py` to simulate EC2 meta data service. To use it save the OSv configuration in a file, say `osv-conf.yaml`, and start the simulator like this inside the osv.git checkout directory:
+If you want to test cloud-init in a Linux **development** environment you can use the `scripts/ec2-simulator.py` to simulate the EC2 metadata service. To use it save the OSv configuration in a file, say `osv-conf.yaml`, and start the simulator like this inside the osv.git checkout directory:
 
 ```sh
 sudo scripts/ec2-simulator -f osv-conf.yaml
 ```
 
 Then you can start OSv with `run.py` as usual. Remember to include the **cloud-init** module in the image.
+
+The simulator uses the Linux `iptables` command to intercept traffic to the special cloud-init IP address, 169.254.169.254.
 
 
 # Configuration format
