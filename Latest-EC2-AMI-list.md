@@ -1,16 +1,16 @@
-### Launch OSv v0.13 AMI instances (us-east-1 region):
+### Launch OSv v0.14 AMI instances (us-east-1 region):
 
 OSv virtual Appliance | Launch EC2 instance
 ----------------------|---------------------
-OSv              | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-7abf0f12)
-OSv-Cassandra	 | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-74a1111c)
-OSv-Memcached	 | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-86a212ee)
-OSv-Tomcat	 | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-1aa41472)
-OSv-IPerf        | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-34a6165c)
-OSv-Redis-memonly        | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-50a81838)
+OSv              | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-c48906ac)
+OSv-Cassandra	 | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-4287082a)
+OSv-Memcached	 | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-2686094e)
+OSv-Tomcat	 | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-da850ab2)
+OSv-IPerf        | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-3e830c56)
+OSv-Redis-memonly        | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-70810e18)
 
 * AMI which can run on a EC2 micro/small instances:
 
 OSv virtual Appliance | Launch EC2 instance
 ----------------------|---------------------
-OSv              | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-aebd0dc6)
+OSv              | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-748a051c)
