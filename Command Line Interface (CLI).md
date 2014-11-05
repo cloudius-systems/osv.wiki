@@ -43,6 +43,7 @@ First, one needs to tell the CLI where the API endpoint is, through a command-li
 $ cd modules/cli
 $ ./cli --api=http://osv:8000
 ```
+(```osv:8000```) stands for your osv vm ip
 
 or an environment variable:
 
