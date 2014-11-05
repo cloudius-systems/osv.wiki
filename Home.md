@@ -22,6 +22,8 @@ Welcome to the OSv wiki!
 * [[Porting Java applications to OSv]]
 * [[Porting Clojure applications to OSv]]
 * [[Porting native applications to OSv]]
+* [[Porting Ruby applications to OSv]]
+* [[Porting Node applications to OSv]]
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
 * [[Editing OSv with Eclipse|Working-With-Eclipse-CDT]]
