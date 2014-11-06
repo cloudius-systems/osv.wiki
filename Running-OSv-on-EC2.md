@@ -36,7 +36,7 @@ To upload your own image, use the release-ec2.sh script found under the scripts 
 scripts/release-ec2.sh --help
 ```
 
-Note that only row image format is supported on EC2. so make sure to compile with
+Note that only raw image format is supported on EC2. so make sure to compile with
 ```
 make img_format=raw
 ```
