@@ -16,32 +16,23 @@ You will need to:
 2. Call it
 
 ##### Upload an image to OSv file system:
-You can use standard [SCP](http://en.wikipedia.org/wiki/Secure_copy) to upload the file over SSH
-Upload the library, and any additional libraries it depend on to /usr/lib/ 
-```
-scp x.so admin@host:/usr/lib/
-```
-Use your real host ip and login/password.
+To upload a file to OSv, you can use either:
+* REST API
+* REST API Dashboard (which use REST API)
 
-If and only if you are running OSv locally and without a network bridge, you can take advantage of the port forwarding:
+To upload a file using REST API:
 ```
-scp -P 2222 x.so admin@localhost:/usr/lib/
-```
- 
+curl -F filedata=@temp-test-file.txt http://osv-ip:8000/file/{path}/
+```  
+Where osv-ip is the OSv VM IP.
+To upload a file using Dashboard, brows to http://osv-ip:8000, click the REST button, and choose POST file/
+
+* [More on OSv REST API](Using OSv REST API)
+* [A full list of OSv REST API](http://osv.io/api/swagger-ui/dist/index.html)
 
 ### Run the application
-From OSv CLI:
-```
-[/]% run /usr/lib/x
-```
-If you are running OSv remotely, you can connect to the CLI using SSH:
-````
->ssh admin@192.168.122.89
-admin@localhost's password: 
-[/]% run /usr/lib/x
-````
-Use your real host ip and login/password.
-In the near future, OSv will support REST API for both run time uploading and running application.
+To Run application, use the ```POST /app/``` REST API.
+
 
 ## Create a OSv appliance
 The easiest way to create an OSv appliance is using [Capstan](https://github.com/cloudius-systems/capstan).
