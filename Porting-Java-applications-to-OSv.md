@@ -25,7 +25,7 @@ http://192.168.122.89:8000/os/cmdline
 5. Reboot OSv instance
 ```
 curl -X POST http://192.168.122.89:8000/os/reboot
-
+```
 
 ### Troubleshooting
 In case your Java application goes outside the JVM and uses system calls, it might fail on a missing symbol or a system call.
