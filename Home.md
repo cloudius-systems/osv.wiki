@@ -52,9 +52,10 @@ Welcome to the OSv wiki!
 * [[Connecting java debugger to JVM inside OSv|Connecting java debugger to JVM inside OSv]]
 
 ### Releases
-* [[OSv Release 0.13|OSv-Release-0.13]], launch EC2 [AMI](Latest-EC2-AMI-list)
-* [[OSv Release 0.12|OSv-Release-0.12]], launch EC2 [AMI](OSv-v0.12-AMI-list)
-* [[OSv Release 0.11|OSv-Release-0.11]], launch EC2 [AMI](OSv-v0.11-AMI-list)
+* [[OSv Release 0.14|OSv-Release-0.14]], launch EC2 [AMI](Latest-EC2-AMI-list)
+* [[OSv Release 0.13|OSv-Release-0.13]], launch EC2 [AMI](OSv-v0.13-AMI-list)
+* [[OSv Release 0.12|OSv-Release-0.12]]
+* [[OSv Release 0.11|OSv-Release-0.11]]
 * [[OSv Release 0.10|OSv-Release-0.10]]
 * [[OSv Release 0.09|OSv-Release-0.09]]
 * [OSv Release 0.08](http://osv.io/alpha)
