@@ -37,6 +37,8 @@ And to build the executable
 $ cd modules/cli && make cli
 ```
 
+#### Connecting to OSV using HOST CLI over HTTP
+
 First, one needs to tell the CLI where the API endpoint is, through a command-line parameter:
 
 ```
@@ -52,6 +54,8 @@ $ cd modules/cli
 $ export OSV_API=http://osv:8000
 $ ./cli
 ```
+
+#### Connecting to OSV using HOST CLI over HTTPS
 
 SSL (https://osv:8000) is also supported, assuming the [API is serving HTTPS](The-RESTful-API#configuring-ssl). For this there are three options:
 
