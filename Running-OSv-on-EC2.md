@@ -26,10 +26,22 @@ Choose your favorite OSv Virtual Appliance and version.
 * Click "Instances" to watch the new OSv instance status: Once it move to state "running" you can connect to it.
 * Copy the public DNS name available on the instance dashboard.
 
-### Connect to a running instance
-```
-ssh -i your-key-pair.pem your-public-dns.amazonaws.com
-```
+### Managing a running instance
+
+Remote management of an OSV instance is done via [OSV Rest API](https://github.com/cloudius-systems/osv/wiki/Using-OSv-REST-API)
+
+OSV provides two management tools that utilize OSV Rest API:
+* [OSV Dashboard](https://github.com/cloudius-systems/osv/wiki/OSv-Dashboard) - access osv-ip:8000 with a browser
+* [OSV CLI](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-%28CLI%29) - connect to a remote instance using [cli](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-%28CLI%29#connecting-to-osv-using-host-cli-over-http)
+
+
+You can secure an instance by: [configuring SSL via cloud init](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#in-the-cloud).
+* Connecting to OSV Dashbarod requires additional [browser configuration](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#configuring-client-side)
+* Connecting to OSV via CLI over HTTPS requires additional [params](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-(CLI)#connecting-to-osv-using-host-cli-over-https)
+   
+
+
+
 ## Creating your own Image ##
 To upload your own image, use the release-ec2.sh script found under the scripts directory. For the different options call
 ```
