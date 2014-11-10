@@ -1,4 +1,4 @@
-For Beta program AMI, please [register for the Beta program](http://osv.io/beta-registration/)
+For Beta program AMI, please [register for the Beta program](http://osv.io/beta-registration/).
 
 ### Launch OSv v0.14 AMI instances (us-east-1 region):
 
