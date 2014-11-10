@@ -34,6 +34,7 @@ Welcome to the OSv wiki!
 * [[The Shrinker API]]
 * [[The RESTful API]]
 * [[Cloud init]]
+* [[Uploading file on OSv]]
 
 ### Running applications on OSv
   * [[Running compiled code on OSv]]
