@@ -4,7 +4,7 @@ The core part of the build system is triggered by the make command and is based 
 
 The global Makefile will detect the host system and will default the build system to be equal to the target system. To override that, one has to provide the **ARCH** environment variable. Currently supported values for ARCH are "x64" and "aarch64".
 
-This is in contrast to the past where the COMPILER (optionally a cross-compiler) was launched to determine the target (which was a better idea in my opinion but was changed by Avi).
+This is in contrast to the past where the compiler (optionally a cross-compiler) was launched to determine the target.
 
 > Examples:
 > make -j8 ARCH=aarch64
@@ -84,10 +84,10 @@ Finally the command line is edited using the **imgedit.py** script's "**setargs*
 
 This is only a high level description of the core part of the OSv build, which ignores all management tools, modules, apps, etc, but it of the most interest for new architecture enablement and highlights the biggest issues with the current system:
 
-1) lack of a consistent design and end goal for the build system (role of environment variables, build/host/target confusion).
+1) lack of a consistent design and end goal for the build system (role of environment variables, build/host/target, lots of ad hoc solutions for each target).
 
 2) problems with cross-compilation due to:
-a) use of ARCH-dependent Python scripts that are launched as part of the build process
+a) use of arch-dependent Python scripts that are launched as part of the build process
 b) execution of the OSv Images as part of the OSv Image build process itself.
 
 3) problems with early new architecture enablement due to:
@@ -96,9 +96,6 @@ b) requirement to use native hardware for usr.img full build due to cross-compil
 
 4) general complexity of single monolitic makefiles, and lack of delegation and uniformity, also leading to
 
-5) very long builds due to needless steps being performed over and over again due to poor tracking of dependencies.
+5) poor tracking of dependencies result in very long builds due to needless steps being performed, as well as hard to debug race condition bugs when running parallel builds
 
-Good luck!
-
-Claudio
 
