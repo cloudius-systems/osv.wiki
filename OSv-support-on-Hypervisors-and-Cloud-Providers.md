@@ -10,6 +10,7 @@ VMWare ESXi        |              |         V           |  [[Running OSv on VMwa
 VirtualBox         |              |         V           | [[Running OSv on VirtualBox]]
 
 
+_You can use [Capstan](http://osv.io/capstan/) to run OSv locally_
 
 ## OSv is supported on the following Cloud Providers
 
@@ -18,3 +19,5 @@ Cloud Providers    | Fully Functional | Experimental | More information
 -------------------|--------------|----------------------|-----------------
 EC2                |     V        |                     | [[Running OSv on EC2]]
 GCE                |              |         V           | [[Running OSv on Google Compute Engine]]
+
+
