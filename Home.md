@@ -32,7 +32,8 @@ Welcome to the OSv wiki!
 * [[OSv Linux ABI Compatibility]]
 * [[ZFS]]
 * [[The Shrinker API]]
-* [[The RESTful API]]
+* [[Using OSv REST API]]
+* [[Enhancing the REST API]]
 * [[Cloud init]]
 * [[Uploading file on OSv]]
 
