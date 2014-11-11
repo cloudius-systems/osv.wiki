@@ -41,7 +41,6 @@ Welcome to the OSv wiki!
   * [[Running compiled code on OSv]]
   * [[Apache Tomcat|Running-Apache-Tomcat]]
   * [[Running osv-memcached|osv-memcached]]
-  * [[OSv modules]]
   * [[Cassandra quickstart on OSv with KVM]]
   * [[Examples of applications running on OSv]]
 
