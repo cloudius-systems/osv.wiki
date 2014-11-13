@@ -28,16 +28,16 @@ Choose your favorite OSv Virtual Appliance and version.
 
 ### Managing a running instance
 
-Remote management of an OSV instance is done via [OSV Rest API](https://github.com/cloudius-systems/osv/wiki/Using-OSv-REST-API)
+Remote management of an OSv instance is done via [OSV Rest API](https://github.com/cloudius-systems/osv/wiki/Using-OSv-REST-API)
 
-OSV provides two management tools that utilize OSV Rest API:
-* [OSV Dashboard](https://github.com/cloudius-systems/osv/wiki/OSv-Dashboard) - access osv-ip:8000 with a browser
-* [OSV CLI](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-%28CLI%29) - connect to a remote instance using [cli](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-%28CLI%29#connecting-to-osv-using-host-cli-over-http)
+OSv provides two management tools that utilize OSv Rest API:
+* [OSv Dashboard](https://github.com/cloudius-systems/osv/wiki/OSv-Dashboard) - access osv-ip:8000 with a browser
+* [OSv CLI](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-%28CLI%29) - connect to a remote instance using [cli](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-%28CLI%29#connecting-to-osv-using-host-cli-over-http)
 
 
 You can secure remote management of an instance by: [configuring SSL via cloud init](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#in-the-cloud).
-* Connecting to a secured OSV instance Dashbarod requires additional [browser configuration](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#configuring-client-side)
-* Connecting to a secured OSV via CLI over HTTPS requires additional [params](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-(CLI)#connecting-to-osv-using-host-cli-over-https)
+* Connecting to a secured OSv instance Dashbarod requires additional [browser configuration](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#configuring-client-side)
+* Connecting to a secured OSv via CLI over HTTPS requires additional [params](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-(CLI)#connecting-to-osv-using-host-cli-over-https)
    
 
 ## Creating your own Image ##
