@@ -15,4 +15,3 @@ OSv virtual Appliance | Launch EC2 instance
 ----------------------|---------------------
 OSv              | [launch](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:ami=ami-748a051c)
 
-**All OSv binaries collect and send basic OS data at each boot.** For more information, see [osv-stat](http://osv.io/osv-stat/).
