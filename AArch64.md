@@ -2,33 +2,40 @@ The AArch64 Port of OSv has been started, initially targeting the QEMU [Mach-vir
 
 ## Functional Status
 
-The aarch64-next branch already can support the loader image and running of a simple "hello world" C application on top of OSv.
+The aarch64-next branch already can support the loader image and running of a simple "hello world" C application on top of OSv, as well as other test applications (default image contains the uush micro shell).
+
+With mainline, the only thing required is to add manually the needed SOs to the bootfs manifest skeleton, since we build only the first stage OSv image.
+
+The latest AArch64 work is happenig in the PCI branch at:
 
 https://github.com/hw-claudio/osv_aarch64.git
 
-https://github.com/hw-claudio/osv_aarch64/tree/aarch64-next
+https://github.com/hw-claudio/osv_aarch64/tree/pci
 
-the only thing which these add to mainline is to include tst-hello.so as part of the bootfs, since we build only the first stage OSv image for now.
+The PCI branch requires a fair amount of QEMU patches to be useful.
+The latest version of the patch series needed for getting PCI to work on AArch64 QEMU should be posted soon by Alvise Rigo on qemu-devel.
 
 In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional.
+In practice this is also not sufficient: the build system relies on the ACPI power management to "turn off" the VM. Also the python scripts in scripts/ which are called as part of the build are cross-compilation unfriendly as they check for features on the build host instead of the target, and include lots of X86-specific stuff.
 
 ## Component Status
 
 ![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass mostly works through cross-compilation, but there are **issues** to proceed any further. The build system produces the final image on x86_64 by performing multiple passes where at each stage the image generated in the previous step is executed to generate the successive. This multiple stage build has not been designed with cross-compilation in mind, and this involves not only the compilation and linking of binaries, but a lot of scripts launched externally by the build system as well (see scripts/).
-One short term workaround solution identified is to use qemu tcg system emulation to run an AArch64 image in software on x86_64. The scripts still need to be reworked quite a bit.
+One short term workaround solution identified is to use qemu tcg system emulation to run an AArch64 image in software on x86_64. The scripts still need to be reworked quite a bit, and this has shown not to work in practice due to a range of issues (ACPI assumption, ...).
+
 A better solution would be to avoid the multi-stage build completely, and just perform the tasks that currently require running OSv in a user space process as part of the normal build. However there seem to be issues related to zfs to make this work.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **qemu-system-aarch64 tcg software system emulation**: currently the AArch64 image runs on the Foundation Model but also successfully on the QEMU tcg software system emulation. This requires the very latest QEMU which fixes issues with pte attributes and the latest OSv where we fixed a GIC cpumask issue.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests with available hardware (development boards)**: preliminary tests with the hardware currently available should be done. This is also an alternative short term route to get a full build working (with the real long term solution still remaining making the build fully cross-compilable, and avoiding unnecessary multistage builds).
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests with available hardware (development boards)**: preliminary tests with the hardware currently available should be done. This is also an alternative route to be attempted to get a full build working (with the real long term solution still remaining making the build fully cross-compilable, and avoiding unnecessary multistage builds), 
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **external dependencies**: Avi has successfully added the Fedora packages for AArch64, and seems ok.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **devices support**: NONE available at the moment. A PCI bus should be added to the Mach-Virt Platform (or some alternative solution should be found to make it possible to see a PCI bus from the OSv guest). On top of that, virtio devices should be added and tested (virtio-net, virtio-blk).
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **devices support**: NONE available at the moment. A tentative set of patches for PCI bus for the Mach-Virt Platform is flying around qemu-devel. On top of that, virtio devices should be added and tested (virtio-net, virtio-blk).
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp and signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp and signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation. Floating point is necessary to get a basic virtio-blk test case to work (fsmark).
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Work in progress for the ACPI guest support. Interim solution will probably involve device trees.
 
