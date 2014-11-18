@@ -18,6 +18,7 @@ The latest version of the patch series needed for getting PCI to work on AArch64
 You can find a QEMU tree which includes all necessary patches at:
 
 https://github.com/hw-claudio/qemu-aarch64-queue "pci-on-machvirt"
+
 https://github.com/hw-claudio/qemu-aarch64-queue/tree/pci-on-machvirt
 
 In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional.
