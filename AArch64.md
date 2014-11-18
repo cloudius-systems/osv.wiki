@@ -6,14 +6,19 @@ The aarch64-next branch already can support the loader image and running of a si
 
 With mainline, the only thing required is to add manually the needed SOs to the bootfs manifest skeleton, since we build only the first stage OSv image.
 
-The latest AArch64 work is happenig in the PCI branch at:
+The latest AArch64 work is happening in the PCI branch at:
 
-https://github.com/hw-claudio/osv_aarch64.git
+https://github.com/hw-claudio/osv_aarch64 "pci"
 
 https://github.com/hw-claudio/osv_aarch64/tree/pci
 
 The PCI branch requires a fair amount of QEMU patches to be useful.
 The latest version of the patch series needed for getting PCI to work on AArch64 QEMU should be posted soon by Alvise Rigo on qemu-devel.
+
+You can find a QEMU tree which includes all necessary patches at:
+
+https://github.com/hw-claudio/qemu-aarch64-queue "pci-on-machvirt"
+https://github.com/hw-claudio/qemu-aarch64-queue/tree/pci-on-machvirt
 
 In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional.
 In practice this is also not sufficient: the build system relies on the ACPI power management to "turn off" the VM. Also the python scripts in scripts/ which are called as part of the build are cross-compilation unfriendly as they check for features on the build host instead of the target, and include lots of X86-specific stuff.
