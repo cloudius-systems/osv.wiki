@@ -24,6 +24,12 @@ https://github.com/hw-claudio/qemu-aarch64-queue/tree/pci-on-machvirt
 In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional.
 In practice this is also not sufficient: the build system relies on the ACPI power management to "turn off" the VM. Also the python scripts in scripts/ which are called as part of the build are cross-compilation unfriendly as they check for features on the build host instead of the target, and include lots of X86-specific stuff.
 
+You can find a pre-built tentative usr.img image to use for virtio-blk and ZFS mounting tests at:
+
+https://github.com/hw-claudio/osv_aarch64.git "usr.img"
+
+In the usr.img branch, look for a file in the top source directory called "usr.img.aarch64"
+
 ## Component Status
 
 ![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass mostly works through cross-compilation, but there are **issues** to proceed any further. The build system produces the final image on x86_64 by performing multiple passes where at each stage the image generated in the previous step is executed to generate the successive. This multiple stage build has not been designed with cross-compilation in mind, and this involves not only the compilation and linking of binaries, but a lot of scripts launched externally by the build system as well (see scripts/).
