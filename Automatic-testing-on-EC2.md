@@ -26,3 +26,22 @@ Open question:
 
 #### ec2-utils.sh
 A collection of ec2 commands
+### Installation and running
+#### install.sh
+On the tester machine a script that is run manually before the first test starts and install and configure the tester applications.
+#### tester.py
+A general utility to run tests. Given a directory the tester.py perform the following tasks:
+* Calculate the current run configuration based on configuration files and command line parameters (ie. SUT ip address)
+* Create executable scripts from templates (see configuration and templates)
+* Run the created scripts according to their steps number
+
+The tester.py is also used as a utility program to retrieve a configuration value from the above combination of configuration files and command line parameters.
+
+### Statistic gathering
+The results of running each test step are gathered in an output file. To get a relevant results processing the data is done in two steps. First, each test run results is parsed to create a jason object.
+Then the multiple objects are combine to get the average results.
+#### Output specific memaslap2json.py
+The memaslap2json.py scripts takes the memaslap output and creates a json objects from it:
+```
+hello
+```
