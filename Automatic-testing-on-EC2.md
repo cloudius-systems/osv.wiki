@@ -20,7 +20,7 @@ Currently we are working with shlomi's git
 ```
 git remote add shlomi git@github.com:slivne/osv-apps.git
 git fetch shlomi
-git checkout shlomi/master -b memc_test
+git checkout shlomi/memc_test -b memc_test
 ```
 The following scripts are changes continuously, make sure to perform git pull and cp 
 ```
