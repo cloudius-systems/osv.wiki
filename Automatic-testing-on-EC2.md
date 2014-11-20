@@ -159,3 +159,26 @@ The results would be:
 }
 ]
 ```
+#### Calculating average - statjson.py 
+Use the statjson.py script to average multiple results, the previous results would be combine to:
+```
+{
+"run time": 60.0,
+"threads count": 3.0,
+"get proportion": 0.9,
+"concurrency": 120.0,
+"windows size": 10000.0,
+"Ops": 1739376.33333,
+"set proportion": 0.1,
+"cmd_get": 1565384.0,
+"object_bytes": 189303658.667,
+"Run time": 60.0,
+"read_bytes": 1204151956.67,
+"TPS": 28974.3333333,
+"cmd_set": 173992.333333,
+"get_misses": 483890.0,
+"written_bytes": 301815518.333,
+"Net_rate": 23.9333333333,
+"total": 3
+}
+```
