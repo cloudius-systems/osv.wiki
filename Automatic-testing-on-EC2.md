@@ -16,7 +16,7 @@ Enter the osv directory:
 git pull
 cd apps
 ```
-Currently we are working with a shlomi's git
+Currently we are working with shlomi's git
 ```
 git remote add shlomi git@github.com:slivne/osv-apps.git
 git fetch shlomi
