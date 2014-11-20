@@ -29,7 +29,7 @@ cp ec2-utils.sh ../scripts/
 cp memaslap2json.py ../scripts/
 cp statjson.py ../scripts/
 ```
-Before running memcached tests install it's testing program
+Before running memcached's test, install it's testing client
 ```
 cd memcached/tests/
 sudo ./install.sh 
