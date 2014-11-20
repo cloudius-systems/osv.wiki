@@ -28,6 +28,7 @@ cp ec2-tester.sh ../scripts/
 cp ec2-utils.sh ../scripts/
 cp memaslap2json.py ../scripts/
 cp statjson.py ../scripts/
+cp tester.py ../scripts/
 ```
 Before running memcached's test, install it's testing client
 ```
