@@ -6,7 +6,44 @@ The testing process compose of running multiple instances, with one or more syst
 
 All instances should be run, installed, configure and run their app. The tester output should be collected and parsed to a meaningful results.
 
+# Running the Tests
+This section would be changed completely and describe the tests during the test development phase.
+Start a new development instance on EC2. Make sure that the EC2 utils working on it, a good candidate would be a development server with its AWS keys set.
+Enter the osv directory:
+``cd osv``
 
+```
+git pull
+cd apps
+```
+Currently we are working with a shlomi's git
+```
+git remote add shlomi git@github.com:slivne/osv-apps.git
+git fetch shlomi
+git checkout shlomi/master -b memc_test
+```
+The following scripts are changes continuously, make sure to perform git pull and cp 
+```
+cp ec2-tester.sh ../scripts/
+cp ec2-utils.sh ../scripts/
+cp memaslap2json.py ../scripts/
+cp statjson.py ../scripts/
+```
+Before running memcached tests install it's testing program
+```
+cd memcached/tests/
+sudo ./install.sh 
+cd ../../..
+```
+From the osv root directory run the test:
+```
+./scripts/ec2-tester.sh --sut-os linux --ami ami-a8d369c0 apps//memcached/tests/test_1_memaslap/tester/ 
+```
+Analyze the results
+```
+apps/memaslap2json.py --delimiter '>>>>>>> end <<<<<<<'  apps/memcached/tests/test_1_memaslap/tester/step_1_run.sh.stdout_stderr > memc.out
+apps/statjson.py memc.out
+```
 # Testing framework
 The testing framework is a set of scripts and configuration files. Currently (and when/if it would be change so would this page) there is one tester and one SUT, where the tester is started and configure manually.
 
