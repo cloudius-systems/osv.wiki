@@ -22,9 +22,10 @@ Welcome to the OSv wiki!
 * [[Uploading file on OSv]]
 
 ### Releases
-* [[OSv Release 0.15|OSv-Release-0.15]], launch EC2 [AMI](Latest-EC2-AMI-list)
-* [[OSv Release 0.14|OSv-Release-0.14]], launch EC2 [AMI](OSv-v0.14-AMI-list)
-* [[OSv Release 0.13|OSv-Release-0.13]], launch EC2 [AMI](OSv-v0.13-AMI-list)
+* [[OSv Release 0.16|OSv-Release-0.16]], launch EC2 [AMI](Latest-EC2-AMI-list)
+* [[OSv Release 0.15|OSv-Release-0.15]], launch EC2 [AMI](OSv-v0.15-AMI-list)
+* [[OSv Release 0.14|OSv-Release-0.14]]
+* [[OSv Release 0.13|OSv-Release-0.13]]
 * [[OSv Release 0.12|OSv-Release-0.12]]
 * [[OSv Release 0.11|OSv-Release-0.11]]
 * [[OSv Release 0.10|OSv-Release-0.10]]
