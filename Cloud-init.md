@@ -107,6 +107,6 @@ run:
       permission: 0777
 
     # Set the 'PATH' environment variable
-    - PUT: /env/PATH
+    - POST: /env/PATH
       value: /usr/local/bin
 ```
