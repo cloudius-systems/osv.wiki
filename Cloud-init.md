@@ -117,7 +117,10 @@ The include section adds multiple sources for the cloud-init. For example readin
 * file expect a path to a local file
 * remote expect 
 
-*** example of using a local file and remote file ***
+
+Example of using a local file and remote file
+
+
 Set the `modules/cloud-init/cloud-init.yaml` to be:
 ```
 run:
