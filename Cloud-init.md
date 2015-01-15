@@ -110,3 +110,25 @@ run:
     - POST: /env/PATH
       value: /usr/local/bin
 ```
+
+**The `include` section**
+
+The include section adds multiple sources for the cloud-init. For example reading configuration from both local file and cloud-init. The include section is a list of include sources that can be: file, load-from-cloud or remote.
+* file expect a path to a local file
+* remote expect 
+
+*** example of using a local file and remote file ***
+Set the `modules/cloud-init/cloud-init.yaml` to be:
+```
+run:
+    - POST: /env/my_var
+      val: myval
+include: 
+    - load-from-cloud
+
+```
+And set the modules/cloud-init/cmdline to 
+```
+/usr/mgmt/cloud-init.so --force-probe --file /usr/mgmt/cloud-init.yaml;
+```
+This will set the environment variable `my_var` to be `myval` and load the data from cloud init. Note the force-probe flag, it is required if you are working with the ec2 simulator.
