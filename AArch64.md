@@ -21,11 +21,19 @@ https://github.com/hw-claudio/qemu-aarch64-queue "pci-on-machvirt"
 
 https://github.com/hw-claudio/qemu-aarch64-queue/tree/pci-on-machvirt
 
-In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional. This as mentioned is being worked on.
+In order to build the final usr.img there are limitations of the current build system which need to be addressed first.
 
-In practice this is also not sufficient: the build system relies on the ACPI power management to "turn off" the VM. Also the python scripts in scripts/ which are called as part of the build are cross-compilation unfriendly as they check for features on the build host instead of the target, and include lots of X86-specific stuff.
+Most of the problems are due to the build step which requires to run an OSv VM in order to build the OSv with the ZFS file system, but there other major issues,
 
-You can find a pre-built tentative usr.img image to use for virtio-blk and ZFS mounting tests at:
+including the framework loosely defined by the python scripts in scripts/ ,
+which contain functionality which is used both as part of the build (and thus meant for the build host), and as part of the runtime (and thus meant for the target).
+The framework therefore ends up being x86-specific and cross-compilation unfriendly.
+
+To address these challenges, a user-space ZFS image creation tool is being worked on, which will enable building the ZFS-based image without running OSv,
+
+and then the scripts should be reworked (or avoided as much as possible) for the usr.img creation.
+
+For development purposes, you can find a pre-built tentative usr.img image to use for virtio-blk and ZFS mounting tests at:
 
 https://github.com/hw-claudio/osv_aarch64.git "usr.img"
 
@@ -33,36 +41,35 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ## Component Status
 
-![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass mostly works through cross-compilation, but there are **issues** to proceed any further. The build system produces the final image on x86_64 by performing multiple passes where at each stage the image generated in the previous step is executed to generate the successive. This multiple stage build has not been designed with cross-compilation in mind, and this involves not only the compilation and linking of binaries, but a lot of scripts launched externally by the build system as well (see scripts/).
-One short term workaround solution identified is to use qemu tcg system emulation to run an AArch64 image in software on x86_64. The scripts still need to be reworked quite a bit, and this has shown not to work in practice due to a range of issues (ACPI assumption, ...).
-
-A better solution would be to avoid the multi-stage build completely, and just perform the tasks that currently require running OSv in a user space process as part of the normal build. However there seem to be issues related to zfs to make this work.
+![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass (loader.img) mostly works through cross-compilation, but there are **issues** to proceed any further as mentioned. Work is ongoing on the ZFS part of the picture.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **qemu-system-aarch64 tcg software system emulation**: currently the AArch64 image runs on the Foundation Model but also successfully on the QEMU tcg software system emulation. This requires the very latest QEMU which fixes issues with pte attributes and the latest OSv where we fixed a GIC cpumask issue.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests with available hardware (development boards)**: preliminary tests with the hardware currently available should be done. This is also an alternative route to be attempted to get a full build working (with the real long term solution still remaining making the build fully cross-compilable, and avoiding unnecessary multistage builds), 
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **tests with available hardware (development boards)**: preliminary tests with the hardware currently available has been done, in particular with the APM X-Gene Mustang board.
 
-![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **external dependencies**: Avi has successfully added the Fedora packages for AArch64, and seems ok.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **external dependencies**: Avi has successfully added the Fedora packages for AArch64, and they seem ok, although they still contain broken stap information, causing warnings.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **devices support**: NONE available at the moment. A tentative set of patches for PCI bus for the Mach-Virt Platform is flying around qemu-devel. On top of that, virtio devices should be added and tested (virtio-net, virtio-blk).
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **devices support**: preliminary support for PCI is available in the special pci branch. virtio-net, virtio-rng and virtio-blk are enabled in this experimental branch. To merge with mainline we need QEMU to support PCI for ARM, which is slowly progressing.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI/PSCI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp and signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation. Floating point is necessary to get a basic virtio-blk test case to work (fsmark).
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp, ucontext and architecture signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is not available yet, addresses, interrupts, etc are hard-coded based on the QEMU Mach-virt platform. **Need: ACPI from QEMU**. Work in progress for the ACPI guest support. Interim solution will probably involve device trees.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **musl**: also related to the preceeding point, as libc is implemented partly with musl, partly with own code for the OSv-specific parts. We need a true full AArch64 port for musl. There have been two attempts already, but nothing has landed in mainline musl yet. This would need to target latest musl, as currently used musl version does not include support for the needed ld128 floating point representation. Integrating latest musl needs work due to interface changes, for both x64 and AArch64.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **ELF64**: initial relocations for get_init() are supported, plus basic relocs necessary to run simple applications. More work is foreseen to support more complex applications.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is currently based on device trees, with fallback defaults for the mach-virt platform. For the long term we **Need: ACPI from QEMU**. This is slowly progressing thanks to the efforts of Shannon Zhao (from Huawei) and Red Hat, but it will still take quite some time before it lands in mainline.
+
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **ELF64**: initial relocations for get_init() are supported, plus basic relocs necessary to run applications. Additional relocations will be implemented if/when we hit missing ones while enabling more and more applications for AArch64.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **console**: pl011 UART output and input is now available, no FIFO (or, FIFO depth = 1).
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **backtrace**: basic functionality now available.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **power**: currently stubbed, depends on the **ACPI** work.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **power**: currently stubbed, depends on the **ACPI** and **PSCI** work.
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **MMU**: done, but need to revisit for the sigfault detection speedup feature added to x64 (and stubbed on AArch64). Also there might be an issue with permissions of the page tables which triggers in QEMU sys emulation and not in the Foundation Model.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **MMU**: done, but need to revisit for the sigfault detection speedup feature added to x64 (and stubbed on AArch64). We also need to clean up parameter passing through the MMU code, and remove some code duplication.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **page fault and VMA handling**: basic functionality now available.
 
