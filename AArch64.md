@@ -95,6 +95,8 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
 
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **hypervisor and firmware detection**: not a priority, not implemented.
+
 ## Build instructions
 
 These are some brief instructions about how to cross-compile OSv's loader.img (very incomplete still) on an X86-64 build host machine.
