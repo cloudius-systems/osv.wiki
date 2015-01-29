@@ -2,7 +2,7 @@ We are pleased to announce the release of OSv 0.17 Release.
 Please note this is **not** the Beta release, which is only  available via [registration](osv.io/beta-registration)
 
 Release 0.17 is focused on bug fixes, a few samples below:
-- 'capstan build' hangs during the upload files stage
+- Capstan build hangs during the upload files stage - make sure to get the latest Capstan version.
 - keyboard and terminal related bugs
 - shutdown process bugs solved
 
