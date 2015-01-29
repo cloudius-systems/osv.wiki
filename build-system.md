@@ -98,4 +98,14 @@ b) requirement to use native hardware for usr.img full build due to cross-compil
 
 5) poor tracking of dependencies result in very long builds due to needless steps being performed, as well as hard to debug race condition bugs when running parallel builds
 
+# Ongoing work
+
+For addressing mostly point 5), and clearly separate the mostly "working" bits from the more difficult parts, there is work currently ongoing by Nadav on this tree (master branch):
+
+https://github.com/nyh/osv
+
+For addressing 2b, 3a and 3b there is currently work ongoing at Huawei to come up with a user-space tool to create the ZFS filesystem on the linux build host without having to launch VMs.
+
+Some initial material will be posted to github fairly soon, and a link will be hopefully here.
+
 
