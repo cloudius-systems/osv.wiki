@@ -1,10 +1,9 @@
-The AArch64 Port of OSv has been started, initially targeting the QEMU [Mach-virt](http://git.qemu.org/?p=qemu.git;a=blob;f=hw/arm/virt.c) platform, running on the [ARM Foundation Model v8](http://www.arm.com/products/tools/models/fast-models/foundation-model.php).
+The AArch64 Port of OSv is ongoing, initially targeting the QEMU [Mach-virt](http://git.qemu.org/?p=qemu.git;a=blob;f=hw/arm/virt.c) platform, running on the [ARM Foundation Model v8](http://www.arm.com/products/tools/models/fast-models/foundation-model.php) or on the APM X-Gene Mustang development board.
 
 ## Functional Status
 
-The aarch64-next branch already can support the loader image and running of a simple "hello world" C application on top of OSv, as well as other test applications (default image contains the uush micro shell).
-
-With mainline, the only thing required is to add manually the needed SOs to the bootfs manifest skeleton, since we build only the first stage OSv image.
+mainline contains AArch64 support for the loader image (loader.img), which means it is possible to embed simple programs inside the loader itself.
+Only one CPU is bootable, and there are some limitations, mostly in the libc support but also elsewhere, and you can read the details below.
 
 The latest AArch64 work is happening in the PCI branch at:
 
@@ -12,16 +11,18 @@ https://github.com/hw-claudio/osv_aarch64 "pci"
 
 https://github.com/hw-claudio/osv_aarch64/tree/pci
 
-The PCI branch requires a fair amount of QEMU patches to be useful.
-The latest version of the patch series needed for getting PCI to work on AArch64 QEMU should be posted soon by Alvise Rigo on qemu-devel.
+The PCI branch requires QEMU patches to be useful, until PCI support for ARM reaches upstream QEMU.
+There are two patchsets floating on qemu-devel, both functional and working with this OSv pci branch.
+One of them is from Alexander Graf, and includes PCI-Express ECAM support, another is from Alvise Rigo, which instead supports standard CAM.
 
-You can find a QEMU tree which includes all necessary patches at:
+You can find a working QEMU tree which includes all necessary patches at:
 
 https://github.com/hw-claudio/qemu-aarch64-queue "pci-on-machvirt"
 
 https://github.com/hw-claudio/qemu-aarch64-queue/tree/pci-on-machvirt
 
-In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional.
+In order to build the final usr.img there are issues to solve: we need pci, virtio-blk and virtio-net, due to the fact that mkfs.py (for ZFS) and upload_manifest.py communicate with the OSv instance via virtio-net, and we need to have virtio-blk in order to put the ZFS somewhere. For that to happen we need a PCI in Mach-virt to be available and functional. This as mentioned is being worked on.
+
 In practice this is also not sufficient: the build system relies on the ACPI power management to "turn off" the VM. Also the python scripts in scripts/ which are called as part of the build are cross-compilation unfriendly as they check for features on the build host instead of the target, and include lots of X86-specific stuff.
 
 You can find a pre-built tentative usr.img image to use for virtio-blk and ZFS mounting tests at:
