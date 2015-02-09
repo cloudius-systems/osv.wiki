@@ -13,7 +13,7 @@ https://github.com/hw-claudio/osv_aarch64 "aarch64-next"
 https://github.com/hw-claudio/osv_aarch64/tree/aarch64-next
 
 The AArch64 branch still requires QEMU patches to be useful, until PCI support for ARM reaches upstream QEMU.
-There are two patchsets floating on qemu-devel, both functional and working with this OSv pci branch.
+There are two patchsets floating on qemu-devel, both functional and working with this OSv branch.
 One of them is from Alexander Graf, and includes PCI-Express ECAM support, another is from Alvise Rigo, which instead supports standard CAM.
 
 You can find a working QEMU tree which includes all necessary patches at:
@@ -50,7 +50,7 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **external dependencies**: Avi has successfully added the Fedora packages for AArch64, and they seem ok, although they still contain broken stap information, causing warnings.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **devices support**: preliminary support for PCI is available in the special pci branch. virtio-net, virtio-rng and virtio-blk are enabled in this experimental branch. To merge with mainline we need QEMU to support PCI for ARM, which is slowly progressing.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **devices support**: preliminary support for PCI is available in the aarch64-next branch. virtio-net, virtio-rng and virtio-blk are enabled in this experimental branch. To merge with mainline we need QEMU to support PCI for ARM, which is slowly progressing.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI/PSCI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
 
