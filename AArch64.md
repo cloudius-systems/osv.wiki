@@ -2,16 +2,17 @@ The AArch64 Port of OSv is ongoing, initially targeting the QEMU [Mach-virt](htt
 
 ## Functional Status
 
-mainline contains AArch64 support for the loader image (loader.img), which means it is possible to embed simple programs inside the loader itself.
+mainline contains AArch64 support for the loader image (loader.img), which means it is possible to embed simple programs inside the loader itself. Manual modification of the bootfs.manifest.skeleton is necessary for non-tools (tools/ are added automatically).
+
 Only one CPU is bootable, and there are some limitations, mostly in the libc support but also elsewhere, and you can read the details below.
 
-The latest AArch64 work is happening in the PCI branch at:
+The latest AArch64 work is available in the aarch64-next branch at:
 
-https://github.com/hw-claudio/osv_aarch64 "pci"
+https://github.com/hw-claudio/osv_aarch64 "aarch64-next"
 
-https://github.com/hw-claudio/osv_aarch64/tree/pci
+https://github.com/hw-claudio/osv_aarch64/tree/aarch64-next
 
-The PCI branch requires QEMU patches to be useful, until PCI support for ARM reaches upstream QEMU.
+The AArch64 branch still requires QEMU patches to be useful, until PCI support for ARM reaches upstream QEMU.
 There are two patchsets floating on qemu-devel, both functional and working with this OSv pci branch.
 One of them is from Alexander Graf, and includes PCI-Express ECAM support, another is from Alvise Rigo, which instead supports standard CAM.
 
