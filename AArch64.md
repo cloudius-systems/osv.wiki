@@ -94,7 +94,7 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests**: some tests build but most don't because of other missing components. No attempt to run any tests beside tst-hello.so.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **memcpy optimizations**: not a priority atm, still not implemented. Trivial memcpy and memcpy_backwards functions are used on AArch64.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **string optimizations**: imported from newlib (based on BSD-licensed Linaro patches). This includes memcpy, memset and memcpy_backwards, slightly changed from the original due to different API entry point.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **hypervisor and firmware detection**: not a priority, not implemented.
 
