@@ -50,7 +50,7 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **external dependencies**: Avi has successfully added the Fedora packages for AArch64, and they seem ok, although they still contain broken stap information, causing warnings.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **devices support**: preliminary support for PCI is available in the aarch64-next branch. virtio-net, virtio-rng and virtio-blk are enabled in this experimental branch. To merge with mainline we need QEMU to support PCI for ARM, which is slowly progressing.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **devices support**: preliminary support for PCI is available in the aarch64-next branch. virtio-net, virtio-rng and virtio-blk are enabled in this experimental branch. To merge with mainline we need QEMU to support PCI for ARM, which is progressing, ETA end of february, beginning of March.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI/PSCI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out.
 
