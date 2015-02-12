@@ -18,7 +18,7 @@ index cc8cfda..58b6392 100755
          args += [
          "-device", "virtio-blk-pci,id=blk0,bootindex=0,drive=hd0,scsi=off",
          "-drive", "file=%s,if=none,id=hd0,aio=native,cache=%s" % (options.image_file, cache)]
-+    args += [ "-drive", "file=/home/raphaelsc/osv/image.qcow2,if=virtio"]
++    args += [ "-drive", "file=/PATH/TO/IMAGE/image.qcow2,if=virtio"]
  
      if options.no_shutdown:
          args += ["-no-reboot", "-no-shutdown"]
