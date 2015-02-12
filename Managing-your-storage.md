@@ -1,7 +1,7 @@
 This section is about explaining how to manage your storage using ZFS features, the default disk-based file system used on OSv.
 
 ### ZFS/ZPOOL commands
-ZFS and ZPOOL command-line tools are available on OSv, then if you're familiar with them, managing the storage will be easier. WARNING: Some options may not be available yet.
+ZFS and ZPOOL command-line tools are available on OSv, then if you're familiar with them, managing the storage will be easier. WARNING: Some options from these commands may not be available yet.
 
 zpool example: Getting I/O statistics from your pools:
 ```
@@ -14,6 +14,17 @@ pool        alloc   free   read  write   read  write
 data         155K  9.94G    376    513  8.90M  3.59M
 osv         16.8M  9.92G    304    148  12.1M   798K
 ----------  -----  -----  -----  -----  -----  -----
+```
+
+zfs example: Listing available file systems:
+```
+$ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
+OSv v0.17-11-ge281199
+eth0: 192.168.122.15
+NAME      USED  AVAIL  REFER  MOUNTPOINT
+data      106K  9.78G    31K  /data
+osv      16.6M  9.77G    32K  /
+osv/zfs  16.4M  9.77G  16.4M  /zfs
 ```
 
 ### How to create an additional file system based on additional virtual disk:
