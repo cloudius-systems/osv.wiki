@@ -54,6 +54,8 @@ index cc8cfda..58b6392 100755
 
 3) Create the pool by executing the following command on your host's terminal:
 * /dev/vblk1 is the device associated with your additional vdisk. The second additional vdisk would be /dev/vblk2, and so on.
+* The syntax for the command below is: zpool.so create <pool name> <disk(s)>.
+* The mount point will be slash and the pool name, unless otherwise specified. With that in mind, the mount point for the command below will be /data.
 ```
 $ /PATH_TO_OSV/scripts/run.py -e 'zpool.so create data /dev/vblk1'
 ```
