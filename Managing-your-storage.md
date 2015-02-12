@@ -57,7 +57,7 @@ index cc8cfda..58b6392 100755
 $ /PATH_TO_OSV/scripts/run.py -e 'zpool.so create data /dev/vblk1'
 ```
 
-4) Also on host's terminal, check that the additional file system is ready to use at the path /data:
+4) Also on host's terminal, check that the additional file system was created successfully:
 ```
 $ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
 OSv v0.17-11-ge281199
