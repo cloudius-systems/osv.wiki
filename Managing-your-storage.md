@@ -1,7 +1,7 @@
 This section is about explaining how to manage your storage using ZFS features, the default disk-based file system used on OSv.
 
 ### ZFS/ZPOOL commands
-ZFS and ZPOOL command-line tools are available on OSv, then if you're familiar with them, managing the storage will be easier. WARNING: One option or other may not be available yet.
+ZFS and ZPOOL command-line tools are available on OSv, then if you're familiar with them, managing the storage will be easier. WARNING: Some options may not be available yet.
 
 zpool example: Getting I/O statistics from your pools:
 ```
