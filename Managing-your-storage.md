@@ -51,13 +51,13 @@ index cc8cfda..58b6392 100755
          args += ["-no-reboot", "-no-shutdown"]
 ```
 
-3) Create the pool, executing the following command on your host's terminal:
+3) Create the pool by executing the following command on your host's terminal:
 * /dev/vblk1 is the device associated with your additional vdisk. The second additional vdisk would be /dev/vblk2, and so on.
 ```
 $ /PATH_TO_OSV/scripts/run.py -e 'zpool.so create data /dev/vblk1'
 ```
 
-4) Check that the additional file system is ready to use at the path /data, also on host's terminal:
+4) Also on host's terminal, check that the additional file system is ready to use at the path /data:
 ```
 $ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
 OSv v0.17-11-ge281199
