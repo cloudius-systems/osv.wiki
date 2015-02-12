@@ -20,6 +20,7 @@ Welcome to the OSv wiki!
 * [[OSv Dashboard]]
 * [[Cloud init]]
 * [[Uploading file on OSv]]
+* [[Managing your storage]]
 
 ### Releases
 * [[OSv Release 0.16|OSv-Release-0.16]], launch EC2 [AMI](Latest-EC2-AMI-list)
