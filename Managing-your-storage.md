@@ -29,9 +29,9 @@ osv/zfs  16.4M  9.77G  16.4M  /zfs
 
 ### How to create an additional file system based on additional virtual disk:
 
-1) Create the image for the additional vdisk:
+1) Create the image for the additional vdisk using qemu-img:
 ```
-qemu-img create -f qcow2 image.qcow2 10G
+$ qemu-img create -f qcow2 image.qcow2 10G
 ```
 
 2) Change run.py script (locate it at /PATH_TO_OSV/scripts/run.py) to initiate OSv instance with the additional vdisk:
