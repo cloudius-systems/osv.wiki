@@ -1,5 +1,21 @@
 This section is about explaining how to manage your storage using ZFS features, the default disk-based file system used on OSv.
 
+### ZFS/ZPOOL commands
+ZFS and ZPOOL command-line tools are available on OSv, then if you're familiar with them, managing the storage will be easier. WARNING: Some option or other may not be available yet.
+
+zpool example: Getting I/O statistics from your pools:
+```
+$ /PATH_TO_OSV/scripts/run.py -e 'zpool.so iostat'
+OSv v0.17-11-ge281199
+eth0: 192.168.122.15
+               capacity     operations    bandwidth
+pool        alloc   free   read  write   read  write
+----------  -----  -----  -----  -----  -----  -----
+data         155K  9.94G    376    513  8.90M  3.59M
+osv         16.8M  9.92G    304    148  12.1M   798K
+----------  -----  -----  -----  -----  -----  -----
+```
+
 ### How to create an additional file system based on additional virtual disk:
 
 1) Create the image for the additional vdisk:
@@ -7,7 +23,7 @@ This section is about explaining how to manage your storage using ZFS features, 
 qemu-img create -f qcow2 image.qcow2 10G
 ```
 
-2) Change run.py script (locate it at PATH_TO_OSV/scripts/run.py) to initiate OSv instance with the additional vdisk:
+2) Change run.py script (locate it at /PATH_TO_OSV/scripts/run.py) to initiate OSv instance with the additional vdisk:
 * Change the file parameter from the added line accordingly.
 ```
 diff --git a/scripts/run.py b/scripts/run.py
@@ -27,12 +43,12 @@ index cc8cfda..58b6392 100755
 3) Create the pool, executing the following command on your host's terminal:
 * /dev/vblk1 is the device associated with your additional vdisk. The second additional vdisk would be /dev/vblk2, and so on.
 ```
-$ PATH_TO_OSV/scripts/run.py -e 'zpool.so create data /dev/vblk1' -v
+$ /PATH_TO_OSV/scripts/run.py -e 'zpool.so create data /dev/vblk1'
 ```
 
-4) Check that the additional file system is ready to use at /data, also on host's terminal:
+4) Check that the additional file system is ready to use at the path /data, also on host's terminal:
 ```
-$ PATH_TO_OSV/scripts/run.py -e 'zfs.so list' -v
+$ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
 OSv v0.17-11-ge281199
 eth0: 192.168.122.15
 NAME      USED  AVAIL  REFER  MOUNTPOINT
