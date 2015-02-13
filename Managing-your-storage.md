@@ -45,7 +45,7 @@ OSv v0.17-11-ge281199
 eth0: 192.168.122.15
 NAME      USED  AVAIL  REFER  MOUNTPOINT
 osv         16.8M  9.77G    32K  /
-osv/data      31K  9.77G    31K  /data
+**osv/data      31K  9.77G    31K  /data**
 osv/zfs       31K  9.77G    31K  /zfs
 ```
 
@@ -87,7 +87,7 @@ $ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
 OSv v0.17-11-ge281199
 eth0: 192.168.122.15
 NAME      USED  AVAIL  REFER  MOUNTPOINT
-data     92.5K  9.78G    31K  /data
+**data     92.5K  9.78G    31K  /data**
 osv      16.6M  9.77G    32K  /
 osv/zfs  16.4M  9.77G  16.4M  /zfs
 ```
