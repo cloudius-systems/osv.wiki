@@ -92,7 +92,7 @@ osv      16.6M  9.77G    32K  /
 osv/zfs  16.4M  9.77G  16.4M  /zfs
 ```
 
-5) From there, /data is available for to be used by the application, and it will be mounted automatically. Enjoy! :-)
+5) From there, /data is available to be used by the application, and it will be mounted automatically. Enjoy! :-)
 
 
 **TODO:** There is a lot to be done on this page, explaining how to create a new file system on additional ZFS pool, etc, was the starting point.
