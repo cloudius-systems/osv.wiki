@@ -28,6 +28,27 @@ osv      16.6M  9.77G    32K  /
 osv/zfs  16.4M  9.77G  16.4M  /zfs
 ```
 
+### How to create an additional file system based on default virtual disk:
+* The ZFS pool installed on the default virtual disk is named osv.
+
+1) Create the file system by executing the following command on your host's terminal:
+* The syntax for the command below is: zfs.so create &lt;osv&gt;/file_system_name&gt;.
+* The mount point will be slash and the file system name, unless otherwise specified. With that in mind, the mount point for the command below will be /data.
+```
+$ /PATH_TO_OSV/scripts/run.py -e 'zfs.so create osv/data'
+```
+
+2) Also on host's terminal, check that the additional file system was created successfully:
+```
+$ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
+OSv v0.17-11-ge281199
+eth0: 192.168.122.15
+NAME      USED  AVAIL  REFER  MOUNTPOINT
+osv         16.8M  9.77G    32K  /
+osv/data      31K  9.77G    31K  /data
+osv/zfs       31K  9.77G    31K  /zfs
+```
+
 ### How to create an additional file system based on additional virtual disk:
 
 1) Create the image for the additional vdisk using qemu-img:
