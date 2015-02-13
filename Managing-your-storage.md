@@ -32,7 +32,7 @@ osv/zfs  16.4M  9.77G  16.4M  /zfs
 * The ZFS pool installed on the default virtual disk is named osv.
 
 1) Create the file system by executing the following command on your host's terminal:
-* The syntax for the command below is: zfs.so create &lt;osv&gt;/file_system_name&gt;.
+* The syntax for the command below is: zfs.so create osv/&lt;file system name&gt;.
 * The mount point will be slash and the file system name, unless otherwise specified. With that in mind, the mount point for the command below will be /data.
 ```
 $ /PATH_TO_OSV/scripts/run.py -e 'zfs.so create osv/data'
