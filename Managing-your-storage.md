@@ -28,7 +28,7 @@ osv      16.6M  9.77G    32K  /
 osv/zfs  16.4M  9.77G  16.4M  /zfs
 ```
 
-### How to create an additional file system based on the default virtual disk:
+### How to create an additional file system based on the default virtual disk
 * The ZFS pool installed on the default virtual disk is named osv.
 
 1) Create the file system by executing the following command on your host's terminal:
@@ -49,7 +49,7 @@ osv/data      31K  9.77G    31K  /data
 osv/zfs       31K  9.77G    31K  /zfs
 ```
 
-### How to create an additional file system based on an additional virtual disk:
+### How to create an additional file system based on an additional virtual disk
 
 1) Create the image for the additional vdisk using qemu-img:
 ```
