@@ -2,7 +2,79 @@
 
 For this year, we will be accepting applications for both OSv itself, and Seastar, our newly released framework for writing asynchronous and non-blocking applications. If you want to know more about Seastar, take a look at [seastar's website](http://www.seastar-project.org/). Note that for development simplicity, much of seastar's functionality is available on Linux. If you select a Seastar project, chances are you can code most of your project without using OSv at all. You will, however, be required to demonstrate your final deliverable running on OSv.
 
+
 ## Core OSv projects
+
+### 9p support
+(Details needed -- something like this https://www.usenix.org/legacy/events/usenix05/tech/freenix/full_papers/hensbergen/hensbergen_html/index.html for OSv?)
+
+### Golang support
+
+OSv is implementing the POSIX API layer on a need-to-do basis. The first task of porting a new runtime is identifying which calls are needed for go that are not implemented by OSv, and then of course, implementing them.
+
+### Xen PV or Xen PVH mode
+
+Currently, OSv’s Xen support is restricted to HVM guests, which means hardware virtualization extensions are needed. However, that is not Xen's main mode of operation. The student tackling this project will need to implement all the relevant hypercalls that will enable OSv to boot on top of Xen, and also make sure his implementation is efficient
+Difficulty: Medium
+
+
+### Unmodified ELF binary support
+
+Due to initial technical constraints, OSv does not have the ability to run an ELF binary. We have our own ELF loader and from there, we execute a shared object (.so). While this works, this means native compiled applications that wants to be ran on OSv need to be recompiled as a shared library.
+It is technically possible to lift that limitation, by:
+Loading a full ELF file and reading its list of mappings
+If the kernel mapping overlaps the binary (it probably does), remap the kernel somewhere else, where the application left a hole unfilled
+Audit all the places in which the kernel symbols are used directly: those places will access the old addresses, and will need to be fixed.
+
+**Difficulty:** Easy to Medium
+
+**Required skills:** POSIX, C++
+
+### NVMe driver
+
+Non Volatile Memory Express (NVMe) is a new storage technology for accessing high performance solid-state drives (SSDs). NVMe features include excellent virtualization support; it is also already supported by QEMU.
+
+As such, NVMe is a great candidate for providing high throughput I/O to OSv instances. The student will implement an OSv driver for NVMe and test it on QEMU/KVM.
+
+**Required skills:** device drivers, C++.
+
+**Difficulty:** Medium
+
+### tmpfs
+(for extreme rapid boots on VMs that do not need much storage -- Don)
+
+### novm support
+
+novm is a new legacy-free, type 2 hypervisor for Linux, using KVM. novm exposes a flexible filesystem interface instead of virtual block devices, to make it easier to manage independent software and data bundles and combine them into a single virtual machine instance.
+
+https://github.com/google/novm
+
+
+### Hyper-V support
+
+Hyper-V is a VMM provided from Microsoft. It’s requires non-standard para-virtual drivers to run GuestOS, called “Virtual Service Client”(VSC). NetVSC is for networking, StorVSC is for block device.
+VSCs are communicate through VMBus, which is similar to Xen’s XenBus.
+Hyper-V Architecture details are here: https://msdn.microsoft.com/en-us/library/cc768520%28v=bts.10%29.aspx
+
+
+### Python support
+
+OSv is implementing the POSIX API layer on a need-to-do basis. The first task of porting a new runtime is identifying which calls are needed for go that are not implemented by OSv, and then of course, implementing them.
+
+### Kernel build configuration / modular kernel features 
+
+Currently OSv kernel is always statically linked with all kernels, all features even some of them are actually never used (ex: vmware drivers never used on kvm).
+We need kernel build configuration system to customize build for each VM image.
+The target of customization is not just select drivers, we need to enable/disable network stack and ZFS, select VM image format, enable/disable REST server and CLI, specify application name, specify command line(optional).
+We can refer Linux kernel’s building system (we don’t have to implement menuconfig but it’s good to refer its config file), but cannot port their code since it should GPL licensed.
+
+### Multiqueue support on virtio-net
+
+Currently we only supported single queue virtio-net, implement multiqueue support on it and optimize network stack for multiqueue devices.
+
+### SR-IOV NIC support
+
+Implement SR-IOV Virtual Function driver on OSv. ixgbevf is good choice since it’s most common.
 
 ## Seastar framework projects
 
