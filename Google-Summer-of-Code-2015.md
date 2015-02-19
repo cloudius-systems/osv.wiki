@@ -79,7 +79,15 @@ As such, NVMe is a great candidate for providing high throughput I/O to OSv inst
 **Difficulty:** Medium
 
 ### tmpfs
-(for extreme rapid boots on VMs that do not need much storage -- Don)
+
+The default filesystem for OSv is ZFS, which is very full-featured, but is more than some small VMs require.  An alternative, memory-only filesystem, like tmpfs on Linux, would make these VMs boot extremely quickly -- bringing the OSv boot time below a typical Linux container boot time.
+
+(Linux tmpfs is a good research source, but cannot be copied directly because of license issues.)
+
+**Required skills:** filesystems, C++.
+
+**Difficulty:** Medium
+
 
 ### novm support
 
