@@ -6,17 +6,33 @@ For this year, we will be accepting applications for both OSv itself, and Seasta
 ## Core OSv projects
 
 ### 9p support
+
 (Details needed -- something like this https://www.usenix.org/legacy/events/usenix05/tech/freenix/full_papers/hensbergen/hensbergen_html/index.html for OSv?)
+
+**Skills Required:** 9p protocol, C++
+
+**Difficulty Level:** Medium
 
 ### Golang support
 
 OSv is implementing the POSIX API layer on a need-to-do basis. The first task of porting a new runtime is identifying which calls are needed for go that are not implemented by OSv, and then of course, implementing them.
 
-### Xen PV or Xen PVH mode
+Golang presents some challenges on its own. First of all, the default golang compiler will only produce static binaries, that bypasses a lot of the glibc wrapper calls and go to OS syscalls directly. Key examples are the sbrk and clone syscalls. Those are syscalls we would rather not support if possible.
+
+Changing go itself is a possible way to go forward.
+
+Applicants interested in working on this project are required to have a very detailed plan, with a well-defined strategy on how to make that happen. This is harder than it sounds, so feel free to discuss it with us beforehand, but applications that does not say much more than "I will port Go" without touching the "how" will be promply refused.
+
+**Required Skills:** Go internals, C, C++.
+
+**Difficulty Level:** Very Hard.
+### Xen PVH mode
 
 Currently, OSv’s Xen support is restricted to HVM guests, which means hardware virtualization extensions are needed. However, that is not Xen's main mode of operation. The student tackling this project will need to implement all the relevant hypercalls that will enable OSv to boot on top of Xen, and also make sure his implementation is efficient
-Difficulty: Medium
 
+**Skills Required:** Xen PV / PVH protocol, C++, general paravirtualization techniques
+
+**Difficulty:** Hard.
 
 ### Unmodified ELF binary support
 
@@ -49,6 +65,9 @@ novm is a new legacy-free, type 2 hypervisor for Linux, using KVM. novm exposes 
 
 https://github.com/google/novm
 
+**Required Skills:** Low-level virtualization, x86, C++
+
+**Difficulty Level:** Hard.
 
 ### Hyper-V support
 
@@ -56,6 +75,11 @@ Hyper-V is a VMM provided from Microsoft. It’s requires non-standard para-virt
 VSCs are communicate through VMBus, which is similar to Xen’s XenBus.
 Hyper-V Architecture details are here: https://msdn.microsoft.com/en-us/library/cc768520%28v=bts.10%29.aspx
 
+Note that Open Source Hyper-V drivers already exists for other Operating Systems, and can be used as a basis. In particular, the BSD drivers are license compatible and could be used as a starting point.
+
+**Required Skills:** Device Drivers, the Hyper-V protocol, C++
+
+**Difficulty Level:** Easy.
 
 ### Python support
 
@@ -63,18 +87,34 @@ OSv is implementing the POSIX API layer on a need-to-do basis. The first task of
 
 ### Kernel build configuration / modular kernel features 
 
-Currently OSv kernel is always statically linked with all kernels, all features even some of them are actually never used (ex: vmware drivers never used on kvm).
-We need kernel build configuration system to customize build for each VM image.
+Currently, The OSv kernel is always statically linked with all features even if some of them are actually never used (ex: vmware drivers never used on kvm).
+
+We would like a kernel build configuration system to customize build for each VM image.
+
 The target of customization is not just select drivers, we need to enable/disable network stack and ZFS, select VM image format, enable/disable REST server and CLI, specify application name, specify command line(optional).
-We can refer Linux kernel’s building system (we don’t have to implement menuconfig but it’s good to refer its config file), but cannot port their code since it should GPL licensed.
+
+Bonus points, would include runtime disabling of code. For example, an image that is built for all hypervisors can dispose of the memory it uses for Xen support once it detects it booted on VMware.
+
+We can refer to Linux kernel’s building system (we don’t have to implement menuconfig but it’s good to refer its config file), but cannot port their code since it should GPL licensed.
+
+**Required Skills:** C++, some script language (if build-time configuration), ELF format (if runtime configuration)
+**Difficulty Level:** Easy
 
 ### Multiqueue support on virtio-net
 
 Currently we only supported single queue virtio-net, implement multiqueue support on it and optimize network stack for multiqueue devices.
 
+**Required Skills:** C++, virtio protocol
+
+**Difficulty Level:** Easy to Medium
+
 ### SR-IOV NIC support
 
 Implement SR-IOV Virtual Function driver on OSv. ixgbevf is good choice since it’s most common.
+
+**Required Skills:** C++, SR-IOV, device drivers.
+
+**Difficulty Level:** Easy to Medium
 
 ## Seastar framework projects
 
