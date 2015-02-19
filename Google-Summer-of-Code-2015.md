@@ -14,13 +14,13 @@ For seastar-specific questions, you may be better served at seastar-dev@googlegr
 
 To be accepted, an application will have to be detailed, and convince us that:
 
-1. You are qualified enough to accomplish the project
-2. Your implementation plan is feasible. Saying, for instance "I intend to implement a 9p driver for OSv", without saying *how* you plan to do it, and which steps are involved in doing so (even on a high level), is guaranteed to get your application rejected.
+  1. You are qualified enough to accomplish the project
+  2. Your implementation plan is feasible. Saying, for instance "I intend to implement a 9p driver for OSv", without saying *how* you plan to do it, and which steps are involved in doing so (even on a high level), is guaranteed to get your application rejected.
 
 
 We are providing you below with some example ideas, but they are by no means extensive. You are welcome and encouraged to come up with your own ideas. In that case, however, we expect you to tell us, in addition to the items above:
 
-3. Why is my idea relevant for OSv/Seastar ?
+  3. Why is my idea relevant for OSv/Seastar ?
 
 ## Core OSv projects
 
