@@ -2,12 +2,33 @@
 
 For this year, we will be accepting applications for both OSv itself, and Seastar, our newly released framework for writing asynchronous and non-blocking applications. If you want to know more about Seastar, take a look at [seastar's website](http://www.seastar-project.org/). Note that for development simplicity, much of seastar's functionality is available on Linux. If you select a Seastar project, chances are you can code most of your project without using OSv at all. You will, however, be required to demonstrate your final deliverable running on OSv.
 
+### How to reach us
+
+Feel free to discuss any aspect of your idea with us, as early as you like.
+
+osv-dev@googlegroups.com
+
+For seastar-specific questions, you may be better served at seastar-dev@googlegroups.com
+
+### Applications we will accept
+
+To be accepted, an application will have to be detailed, and convince us that:
+
+1. You are qualified enough to accomplish the project
+2. Your implementation plan is feasible. Saying, for instance "I intend to implement a 9p driver for OSv", without saying *how* you plan to do it, and which steps are involved in doing so (even on a high level), is guaranteed to get your application rejected.
+
+
+We are providing you below with some example ideas, but they are by no means extensive. You are welcome and encouraged to come up with your own ideas. In that case, however, we expect you to tell us, in addition to the items above:
+
+3. Why is my idea relevant for OSv/Seastar ?
 
 ## Core OSv projects
 
 ### 9p support
 
-(Details needed -- something like this https://www.usenix.org/legacy/events/usenix05/tech/freenix/full_papers/hensbergen/hensbergen_html/index.html for OSv?)
+Implement a 9p driver that would allow the host filesystem to be exposed within an OSv guest, allowing one to boot without an in-guest filesystem. That would allow us to simplify our deployments for local users, and speed up the boot process even further.
+
+Details of a similar application for Linux can be found [here]( https://www.usenix.org/legacy/events/usenix05/tech/freenix/full_papers/hensbergen/hensbergen_html/index.html)
 
 **Skills Required:** 9p protocol, C++
 
@@ -26,6 +47,7 @@ Applicants interested in working on this project are required to have a very det
 **Required Skills:** Go internals, C, C++.
 
 **Difficulty Level:** Very Hard.
+
 ### Xen PVH mode
 
 Currently, OSv’s Xen support is restricted to HVM guests, which means hardware virtualization extensions are needed. However, that is not Xen's main mode of operation. The student tackling this project will need to implement all the relevant hypercalls that will enable OSv to boot on top of Xen, and also make sure his implementation is efficient
@@ -67,7 +89,7 @@ https://github.com/google/novm
 
 **Required Skills:** Low-level virtualization, x86, C++
 
-**Difficulty Level:** Hard.
+**Difficulty:** Hard.
 
 ### Hyper-V support
 
@@ -79,7 +101,7 @@ Note that Open Source Hyper-V drivers already exists for other Operating Systems
 
 **Required Skills:** Device Drivers, the Hyper-V protocol, C++
 
-**Difficulty Level:** Easy.
+**Difficulty:** Easy.
 
 ### Python support
 
@@ -98,7 +120,7 @@ Bonus points, would include runtime disabling of code. For example, an image tha
 We can refer to Linux kernel’s building system (we don’t have to implement menuconfig but it’s good to refer its config file), but cannot port their code since it should GPL licensed.
 
 **Required Skills:** C++, some script language (if build-time configuration), ELF format (if runtime configuration)
-**Difficulty Level:** Easy
+**Difficulty:** Easy
 
 ### Multiqueue support on virtio-net
 
@@ -106,7 +128,7 @@ Currently we only supported single queue virtio-net, implement multiqueue suppor
 
 **Required Skills:** C++, virtio protocol
 
-**Difficulty Level:** Easy to Medium
+**Difficulty:** Easy to Medium
 
 ### SR-IOV NIC support
 
@@ -114,7 +136,7 @@ Implement SR-IOV Virtual Function driver on OSv. ixgbevf is good choice since it
 
 **Required Skills:** C++, SR-IOV, device drivers.
 
-**Difficulty Level:** Easy to Medium
+**Difficulty:** Easy to Medium
 
 ## Seastar framework projects
 
@@ -129,16 +151,24 @@ Currently the Seastar networking stack supports IPv4 only.  The project will ext
 **Difficulty:** Medium
 
 ### Multi-homing support
-Add support for multiple NICs in the same seastar application, including routing.
+
+Seastar relies on a heavily distributed, shared nothing architecture. However, since there is only one NIC in a regular system, that creates a point of contention. If multi-queue NICs are involved, this is not an issue. But we can't always rely on the presence of multi-queue.
+
+For the general case, one could add support for multiple NICs in the same seastar application. The tricky part of that, is that since the client application is not aware of the existance of all the NICs, routing and forwarding techniques have to applied so that this happens transparently.
+
+**Required skills:** networking, device drivers, C++14
+
+**Difficulty:** Medium
 
 ### NVMe driver
+
 Non Volatile Memory Express (NVMe) is a new storage technology for accessing high performance solid-state drives (SSDs). NVMe features include strong support for kernel bypass technologies and excellent multi-core support.
 
 Seastar is a user-space server application framework that achieves high performance via a share-nothing SMP model and using kernel bypass for I/O.
 
-As such, the two technologies are well suited for each other. The student will develop an NVMe driver for seastar and measure its performance on cloudius-provided hardware.
+As such, the two technologies are well suited for each other. The student will develop an NVMe driver for seastar, which can be done via QEMU emulation. Also, measure its performance on hardware that we will provide (remotely).
 
-**Required skills:** device drivers, C++14.
+**Required skills:** NVMe, device drivers, C++14.
 
 **Difficulty:** Medium
 
