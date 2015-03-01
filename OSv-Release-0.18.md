@@ -3,6 +3,7 @@ Please note this is **not** the Beta release, which is only  available via [regi
 
 Release 0.18 is focused on bug fixes.
 Two noteworthy additions:
+
 1. Added support for applications using the AVX instruction set for 256-bit SIMD (vectorized) operations. One example of such application is DPDK.
 2. Support shared libraries which use initial-exec TLS (e.g., compiled with -ftls-model=initial-exec).
 
