@@ -1,3 +1,5 @@
+For the later Seastar Base Memcached go [here](https://github.com/cloudius-systems/seastar/wiki/Running-Seastar-Memcached)
+
 [Memcached](http://memcached.org/) is a popular in-memory key-value store. It is used by many high-profile Web-sites to cache results of database queries and prepared page sections, to significantly boost these sites' performance.
 
 An unmodified memcached on OSv was able to handle about 20% more requests per second than the same memcached version on Linux.  A modified memcached, designed to use OSv-specific network APIs, had nearly four times the throughput.
