@@ -13,7 +13,7 @@ Building a more application specific API is now easier, contributions are welcom
 ## Get the new release
 Images of the new release are available at [osv.io/downloads](http://osv.io/downloads) and using capstan search
 
-EC2 community AMI are available [here](https://github.com/cloudius-systems/osv/wiki/Latest-EC2-AMI-list)
+EC2 community AMI are available [here](https://github.com/cloudius-systems/osv/wiki/OSv-v0.17-AMI-list)
 
 ## Full List of contributions
 ```
