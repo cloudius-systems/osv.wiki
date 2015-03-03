@@ -6,32 +6,23 @@ mainline contains AArch64 support for the loader image (loader.img), which means
 
 Only one CPU is bootable, and there are some limitations, mostly in the libc support but also elsewhere, and you can read the details below.
 
-The latest AArch64 work is available in the aarch64-next branch at:
+Mainline OSv already includes the basic features. New patch queues for AArch64 end up into the "aarch64-next" branch at:
 
 https://github.com/hw-claudio/osv_aarch64 "aarch64-next"
 
 https://github.com/hw-claudio/osv_aarch64/tree/aarch64-next
 
-The AArch64 branch still requires QEMU patches to be useful, until PCI support for ARM reaches upstream QEMU.
-There are two patchsets floating on qemu-devel, both functional and working with this OSv branch.
-One of them is from Alexander Graf, and includes PCI-Express ECAM support, another is from Alvise Rigo, which instead supports standard CAM.
+Beware: aarch64-next is a rebasing branch.
 
-You can find a working QEMU tree which includes all necessary patches at:
+Upstream QEMU (git mainline) is now usable for aarch64, including PCI support, since February 13th, 2015.
 
-https://github.com/hw-claudio/qemu-aarch64-queue "pci-on-machvirt"
-
-https://github.com/hw-claudio/qemu-aarch64-queue/tree/pci-on-machvirt
-
-In order to build the final usr.img there are limitations of the current build system which need to be addressed first.
+While the loader.img can be built, including adding own programs to the bootfs image, build of the usr.img is not possible yet, due to issues in the current build system.
 
 Most of the problems are due to the build step which requires to run an OSv VM in order to build the OSv with the ZFS file system, but there other major issues,
-
-including the framework loosely defined by the python scripts in scripts/ ,
-which contain functionality which is used both as part of the build (and thus meant for the build host), and as part of the runtime (and thus meant for the target).
-The framework therefore ends up being x86-specific and cross-compilation unfriendly.
+including the framework loosely defined by the python scripts in scripts/
+and the general lack of cross-compilability in everything beyond the kernel proper.
 
 To address these challenges, a user-space ZFS image creation tool is being worked on, which will enable building the ZFS-based image without running OSv,
-
 and then the scripts should be reworked (or avoided as much as possible) for the usr.img creation.
 
 For development purposes, you can find a pre-built tentative usr.img image to use for virtio-blk and ZFS mounting tests at:
