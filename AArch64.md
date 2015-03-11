@@ -57,7 +57,7 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **backtrace**: basic functionality now available.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **power**: currently stubbed, depends on the **ACPI** and **PSCI** work.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **power**: currently stubbed, depends on the **ACPI** and **PSCI** work.
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
 
