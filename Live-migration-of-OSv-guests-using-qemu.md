@@ -159,7 +159,7 @@ Preparation (all the paths are relative to the root of the OSv install directory
 
     * in terminal #1 start again qemu in stand-by mode:
 
-        scripts/run.py -p kvm -c 1 -m 100 -n -b osvbr0 --mac 52:54:30:30:30:30 --novnc --nogdb --pass-args ' -incoming tcp:0:4444'
+            scripts/run.py -p kvm -c 1 -m 100 -n -b osvbr0 --mac 52:54:30:30:30:30 --novnc --nogdb --pass-args ' -incoming tcp:0:4444'
 
     * in terminal #3 (which after the previous step is now the active instance), go to the '(qemu)' prompt (by typing ^A c) and enter the migrate command:
 
@@ -174,7 +174,7 @@ Enjoy!
 
 References:
 
-    * KVM Migration - http://www.linux-kvm.org/page/Migration
+* KVM Migration - http://www.linux-kvm.org/page/Migration
 
 
 
