@@ -1,6 +1,7 @@
-Intra host (same host) case
+### Intra host (same host)
 
 Ingredients:
+
 - 1 Linux host (Ubuntu 14.10 in my case; Fedora should work too)
 - 1 virtual bridge (osvbr0; see below) running DHCP
 - 2 instances of qemu (one active and one stand-by, that we'll be migrating to) attached to the virtual bridge
@@ -154,4 +155,28 @@ Preparation (all the paths are relative to the root of the OSv install directory
 
       at the '(qemu)' prompt
 
-9. (optional) 
+9. (optional) you can play live migration ping pong and further migrate this OSv instance to another instance of qemu.
+
+    * in terminal #1 start again qemu in stand-by mode:
+
+        scripts/run.py -p kvm -c 1 -m 100 -n -b osvbr0 --mac 52:54:30:30:30:30 --novnc --nogdb --pass-args ' -incoming tcp:0:4444'
+
+    * in terminal #3 (which after the previous step is now the active instance), go to the '(qemu)' prompt (by typing ^A c) and enter the migrate command:
+
+            migrate "tcp:127.0.0.1:4444"
+
+    * and then terminate that qemu instance with the command 'quit' (or ^A x)
+
+    * the cli command (in terminal #2) should still continue running; at any moment you can also validate which one is the active instance by typing return in that terminal and you should see the standard '/#' prompt where you can type cli commands. You'll also see that if you terminate the active instance (with ^A x, for instance) the time/sequence progression in the cli will stop immediately.
+
+
+Enjoy!
+
+References:
+
+    * KVM Migration - http://www.linux-kvm.org/page/Migration
+
+
+
+### Coming soon - Inter host (different host)
+
