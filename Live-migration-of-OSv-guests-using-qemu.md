@@ -104,5 +104,54 @@ Preparation (all the paths are relative to the root of the OSv install directory
         
         return cmd
 
+2. Build the standard OSv image as usual; at the same time also build the API cli:
 
-gjhh
+        make
+        cd modules/cli && make
+        cd -
+
+3. As 'root' (or using 'sudo'), set up (and check) the virtual bridge as follows (network, IP addresses and MAC addresses are arbitrary; if you change them, make sure you change them consistently in all the steps below):
+
+        brctl addbr osvbr0
+        ip addr add dev osvbr0 192.168.123.1/24
+        ip link set up dev osvbr0
+        ip addr show osvbr0
+        ip route show 192.168.123.0/24
+
+4. As 'root' (or using 'sudo') start a DHCP server just on the virtual bridge interface serving only IP address (192.168.123.10) to a specific MAC address (52:54:30:30:30:30), which will be the MAC address that qemu will use for the OSV instances:
+
+        /usr/sbin/dnsmasq --bind-interfaces --interface=osvbr0 --listen-address=192.168.123.1 --port=0 --no-resolv --dhcp-range=192.168.123.100,192.168.123.254 --dhcp-host=52:54:30:30:30:30,192.168.123.10,infinite
+
+5. In one terminal (terminal #1) start the first instance of qemu (the active one):
+
+        scripts/run.py -p kvm -c 1 -m 100 -n -b osvbr0 --mac 52:54:30:30:30:30 --novnc --nogdb
+
+    (if everything is right, you should see that instance receive the IP address 192.168.123.10)
+
+6. In another terminal (terminal #2) start the 'loop' script using the cli:
+
+        cd modules/cli && ./cli --api=http://192.168.123.10:8000 -- loop -p 1
+
+    (if everything is right, you should see a line every second with the current time, a counter that starts from 1 and keeps increasing, the number of seconds returned by 'socket.gettime()', and the delta between two successive values)
+
+7. In yet another terminal (terminal #3) start the second instance of qemu (the stand-by one) - please note that the space before ' -incoming' in this command is not a typo; the command will fail without that space due to the way Python argparse interprets its arguments:
+
+        scripts/run.py -p kvm -c 1 -m 100 -n -b osvbr0 --mac 52:54:30:30:30:30 --novnc --nogdb --pass-args ' -incoming tcp:0:4444'
+
+    (nothing should happen here since this instance is currently in stand-by mode)
+
+8. (Finally!) migrate the qemu active instance to the stand-by as follows:
+
+    * in terminal #1 type: Control-A c (lowercase c) to be at the qemu command prompt (you should see the prompt '(qemu)')
+    * at the '(qemu)' prompt type the actual migration command:
+
+            migrate "tcp:127.0.0.1:4444"
+
+    * within a second or so, the migration will complete; the cli terminal should continue running without interruption; you may see an abrupt change in the timestamp value, but the value returned by 'socket.gettime()' and the counter by one should work as expected, showing that the OSv guest state is correctly preserved during this live migration.
+    * you can terminate the no longer used qemu instance (the one in terminal #1) by typing the command:
+
+            quit
+
+      at the '(qemu)' prompt
+
+9. (optional) 
