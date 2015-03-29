@@ -107,7 +107,7 @@ Preparation (all the paths are relative to the root of the OSv install directory
 
 2. Build the standard OSv image as usual; at the same time also build the API cli:
 
-        make
+        make cli
         cd modules/cli && make
         cd -
 
@@ -182,5 +182,71 @@ References:
 
 
 
-### Coming soon - Inter host (different host)
+### Inter host (different host)
+
+This part assumes you are already familiar with the inter host (same host) case, since it borrows many of the concepts and setups from that simpler scenario.
+
+I used two qemu virtual machines for this case, since I only have my computer; it should work also using Vagrant or with two different physical servers.
+
+
+Ingredients:
+
+- 1 Linux host (Ubuntu 14.10 in my case; Fedora should work too)
+- 2 virtual machines to simulate the two hosts used for the qemu OSv migration (two Fedora server 21 instances run under qemu in my case - see below)
+- 1 virtual bridge to run commands (via ssh) on the two VMs above - for this purpose I used the standard 'virbr0' that comes with the 'libvirt' package
+- 1 virtual bridge (osvbr0; see below) running DHCP
+- 2 instances of qemu (one active and one stand-by, each of them running on one of the VMs that act as the hosts to migrate from and to) attached to the 'osvbr0' virtual bridge
+- 1 API client that connects to the active qemu instance via the 'osvbr0' virtual bridge
+
+Diagrams:
+
+Please note that to make the diagrams not too complicated, I don't show below the 'virbr0' bridge used to send commands to the two Fedora 21 VMs, and the additional Ethernet interface that is used on the two VMs to connect to the 'osvbr0' bridge on the Ubuntu host.
+
+
+    +--------------------------------------------------------------+
+    |                                                              |
+    |   +---------------------+        +-----------------------+   |
+    |   | Fedora 21 Server    |        | Fedora 21 Server      |   |
+    |   | hostA               |        | hostB                 |   |
+    |   |       +----------+  |  -->   |       +------------+  |   |
+    |   |       |   OSv1   |  |        |       |   OSv2     |  |   |
+    |   |       |(runs cli)|  |        |       |(stdby/4444)|  |   |
+    |   |       +----------+  |        |       +------------+  |   |
+    |   +----------  |  ------+        +----------  |  --------+   |
+    |                | 192.168.123.10               |              |
+    |                |                              |              |
+    |   +------------------------------------------------------+   |   before
+    |   |          osvbridge - 192.168.123.0/24                |   |   migration
+    |   +------------------------------------------------------+   |
+    |                         |                                    |
+    |                         | 192.168.123.1                      |
+    |               +-----------------------+                      |
+    |               |     API client        |                      |
+    |               +-----------------------+                      |
+    | Ubuntu 14.10 (fvbrick)                                       |
+    +--------------------------------------------------------------+
+
+
+    +--------------------------------------------------------------+
+    |                                                              |
+    |   +---------------------+        +-----------------------+   |
+    |   | Fedora 21 Server    |        | Fedora 21 Server      |   |
+    |   | hostA               |        | hostB                 |   |
+    |   |       +----------+  |        |       +------------+  |   |
+    |   |       |   OSv1   |  |        |       |   OSv2     |  |   |
+    |   |       |  (idle)  |  |        |       | (runs cli) |  |   |
+    |   |       +----------+  |        |       +------------+  |   |
+    |   +----------  |  ------+        +----------  |  --------+   |
+    |                |                              | 192.168.123.10
+    |                |                              |              |
+    |   +------------------------------------------------------+   |   after 
+    |   |          osvbridge - 192.168.123.0/24                |   |   migration
+    |   +------------------------------------------------------+   |
+    |                         |                                    |
+    |                         | 192.168.123.1                      |
+    |               +-----------------------+                      |
+    |               |     API client        |                      |
+    |               +-----------------------+                      |
+    | Ubuntu 14.10 (fvbrick)                                       |
+    +--------------------------------------------------------------+
 
