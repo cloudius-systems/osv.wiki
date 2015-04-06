@@ -1,5 +1,4 @@
 We are pleased to announce the release of OSv 0.19 Release.
-Please note this is **not** the Beta release, which is only  available via [registration](osv.io/beta-registration)
 
 Release 0.19 is focused on enabling applications, refactoring and bug fixes
 
