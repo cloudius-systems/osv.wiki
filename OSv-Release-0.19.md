@@ -1,4 +1,4 @@
-We are pleased to announce the release of OSv 0.19 Release.
+We are pleased to announce OSv 0.19 Release.
 
 Release 0.19 is focused on enabling applications, refactoring and bug fixes
 
