@@ -8,8 +8,8 @@ Noteworthy (and cool!) application additions (in and out of the Cloudius reposit
 * [Go-lang example ](https://github.com/cloudius-systems/osv-apps/tree/master/gccgo-example)
 * [Kafaka example]( https://github.com/cloudius-systems/osv-apps/tree/master/apache-kafka)
 * [Spark example]( https://github.com/cloudius-systems/osv-apps/tree/master/apache-spark)
-* [Zookeeper]( example https://github.com/cloudius-systems/osv-apps/tree/master/apache-zookeeper)
-* [DPDK]( example https://github.com/cloudius-systems/osv-apps/tree/master/dpdk-example)
+* [Zookeeper example]( https://github.com/cloudius-systems/osv-apps/tree/master/apache-zookeeper)
+* [DPDK example](https://github.com/cloudius-systems/osv-apps/tree/master/dpdk-example)
 
 Build system was refactored to achieve the following: 
 * Simplify the Makefile
