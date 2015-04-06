@@ -2,7 +2,7 @@ We are pleased to announce the release of OSv 0.19 Release.
 
 Release 0.19 is focused on enabling applications, refactoring and bug fixes
 
-Noteworthy (and cool!) application additions (in and out of the Cloudius repositories)
+Noteworthy (and cool!) application additions (in and out of Cloudius repositories)
 * [CloudRouter ](https://cloudrouter.atlassian.net/wiki/display/CPD/Running+CloudRouter+OSv+Images)
 * [Go-lang example ](https://github.com/cloudius-systems/osv-apps/tree/master/gccgo-example)
 * [Kafaka example]( https://github.com/cloudius-systems/osv-apps/tree/master/apache-kafka)
