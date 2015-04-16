@@ -1,4 +1,4 @@
-The easiest way to Port a Java application to OSv is using [Capstan](https://github.com/cloudius-systems/capstan).
+The easiest way to Port a nodejs application to OSv is using [Capstan](https://github.com/cloudius-systems/capstan).
 
 You can use following [example](https://github.com/cloudius-systems/osv-apps/tree/master/node-socketio-example) as a starting point.
 
