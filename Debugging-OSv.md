@@ -26,11 +26,11 @@ The fact that we allow all debugging techniques to also work on release builds w
 
 Note that the debug and release builds do _not_ differ in their inclusion or exclusion of debugging symbols (i.e., “debug” doesn’t correspond to gcc’s “-g” option). For both our build types, two binaries are produced - **loader.elf** which contains OSV compiled with full debugging information (line number information, local variable names, etc.), and **loader-stripped.elf** which is stripped from all this debugging information. The OSV image contains the stripped version, but the non-stripped version is used (as explained below) for debugging.
 
-To choose build mode, pass the “mode=debug” or “mode=release” option to “make”. Release mode is the default, so “mode=release” can simply be omitted. For example, to clean the debug build, compile it, and finally run it, use:
+To choose build mode, pass the “mode=debug” or “mode=release” option to “make” or "scripts/build". Release mode is the default, so “mode=release” can simply be omitted. For example, to clean the debug build, compile it, and finally run it, use:
 
 ```sh
-make clean mode=debug
-make -j4 mode=debug
+scripts/build clean mode=debug
+scripts/build -j4 mode=debug
 scripts/run.py -d           # “-d” runs the debug build
 ```
 
