@@ -140,6 +140,8 @@ The vcpu marked with the asterisk (*) is the _current_ one, and commands such as
 #0  0x0000200000287c97 in ?? ()
 </pre>
 
+(for some mysterious reason, one needs to use the `info threads` command at least once before being able to switch threads with the `thread` command).
+
 The fact that our gdb support works with the unit of cpus, not OSV threads, makes it convenient to debug OSV itself, but less convenient to debug application code running inside OSV. 
 Particularly problematic is _single stepping_ support which isn’t currently supported well: The problem is that when you try to look at a single OSV thread (see the next section), a single-step operation (“s” or “n”) makes one step inside the _vcpu_, not the osv _thread_, and this step might include switching to a different thread. One way to work around this problem is to compile OSV with preemption disabled (not recommended, but can be a convenient trick in some debugging situations). A better approach would have been to include a gdb stub into OSV itself, to allow gdb to see OSV threads directly and single-step them. We’ve made some progress in implementing such a stub, but it isn’t ready for prime-time yet.
 
