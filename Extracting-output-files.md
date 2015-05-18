@@ -37,3 +37,15 @@ $ curl 'http://localhost:8000/file/etc/hosts?op=GET'
 This is indeed the content of the /etc/hosts file :smile:
 
 Note how the URL has `localhost:8000` (which, as explained above, is forwarded to port 80 on the guest), then `/file` (a file operation), then the desired file name `/etc/hosts` and finally the operation `?op=GET` (get the file).
+
+In the example above, we ran **both** the desired application and httpserver at the same time. In some situations, it is desireable to run them separately - i.e., first run __only__ the application, which will generate some output and exit, and then run OSv again this time with only the http server. We can do this as follows:
+
+```
+scripts/build image=memcached,httpserver.none
+scripts/run.py   # run only the application (memcached)
+...
+# after the previous run.py is done
+scripts/run.py --api -e /libhttpserver.so
+```
+
+The `httpserver.none` in the image name adds the httpserver application to the image, without running anything by default. The `-e /libhttpserver.so` option to `run.py` tells it to run the http server program instead of the default application (memcached).
