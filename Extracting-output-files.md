@@ -34,4 +34,6 @@ $ curl 'http://localhost:8000/file/etc/hosts?op=GET'
 127.0.0.1 localhost osv.local
 ```
 
+This is indeed the content of the /etc/hosts file :smile:
+
 Note how the URL has `localhost:8000` (which, as explained above, is forwarded to port 80 on the guest), then `/file` (a file operation), then the desired file name `/etc/hosts` and finally the operation `?op=GET` (get the file).
