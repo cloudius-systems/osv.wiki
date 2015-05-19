@@ -36,7 +36,7 @@ OSv provides two management tools that utilize OSv Rest API:
 
 
 You can secure remote management of an instance by: [configuring SSL via cloud init](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#in-the-cloud).
-* Connecting to a secured OSv instance Dashbarod requires additional [browser configuration](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#configuring-client-side)
+* Connecting to a secured OSv instance Dashboardd requires additional [browser configuration](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#configuring-client-side)
 * Connecting to a secured OSv via CLI over HTTPS requires additional [params](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-(CLI)#connecting-to-osv-using-host-cli-over-https)
    
 
