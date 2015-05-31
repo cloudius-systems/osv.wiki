@@ -182,7 +182,7 @@ will be started in parallel with the run configuration assigned to 'httpserver` 
 Currently images may only be built as part of osv.git make process. To build an image using image configuration named `myimage` run:
 
 ```sh
-make image=myimage
+scripts/build image=myimage
 ```
 
 The build system will read image definition from `images/myimage.py`. If no `image=` parameter is specified the image named `default` is used.
@@ -191,7 +191,7 @@ If there is no image of the requested name the build system will assume it is a 
 You can install many modules directly by separating them with `,` like this:
 
 ```sh
-make image=tomcat,mgmt
+scripts/build image=tomcat,mgmt
 ```
 
 By default this will also use `default` attribute of each module to append a run configuration to `run` list, if such attributes exist. What is on the run list is started in parallel.
@@ -199,5 +199,5 @@ By default this will also use `default` attribute of each module to append a run
 You can also reference run configurations directly using `.`:
 
 ```sh
-make image=tomcat,mgmt.shell,mgmt.httpserver
+scripts/build image=tomcat,mgmt.shell,mgmt.httpserver
 ```
