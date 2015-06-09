@@ -49,7 +49,7 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp, ucontext and architecture signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **musl**: also related to the preceeding point, as libc is implemented partly with musl, partly with own code for the OSv-specific parts. We need a true full AArch64 port for musl. There have been two attempts already, but nothing has landed in mainline musl yet. This would need to target latest musl, as currently used musl version does not include support for the needed ld128 floating point representation. Integrating latest musl needs work due to interface changes, for both x64 and AArch64.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **musl**: also related to the preceeding point, as libc is implemented partly with musl, partly with own code for the OSv-specific parts. AArch64 support for musl has now landed in mainline musl, so all that it takes now is to update OSv to use the latest version of mainline musl and do the necessary glue code for AArch64.
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is currently based on device trees, with fallback defaults for the mach-virt platform. For the long term we **Need: ACPI from QEMU**. This is slowly progressing thanks to the efforts of Shannon Zhao (from Huawei) and Red Hat, but it will still take quite some time before it lands in mainline.
 
