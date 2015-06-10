@@ -2,13 +2,13 @@
 
 ant/maven needs to be installed after installing JDK7, otherwise apt will install older JDK.  
 ```
-su -c "apt-get update"
-su -c "apt-get install build-essential libboost-all-dev autoconf libtool openjdk-7-jdk python-dpkt tcpdump autogen pkg-config libglib2.0-dev libncurses-dev git curl"
-su -c "apt-get install ant maven libmaven-shade-plugin-java"
+sudo apt-get update
+sudo apt-get install build-essential libboost-all-dev autoconf libtool openjdk-7-jdk python-dpkt tcpdump autogen pkg-config libglib2.0-dev libncurses-dev git curl
+sudo apt-get install ant maven libmaven-shade-plugin-java
 ```
 2) Enable kernel modules.
 ```
-su -c "vi /etc/modules"
+sudo vi /etc/modules
 ```
 Add following lines on the end of the file:
 ```
@@ -17,7 +17,7 @@ vhost-net
 ```
 3) Add bridge for OSv instance.
 ```
-su -c "vi /etc/network/interfaces"
+sudo vi /etc/network/interfaces
 ```
 Delete eth0 lines, then add following lines on the end of the file:
 ```
@@ -29,7 +29,7 @@ iface br0 inet dhcp
 
 4) Reboot the machine
 ```
-reboot
+sudo reboot
 ```
 5) Install gcc-4.8.3 from source.
 ```
@@ -41,7 +41,7 @@ mkdir build
 cd build
 ../configure --disable-multilib --program-suffix=-4.8.3 --enable-stage1-languages=c,c++ --enable-languages=c,c++ --disable-isl-version-check
 make
-su -c "make install"
+sudo make install
 ```
 
 6) Install qemu-2.0.2 from source.
@@ -51,7 +51,7 @@ tar -xvpf qemu-2.0.2.tar.bz2
 cd qemu-2.0.2/
 ./configure --target-list=x86_64-softmmu
 make
-su -c "make install"
+sudo make install
 ```
 
 7) Install gdb-7.8 from source.
@@ -63,7 +63,7 @@ mkdir build
 cd build
 ../configure
 make
-su -c "make install"
+sudo make install
 ```
 
 8) Checkout OSv from github
