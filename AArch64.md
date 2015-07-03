@@ -2,11 +2,19 @@ The AArch64 Port of OSv is ongoing, initially targeting the QEMU [Mach-virt](htt
 
 ## Functional Status
 
-mainline contains AArch64 support for the loader image (loader.img), which means it is possible to embed simple programs inside the loader itself. Manual modification of the bootfs.manifest.skeleton is necessary for non-tools (tools/ are added automatically).
+mainline contains AArch64 support for the loader image (loader.img), which means it is possible to embed programs inside the loader itself. Manual modification of the bootfs.manifest.skeleton is necessary.
 
-Only one CPU is bootable, and there are some limitations, mostly in the libc support but also elsewhere, and you can read the details below.
+SMP is supported, but the SMP work for AArch64 has exposed a bug in the virtual counter in QEMU/kvm which still needs solving. In the meantime, you need to apply the following workaround for kvm:
 
-Mainline OSv already includes the basic features. New patch queues for AArch64 end up into the "aarch64-next" branch at:
+"[RFC PATCH] KVM: arm/arm64: Don't let userspace update CNTVOFF once guest is running"
+
+[https://lists.cs.columbia.edu/pipermail/kvmarm/2015-June/015198.html](https://lists.cs.columbia.edu/pipermail/kvmarm/2015-June/015198.html)
+
+There are some limitations, mostly in the libc support; you can read the details below.
+
+Mainline OSv already includes all the features, so there is no need to look at special branches.
+
+Experimental work-in-progress can sometimes be found here:
 
 https://github.com/hw-claudio/osv_aarch64 "aarch64-next"
 
@@ -22,8 +30,7 @@ Most of the problems are due to the build step which requires to run an OSv VM i
 including the framework loosely defined by the python scripts in scripts/
 and the general lack of cross-compilability in everything beyond the kernel proper.
 
-To address these challenges, a user-space ZFS image creation tool is being worked on, which will enable building the ZFS-based image without running OSv,
-and then the scripts should be reworked (or avoided as much as possible) for the usr.img creation.
+To address these challenges, a user-space ZFS image creation tool has been sketched to enable building the ZFS-based image without running OSv, and then the scripts should be reworked (or avoided as much as possible) for the usr.img creation.
 
 For development purposes, you can find a pre-built tentative usr.img image to use for virtio-blk and ZFS mounting tests at:
 
@@ -33,9 +40,9 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ## Component Status
 
-![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass (loader.img) mostly works through cross-compilation, but there are **issues** to proceed any further as mentioned. Work is ongoing on the ZFS part of the picture.
+![* ](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **build system**: the first pass (loader.img) mostly works through cross-compilation, but there are **issues** to proceed any further as mentioned.
 
-![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **qemu-system-aarch64 tcg software system emulation**: currently the AArch64 image runs on the Foundation Model but also successfully on the QEMU tcg software system emulation. This will require some changes in the near future as/if QEMU starts supporting EL2/EL3 and starts the machine by default at that exception level. The changes will involve mostly setting up some registers and then dropping to EL1.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **qemu-system-aarch64 tcg software system emulation**: currently the AArch64 image runs on the Foundation Model but also successfully on the QEMU tcg software system emulation.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **tests with available hardware (development boards)**: preliminary tests with the hardware currently available has been done, in particular with the APM X-Gene Mustang board.
 
@@ -43,15 +50,15 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **devices support**: support for PCI is available, as well as virtio-rng, virtio-blk and virtio-net. Simple small functional tests have been performed with success.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **smp support**: currently only one CPU can boot. Having multiple cpus boot already requires many dependencies (possibly ACPI/PSCI) and work. Running smp will trigger bugs and missing functionality which will need to be sorted out. Work has been started on this item.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **smp support**: work is now upstream. SMP is implemented via PSCI.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tls support**: currently tls works only for in-kernel tls variables. It is not possible to run external applications (.so ELF files) which make use of tls variables.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **libc**: We need to implement setjmp, longjmp, ucontext and architecture signal code, and also the broken/missing **floating point** support for the libc math functions which depend on floating point representation.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **musl**: also related to the preceeding point, as libc is implemented partly with musl, partly with own code for the OSv-specific parts. AArch64 support for musl has now landed in mainline musl, so all that it takes now is to update OSv to use the latest version of mainline musl and do the necessary glue code for AArch64.
+![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **musl**: also related to the preceeding point, as libc is implemented partly with musl, partly with own code for the OSv-specific parts. AArch64 support for musl has now landed in mainline musl, but the issues with floating point are still there (results of double precision are completely wrong).
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is currently based on device trees, with fallback defaults for the mach-virt platform. For the long term we **Need: ACPI from QEMU**. This is slowly progressing thanks to the efforts of Shannon Zhao (from Huawei) and Red Hat, but it will still take quite some time before it lands in mainline.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **hardware information passing** from the host to the guest is currently based on device trees, with fallback defaults for the mach-virt platform. No ACPI in OSv yet though.
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **ELF64**: initial relocations for get_init() are supported, plus basic relocs necessary to run applications. Additional relocations will be implemented if/when we hit missing ones while enabling more and more applications for AArch64.
 
@@ -59,9 +66,9 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **backtrace**: basic functionality now available.
 
-![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **power**: currently stubbed, depends on the **ACPI** and **PSCI** work.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **power**: implemented via PSCI.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **exception handling**: basic infrastructure there, but need work for sync exceptions to differentiate page_faults from other sync aborts.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **exception handling**: seems to work well.
 
 ![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **MMU**: done, but need to revisit for the sigfault detection speedup feature added to x64 (and stubbed on AArch64). We also need to clean up parameter passing through the MMU code, and remove some code duplication.
 
@@ -71,11 +78,11 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **GIC**: more or less done, v2. Note that we don't support GICv2m or GICv3, so we cannot have MSI or MSI-X at the moment.
 
-![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **Generic Timers**: basic functionality available, needs a patch for the host bootwrapper for the foundation models (CNTFRQ_EL0 needs to be set to the correct value in the Makefile => 100Mhz)
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **Generic Timers**: functionality available.
 
-![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **scheduling**: basic support for task switching available (switch-to-first, switch-to)
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **scheduling**: support for task switching available (switch-to-first, switch-to)
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **signals**: work started.
+![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **signals**: work started, but architecture-generated signals work has not been submitted yet.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **arch trace**: nothing available.
 
@@ -87,7 +94,7 @@ In the usr.img branch, look for a file in the top source directory called "usr.i
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **tests**: some tests build but most don't because of other missing components. No attempt to run any tests beside tst-hello.so.
 
-![*](http://www.finsystems.net/siteimages/BulletPointYellow.png) **string optimizations**: imported from newlib (based on BSD-licensed Linaro patches). This includes memcpy, memset and memcpy_backwards, slightly changed from the original due to different API entry point.
+![*](http://2.bp.blogspot.com/-iLGKRHyd64c/TgX2h8v64rI/AAAAAAAAEik/NLysCeZH9VA/s1600/bullet-point-green-tick.png) **string optimizations**: imported from newlib (based on BSD-licensed Linaro patches). This includes memcpy, memset and memcpy_backwards, slightly changed from the original due to different API entry point.
 
 ![*](http://www.resultsrulesok.com/images/3d%20red%20bullet%20point.jpg) **hypervisor and firmware detection**: not a priority, not implemented.
 
