@@ -23,9 +23,10 @@ Welcome to the OSv wiki!
 * [[Managing your storage]]
 
 ### Releases
-* OSv Release 0.22, launch EC2 [AMI](Latest-EC2-AMI-list)
-* OSv Release 0.21, launch EC2 [AMI](OSv-v0.21-AMI-list)
-* [[OSv Release 0.20|OSv-Release-0.20]], launch EC2 [AMI](OSv-v0.20-AMI-list)
+* OSv Release 0.23, launch EC2 [AMI](Latest-EC2-AMI-list)
+* OSv Release 0.22, launch EC2 [AMI](OSv-v0.22-AMI-list)
+* OSv Release 0.21
+* [[OSv Release 0.20|OSv-Release-0.20]]
 * [[OSv Release 0.19|OSv-Release-0.19]]
 * [[OSv Release 0.18|OSv-Release-0.18]]
 * [[OSv Release 0.17|OSv-Release-0.17]]
