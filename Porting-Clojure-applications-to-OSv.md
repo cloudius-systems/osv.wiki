@@ -1,7 +1,7 @@
 Porting of Clojure application to OSv is very similar to [[Porting Java applications to OSv]].
 Assuming you already have an image with a JDK, you need to
 
-1. Create a Jar including Clojure, your application and any other dependency. The easiest way to do the is using ```lein uberjar```
+1. Create a Jar including Clojure, your application and any other dependency. The easiest way to do this using ```lein uberjar```
 
 2. Upload the Jar and any other require files to OSv. This can be does on:
   * runtime, using the [file API](http://osv.io/api/swagger-ui/dist/index.html#!/file.json/upload_post_2)
