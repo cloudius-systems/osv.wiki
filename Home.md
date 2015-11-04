@@ -25,7 +25,7 @@ Welcome to the OSv wiki!
 ### Releases
 * OSv Release 0.24, launch EC2 [AMI](Latest-EC2-AMI-list)
 * OSv Release 0.23, launch EC2 [AMI](OSv-v0.23-AMI-list)
-* OSv Release 0.22, launch EC2 [AMI](OSv-v0.22-AMI-list)
+* OSv Release 0.22
 * OSv Release 0.21
 * [[OSv Release 0.20|OSv-Release-0.20]]
 * [[OSv Release 0.19|OSv-Release-0.19]]
