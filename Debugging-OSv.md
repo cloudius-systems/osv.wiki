@@ -146,7 +146,7 @@ The fact that our gdb support works with the unit of cpus, not OSV threads, make
 Particularly problematic is _single stepping_ support which isn’t currently supported well: The problem is that when you try to look at a single OSV thread (see the next section), a single-step operation (“s” or “n”) makes one step inside the _vcpu_, not the osv _thread_, and this step might include switching to a different thread. One way to work around this problem is to compile OSV with preemption disabled (not recommended, but can be a convenient trick in some debugging situations). A better approach would have been to include a gdb stub into OSV itself, to allow gdb to see OSV threads directly and single-step them. We’ve made some progress in implementing such a stub, but it isn’t ready for prime-time yet.
 
 ## Debugging aborts
-When OSV detects a fatal condition or unexpected fault, it calls the **abort()** function. This prints a message and hangs the system - with the intention that a developer will attach gdb and look at where the abort() was called, how we got there (the stack trace), the values of various variables at the time, and so on. Afterwards, you can exit Qemu using <Ctrl-a x>.
+When OSV detects a fatal condition or unexpected fault, it calls the **abort()** function. This prints a message and hangs the system - with the intention that a developer will attach gdb and look at where the abort() was called, how we got there (the stack trace), the values of various variables at the time, and so on. Afterwards, you can exit Qemu using Ctrl-a, x.
 
 When the guest has just one vcpu, looking at the cause of the abort() is straightforward. For example:
 <pre>
