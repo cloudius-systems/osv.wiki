@@ -6,32 +6,32 @@ In some workloads, we can discover that one mutex is causing much of this lock c
 
 The text below follows a real example of running "memcached" with UDP, using the image
 ```
-make image=memcached,mgmt.shell
+make image=memcached,httpserver
 ```
 
 For more information, check out [Debugging OSv](Debugging OSv), [Trace analysis using trace.py](Trace analysis using trace.py).
 
 ## Counting mutex locks and waits
 The first step is to verify that we do have a problem with excessive mutex-related context switches, by counting the frequency of context switches, mutex-caused context switches, and mutex use in general.
-One easy way to do this counting is with the "perf stat" command in our shell.
+One easy way to do this counting is with the "scripts/freq.py" tool which connects to a running OSv image via the REST API.
 
-Our image includes both the shell and memcached, so let's just run it:
+Our image includes both the REST API ("httpserver") and memcached, so let's just run it:
 ```
-sudo scripts/run.py -m4G -c1 -Vnv
+sudo scripts/run.py --api -m4G -c1 -V
 ```
-The "-nv" is needed to enable networking for the memcached server. You'll now see output like:
+The "--api" option is needed so that the REST API port in the guess (port 8000) is forwarded to port 8000 on the host, where the "scripts/freq.py" script will be able to connect to it. Alternatively, you can also use the "-nv" options to enable bridged networking for the guest - so that the guest will get an IP address fully visible to the host.
+You'll now see output like:
 ```
-OSv v0.08-63-g7166013
-eth0: 192.168.122.89
+OSv v0.24-78-g43be0b8
+eth0: 192.168.122.15
 Memcached for OSV, based on Memcached 1.4.15
-
-[/]% 
 ```
 
-In the shell prompt, the `perf stat <tracepoints>` command can be used to periodically show the frequency of the given tracepoints. In the following example, we look at the `sched_switch` (number of context switches), `sched_wait` (number of times a thread yielded because it started to wait), `mutex_lock_wait` (number of times such a wait was caused by a mutex::lock()), and `mutex_lock` (the total number of mutex::lock() calls).
+In the shell prompt on the host, the `scripts/perf.py` command can be used to periodically show the frequency of the given tracepoints. In the following example, we look at the `sched_switch` (number of context switches), `sched_wait` (number of times a thread yielded because it started to wait), `mutex_lock_wait` (number of times such a wait was caused by a mutex::lock()), and `mutex_lock` (the total number of mutex::lock() calls).
 
 ```
-[/]% perf stat sched_switch,sched_wait,mutex_lock_wait,mutex_lock
+$ scripts/freq.py 127.0.0.1 sched_switch sched_wait mutex_lock_wait mutex_lock
+Showing number of events per second. Refreshing every 2 seconds
  sched_switch sched_wait mutex_lock_wait mutex_lock
            42         26               0       6443
           157         77               0        366
