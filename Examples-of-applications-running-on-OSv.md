@@ -108,3 +108,10 @@ https://github.com/cloudius-systems/osv-apps/
  * Capstan: no
 
 https://github.com/cloudius-systems/osv-apps/
+
+
+## Neo4J
+ * Included in osv-apps: no
+ * Capstan: yes
+
+https://github.com/novelistik/osv-neo4j/
