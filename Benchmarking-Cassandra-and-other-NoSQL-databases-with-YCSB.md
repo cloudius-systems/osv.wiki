@@ -64,6 +64,16 @@ Each benchmark have two phases:
 1. upload the test data to DB
 2. execute transactions 
 
+* Running Cassandra on Linux
+When installing and running Cassandra on linux, make sure to update 
+*/etc/cassandra/default.conf/cassandra.yaml*
+from 
+```rpc_address: localhost```
+to
+```rpc_address: 0.0.0.0```
+
+without this change Cassandra will not be available from remote.
+
 ### Loading test data 
 ```
 ./bin/ycsb load cassandra-10 -p hosts="192.168.122.89" -P workloads/workloada -s > workloada_load_res.txt
@@ -107,16 +117,6 @@ SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further detail
 You are missing a few jars.
 Download the latest [slf](http://www.slf4j.org/download.html)
 and copy *slf4j-simple-1.7.7.jar* and *slf4j-api-1.7.7.jar* to the ycsb dir
-
-* Running Cassandra on Linux
-When installing and running Cassandra on linux, make sure to update 
-*/etc/cassandra/default.conf/cassandra.yaml*
-from 
-```rpc_address: localhost```
-to
-```rpc_address: 0.0.0.0```
-
-without this change Cassandra will not be available from remote.
 
 ### More resources:
 * Testing [Redis with YCSB](http://robertlehmann.de/img/redis.pdf)
