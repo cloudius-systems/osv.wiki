@@ -17,3 +17,17 @@ Deploy OSv image by ovftool:
 ```
 $ ovftool -ds=<datastore name> build/release/osv.vmx vi://root:password@<ip address>/
 ```
+
+##### Case 3: Because case 2 did not work for me
+Install [VMware OVF Tool](https://my.vmware.com/en/web/vmware/details?downloadGroup=OVFTOOL350&productId=352) before building image.
+
+Build OSv image by following commands from osv source directory:
+```
+$ make clean
+$ scripts/build image=<image name here>
+$ scripts/convert vmdk
+$ scripts/gen-vmx.sh
+$ ovftool build/last/osv.vmx build/last/osv.ova
+```
+Import the "osv.ova" file into VMware ESXi - it will auto start it
+Would really like the ovftool to install it straight onto the ESXi Server, if I get it to work I will update
