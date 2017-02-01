@@ -51,6 +51,12 @@ The loader.py script tells gdb how to connect to the guest (via port 1234), and 
 add-auto-load-safe-path scripts/loader.py
 ```
 
+If your application depends on Golang runtime, please enable auto-loading of GDB convenience functions for Go's runtime structures.
+
+```sh
+add-auto-load-safe-path /usr/local/go/src/runtime/runtime-gdb.py
+```
+
 (this is, of course, something you’ll only need to do once).
 
 To start the debugger, run in the OSV source directory,
