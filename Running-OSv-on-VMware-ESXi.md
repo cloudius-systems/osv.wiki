@@ -31,4 +31,5 @@ $ ovftool build/last/osv.vmx build/last/osv.ova
 ```
 Import the "osv.ova" file into VMware ESXi - it will auto start it
 Would really like the ovftool to install it straight onto the ESXi Server, if I get it to work I will update
+```
 UPDATE: It won't work because I am running free version of VMWare ESXi - not via vCentre.
