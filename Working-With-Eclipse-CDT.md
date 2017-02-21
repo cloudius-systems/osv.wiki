@@ -10,22 +10,17 @@ Download OSv from git, and run "make". It is important to run "make" once before
 
 ## Creating OSv Project
 Under File -> New -> Project, select C/C++ folder and than select "Makefile Project with Existing Code".
-
 Click Next.
 
-Give a project name and select the place where OSv code was downloaded.
-
+Give a project name and select the place where OSv code was downloaded, and select "Linux GCC" as the toolchain.
 You can now click Finish.
 
 ## Configuring OSv project.
+For eclipse to properly parse the OSv source files, it needs to be made aware of the appropriate header file directories (and their order) as we use in OSv's Makefile, and also about some predefined macros we use there.
 
-OSv has some particularities that eclipse do not understand as default, such as:
-* It does have it's own libc/stdc++/libboost implementation
-* Its' a Kernel
-* It's c++11
-* It has a lot of includes paths that preprocessor should be awere of.
+In the past, Eclipse and Gcc did not default to C++11, so this had to be configured explicitly, but with Gcc 6 now defaulting to C++14, we no longer have to configure this explicitly.
 
-Unfortunately there is no magic configuration file that address all of this, so some manual configuration is needed.
+The following instructions need to be updated... Some of it (like the C++11 configuration) is no longer necessary.
 
 ### Configure include paths and defines to OSv
 
