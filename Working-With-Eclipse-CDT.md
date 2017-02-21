@@ -1,21 +1,15 @@
-## Installation
-
-### Fedora
-Eclipse CDT is provided by fedora packages, so simply:
-yum install eclipse-cdt
-
-### Other distribution
-You can always install eclipse CDT following instructions from https://www.eclipse.org/cdt/.
+## Install Eclipse
+Install Eclipse, and its CDT (C Development Tooling), as is recommended on your distribution. E.g., on Fedora, "dnf install eclipse-cdt" is enough.
+If you prefer to install from source, check out the instructions in https://www.eclipse.org/cdt/.
 
 ## Increase heap size
+Eclipse uses a Java virtual machine started with a fixed upper limit on its heap size, defined in /etc/eclipse.ini. The default limit is sometimes not large enough for indexing the OSv project. It's recommended to edit /etc/eclipse.ini (as root) and make sure the "-Xmx" setting is at least 1 GB.
 
-Eclipse uses a Java virtual machine started with a fixed upper limit on its heap size, defined in /etc/eclipse.ini. This limit is often not large enough for indexing the OSv project. It's recommended to edit /etc/eclipse.ini and make sure the "-Xmx" setting is at least 1 GB.
+## Download OSv
+Download OSv from git, and run "make". It is important to run "make" once before editing, because the first time we build OSv generates some header files which are needed for Eclipse to proper parsing of the other source files.
 
-## Creating OSv Project.
-
-After installing eclipse-cdt, you'll need to create OSv project to work with. Eclipse support some built-in project templates, but since we already have OSv downloaded from git, we do not want to have things messed up by eclipse.
-
-So under File -> New -> Project, select C/C++ folder and than select "Makefile Project with Existing Code".
+## Creating OSv Project
+Under File -> New -> Project, select C/C++ folder and than select "Makefile Project with Existing Code".
 
 Click Next.
 
