@@ -36,7 +36,7 @@ scripts/run.py -d           # “-d” runs the debug build
 
 A debug and release builds can coexist at the same time (their results are saved in separate directories - build/debug and build/release).
 
-#Debugging OSV with GDB
+# Debugging OSV with GDB
 This section explains how to debug an OSV guest running under KVM on a Linux host, using the familiar **gdb** debugger.
 ## Getting started with GDB
 The script we use to run an OSV guest on a Linux host, **scripts/run.py**, asks qemu to enable a “gdb stub” on port 1234. Gdb knows how to connect to this stub and use it to inspect the program’s memory, registers, and so on, which allows debugging of the running OSV.
