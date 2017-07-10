@@ -9,6 +9,7 @@ This document explains various techniques that have proved useful for debugging 
 * [Memory leak detection](Debugging-OSv#memory-leak-detection)
 * [Memory debugging](Debugging-OSv#memory-debugging)
 * [Profiling](Debugging-OSv#profiling)
+* [Profiling Java applications](Debugging-OSv#profiling-java-applications)
 * [ZFS statistics](Debugging-OSv#zfs-stats)
 
 # Booting OSv with verbose option enabled
@@ -624,7 +625,7 @@ in an immediate segmentation fault.
 
 Note that the detector requires a lot of memory, so you may need to start a larger guest.
 
-#Profiling
+# Profiling
 You can use 'perf kvm' for profiling:
 
 <pre>
@@ -632,8 +633,8 @@ perf kvm --guestvmlinux=build/release/loader.elf top
 </pre>
 
 You can also use a timer-based sampling profiler described [here](https://github.com/cloudius-systems/osv/wiki/Trace-analysis-using-trace.py#cpu-sampler).
-
-#Profiling Java applications
+
+# Profiling Java applications
 This section describes how to profile a JVM inside OSv using **jvisualvm**, a standard monitoring tool which ships with the OpenJDK since 1.6
 
 First you need to start the JVM in the guest with JMX exposed by passing the following options in the java command line:
@@ -660,7 +661,7 @@ To start sampling go to the "**Sampler**" tab and click on "CPU" button. By defa
 
 At any time you can create a snapshot by clicking on the “**Snapshot**” button just above the samples table.
 
-#ZFS Stats
+# ZFS Stats
 There is a GDB command that shows ZFS statistics in general (e.g. ZFS tunables, ARC stats) which may be useful for understanding the ZFS behavior.
 <pre>
 $ <b>gdb build/release/loader.elf</b>       # or build/debug/loader.elf
