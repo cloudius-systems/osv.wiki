@@ -97,8 +97,8 @@ https://github.com/cloudius-systems/osv-apps/
 https://github.com/cloudius-systems/osv-apps/
 
 ## SQLite
-Included in osv-apps: yes
-Capstan: no
+ * Included in osv-apps: yes
+ * Capstan: no
 
 https://github.com/cloudius-systems/osv-apps/
 
