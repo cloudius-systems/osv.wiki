@@ -1,4 +1,4 @@
-The easiest way to Port a Java application to OSv is using [Capstan](https://github.com/cloudius-systems/capstan).
+The easiest way to Port a Java application to OSv is using [Capstan](https://github.com/mikelangelo-project/capstan#capstan).
 
 You can use the following [example](https://github.com/cloudius-systems/capstan-example-java) as a starting point.
 
