@@ -47,7 +47,7 @@ object_bytes: 188680960
 Run time: 60.0s Ops: 1733692 TPS: 28884 Net_rate: 23.9M/s
 >>>>>>> end <<<<<<<
 The results would be:
-
+```json
 [
 {
 "servers": "10.71.176.31:11211",
@@ -112,3 +112,4 @@ The results would be:
 "file": "apps/memcached/tests/test_1_memaslap/tester/step_1_run.sh.stdout_stderr"
 }
 ]
+```
