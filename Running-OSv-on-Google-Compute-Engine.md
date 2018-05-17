@@ -4,7 +4,7 @@ Create GCE project on Google's web console:
 https://cloud.google.com/console
 
 ##### Step 2: Download and Install SDK
-https://developers.google.com/cloud/sdk
+https://cloud.google.com/sdk/
 
 ##### Step 3: Download or generate OSv GCE image
 Download the image from our [website](http://osv.io/downloads/)
