@@ -51,7 +51,9 @@ Welcome to the OSv wiki!
 ###  Running your application on OSv
 * [[Porting Java applications to OSv]]
 * [[Porting Clojure applications to OSv]]
+* [[Porting Golang applications to OSv]]
 * [[Porting native applications to OSv]]
+* [[Porting Python applications to OSv]]
 * [[Porting Ruby applications to OSv]]
 * [[Porting Node applications to OSv]]
 
