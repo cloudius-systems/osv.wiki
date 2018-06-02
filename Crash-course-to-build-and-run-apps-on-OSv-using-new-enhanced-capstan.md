@@ -1,6 +1,6 @@
 -- THIS IS VERY PRELIMINARY VERSION --
 # Prerequisites
-* Download and install capstan
+* Install capstan
 ```
 wget -O - https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | bash
 ```
@@ -13,12 +13,18 @@ sudo yum install qemu-system-x86 qemu-img
 ## On Mac OSX
 brew install qemu
 ```
-* Download OSv kernel and other packages from release notes
+* Download OSv kernel and other packages
 ```
 wget -O - https://raw.githubusercontent.com/wkozaczuk/docker_osv_builder/master/packages/scripts/download_packages.sh | bash -s all
 ```
 # Build and run steps
-* Create project directory and underneath meta/package.yaml
-* Add your application files
-* Run capstan package compose
-* Run capstan run
+1. Create project directory in arbitrary place on your filesystem and underneath it add file meta/package.yaml with following content:
+```
+name: my-first-osv-app
+require:
+- osv.openjdk10-java-base
+- osv.run-java
+```
+2. Add your application files
+3. Run capstan package compose
+4. Run capstan run
