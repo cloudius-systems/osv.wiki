@@ -1,6 +1,9 @@
 -- THIS IS VERY PRELIMINARY VERSION --
 # Prerequisites
 * Download and install new Capstan
+```
+wget -O - https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | bash
+```
 * Install QEMU
 * Download OSv kernel and other packages from release note
 
