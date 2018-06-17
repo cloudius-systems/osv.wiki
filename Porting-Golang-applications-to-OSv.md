@@ -1,4 +1,4 @@
-Starting with release 0.51 OSv fully support running Golang applications. In order to run Golang application on OSv it needs to be build as a shared library like so:
+Starting with release 0.51 OSv fully supports running Golang applications. In order to run a Golang application on OSv it needs to be build as a shared library like so:
 
 ```
 go build -a -buildmode=c-shared -o app.so app.go
@@ -27,4 +27,4 @@ Please see full example [here](https://github.com/cloudius-systems/osv-apps/tree
 To build OSv image with Golang app using capstan please see this [example](https://github.com/wkozaczuk/docker_osv_runner/blob/master/apps/golang-example/README.md).
 
 ### Troubleshooting
-Golang applications use SYSCALL instructions to make system calls instead of libc and therefore there might still be some missing system call in OSv. It is pretty trivial to add one as you can see in this [source code](https://github.com/cloudius-systems/osv/blob/master/linux.cc#L367-L419).
+Golang applications use directly SYSCALL instructions to make system calls instead of libc and therefore there might still be some missing system calls in OSv. It is pretty trivial to add one as you can see in this [source code](https://github.com/cloudius-systems/osv/blob/master/linux.cc#L367-L419).
