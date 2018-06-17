@@ -1,11 +1,11 @@
 Starting with release 0.51 OSv fully supports running Golang applications. In order to run a Golang application on OSv it needs to be build as a shared library like so:
 
-```
+```bash
 go build -a -buildmode=c-shared -o app.so app.go
 ```
 
 The golang program has to export main function to be invoked as program entry by OSv like so in this Golang snippet:
-```
+```golang
 package main
 
 import (
