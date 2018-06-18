@@ -2,7 +2,8 @@
 # Prerequisites
 * Install capstan
 ```
-wget -O - https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | bash
+wget -O - \
+  https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | bash
 ```
 * Install QEMU/KVM
 ```
@@ -15,7 +16,9 @@ brew install qemu
 ```
 * Download OSv kernel and other packages
 ```
-wget -O - https://raw.githubusercontent.com/wkozaczuk/docker_osv_builder/master/packages/scripts/download_packages.sh | bash -s all
+wget -O - \
+  https://raw.githubusercontent.com/wkozaczuk/docker_osv_runner/master/scripts/download_packages.sh | \
+  bash -s all
 ```
 # Build and run steps
 1. Create project directory in arbitrary place on your filesystem and underneath it add file meta/package.yaml with following content:
