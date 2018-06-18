@@ -1,17 +1,19 @@
--- THIS IS VERY PRELIMINARY VERSION --
 # Prerequisites
 * Install capstan
 ```
 wget -O - \
-  https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | bash
+  https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | \
+  bash
 ```
 * Install QEMU/KVM
-```
-## On Ubuntu
+```bash
+# On Ubuntu
 sudo apt-get install qemu-system-x86 qemu-utils
-## On Fedora
+
+# On Fedora
 sudo yum install qemu-system-x86 qemu-img
-## On Mac OSX
+
+# On Mac OSX
 brew install qemu
 ```
 * Download OSv kernel and other packages
