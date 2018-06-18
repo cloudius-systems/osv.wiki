@@ -1,4 +1,6 @@
 # Prerequisites
+You will have best experience following this guide on **Linux** in terms of performance. It is also possible to build and run OSv apps on **Mac/OSX** however especially running apps will be significantly slower due to lack of KVM accelerator. 
+Alternatively it is possible to run OSv on Mac on **VirtualBox**  which should yield much better performance than QEMU. However the images produced by capstan need to be converted to vbox/vmdk format.
 * Install capstan
 ```
 wget -O - \
