@@ -6,8 +6,8 @@ Welcome to the OSv wiki!
 ### Getting Started 
 
 * [[OSv support on Hypervisors and Cloud Providers]]
-* [[Crash course to build and run apps on OSv using new enhanced capstan]]
-* [Running OSv with Capstan](https://github.com/mikelangelo-project/capstan#capstan)
+* [[Build and run apps on OSv using Capstan]]
+* [Running OSv with Capstan - detailed guide](https://github.com/mikelangelo-project/capstan#capstan)
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
 * [[Running OSv on EC2]]
 * [[Running OSv on Google Compute Engine]]
