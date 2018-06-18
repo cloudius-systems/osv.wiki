@@ -2,8 +2,8 @@
 * Install capstan
 ```
 wget -O - \
- https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | \
- bash
+  https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | \
+  bash
 ```
 * Install QEMU/KVM
 ```bash
@@ -23,8 +23,8 @@ wget -O - \
   bash -s all
 ```
 # Build and run steps
-1. Create project directory in arbitrary place on your filesystem and underneath it add file meta/package.yaml with following content:
-```
+1. Create project directory and underneath it add file meta/package.yaml with following content:
+```yaml
 name: my-first-osv-app
 require:
 - osv.openjdk10-java-base
