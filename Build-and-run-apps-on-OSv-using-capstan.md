@@ -47,13 +47,16 @@ require:
 - osv.run-java
 ```
 A java app like an example above requires both OpenJDK JRE as well as run-java packages. For Node, Python and Golang examples please see [this](https://github.com/wkozaczuk/docker_osv_runner/tree/master/apps). 
+
 2. Add your application files to the project folder. Depending on the language/framework you will end up using whatever your app build tool is like make, gradle, maven (Java echosystem), grunt, webpack (Node.JS), etc. All the app files added to your project directory will end up at the root of OSv filesystem in the image.
 If you want to skip some files please add .capstanignore with list of files and directories you do not want to be part of OSv image.
+
 3. Fuse the application OSv image by running following:
 ```bash
 capstan package compose -p java-example #Or whatever name of your app is
 ```
 This capstan command reads meta/package.yaml and optional meta/run.yaml files (for more details see [this](https://github.com/mikelangelo-project/capstan/blob/master/Documentation/ConfigurationFiles.md)) in order to pull any missing packages on your local filesystem (the capstan packages are actually tar archives so you can look up their content under $HOME/.capstan/packages). Then it untars the required packages along with kernel and fuses all files into final OSv QCOW2 image found under $HOME/.capstan/repository/[app-package-name].
+
 4. Finally run your application by running following:
 ```bash
 capstan run java-example -p qemu --boot default
