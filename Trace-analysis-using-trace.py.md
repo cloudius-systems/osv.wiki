@@ -235,7 +235,7 @@ Wait profile is using time spent in `sched::thread::wait()` to annotate the call
 
 **Example**
 
-First collect some some traces by running OSv like this:
+First collect some traces by running OSv like this:
 
 ```sh
 $ scripts/run.py -H --trace=vfs_pwritev* --trace=sched_wait* --trace-backtrace -e "tests/misc-fs-stress.so ff"
