@@ -36,6 +36,7 @@ capstan package init \
   --require "osv.openjdk10-java-base" \
   --require "osv.run-java"
 ```
+
    This will generate a YAML file under meta/package.yaml looking like so:
 ```yaml
 name: my-first-osv-app
@@ -46,6 +47,7 @@ require:
 - osv.openjdk10-java-base
 - osv.run-java
 ```
+
    A java app like an example above requires both OpenJDK JRE as well as run-java packages. For Node, Python and Golang examples please see [this](https://github.com/wkozaczuk/docker_osv_runner/tree/master/apps). 
 
 2. Add your application files to the project folder. Depending on the language/framework you will end up using whatever your app build tool is like make, gradle, maven (Java echosystem), grunt, webpack (Node.JS), etc. All the app files added to your project directory will end up at the root of OSv filesystem in the image.
