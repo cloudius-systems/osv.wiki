@@ -2,8 +2,8 @@
 * Install capstan
 ```
 wget -O - \
-  https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | \
-  bash
+ https://raw.githubusercontent.com/mikelangelo-project/capstan/master/scripts/download | \
+ bash
 ```
 * Install QEMU/KVM
 ```bash
