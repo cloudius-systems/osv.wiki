@@ -39,7 +39,7 @@ Hope this helps.
   * Explicitly validate libvirtd is available, and return meaningful output in case it does not.
   * Return return meaningful output if DHCP fail [#235](https://github.com/cloudius-systems/osv/issues/235)
 
-### maven: the trustAnchors parameter must be non-empty
+### maven: the trustAnchors parameter must be non-empty (debian/ubuntu/linux mint)
 * Symptom: Maven reports "trustAnchors parameter must be non-empty" when building any java app
 ```sh
 netto@morpheus:~/Desktop/osv/osv$ scripts/build image=tomcat
