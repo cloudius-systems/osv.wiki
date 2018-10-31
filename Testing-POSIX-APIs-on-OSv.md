@@ -5,9 +5,13 @@ To that intent, we built a set of sample applications that uses POSIX APIs to te
 
 In order to execute those tests, please, run the following command:
 ```console
-etto@morpheus:~/Desktop/osv/osv-tomcat9$ ./scripts/build check
+netto@morpheus:~/Desktop/osv/osv-tomcat9$ ./scripts/build check
 ...
-
+  TEST tst-wait-for.so                     OK  (7.069 s)
+  TEST tst-without-namespace.so            OK  (2.618 s)
+  TEST tst-yield.so                        OK  (2.981 s)
+  TEST tst-zfs-mount.so                    OK  (0.756 s)
+OK (119 tests run, 271.007 s)
 ```
 
 To test an specific case (note, you need to run build check first):
