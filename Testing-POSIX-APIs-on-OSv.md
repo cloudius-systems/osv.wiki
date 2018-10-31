@@ -1,5 +1,5 @@
 OSv aims to support most if not all POSIX APIs except for fork() and some other
-(TODO: explain the design rationale of OSv, why some scheduling features are intentionally missing, etc)
+Please, check [all details here](https://github.com/cloudius-systems/osv/wiki/OSv-Linux-ABI-Compatibility)
 
 To that intent, we built a set of sample applications that uses POSIX APIs to test OSv behaviour
 
