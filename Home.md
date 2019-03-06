@@ -9,6 +9,7 @@ Welcome to the OSv wiki!
 * [[Build and run apps on OSv using Capstan]]
 * [Running OSv with Capstan - detailed guide](https://github.com/mikelangelo-project/capstan#capstan)
 * [[Running OSv image under KVM/QEMU|Running-OSv-Image-Under-KVM-QEMU]]
+* [[Running OSv on Firecracker]]
 * [[Running OSv on EC2]]
 * [[Running OSv on Google Compute Engine]]
 * [[Running OSv on VirtualBox]]
