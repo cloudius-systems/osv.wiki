@@ -1,1 +1,5 @@
 The easiest way to run OSv on [Firecracker](https://firecracker-microvm.github.io/) is to use a Python script [firecracker.py](https://github.com/cloudius-systems/osv/blob/master/scripts/firecracker.py). The firecracker.py automates process of launching firecracker VMM executable and submitting necessary REST api calls over UNIX domain socket to create and start OSv micro-VM. For insight of why this script does what it does look at [Firecracker quick start guide](https://github.com/firecracker-microvm/firecracker/blob/master/docs/getting-started.md).
+##### Step 0: Prerequisites
+In order to run OSv on Firecracker you need bare-metal machine (AWS i3.metal or alike EC2 instance) with Linux installed and KVM enabled and OSv build environment to build arbitrary images. Alternatively one can use Mikelangelo capstan to build images. In short if one has already OSv development environment ready, firecracker should work out of the box. The firecracker.py will automatically install version 0.15.0 of Firecracker unless you point to an alternative location of firecracker executable through FIRECRACKER_PATH variable.
+##### Step 1: Building and running
+
