@@ -45,7 +45,7 @@ Welcome to the OSv wiki!
 
 ## OSv Development
 
-### architecture, development and testing of OSv
+### Architecture, Development and Testing of OSv
 
 * [[Testing OSv performance on EC2]]
 * [[OSv modules|OSv modules]]
