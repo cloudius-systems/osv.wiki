@@ -24,28 +24,6 @@ Welcome to the OSv wiki!
 * [[Uploading file on OSv]]
 * [[Managing your storage]]
 
-### Releases
-* OSv Release 0.24, launch EC2 [AMI](Latest-EC2-AMI-list)
-* OSv Release 0.23, launch EC2 [AMI](OSv-v0.23-AMI-list)
-* OSv Release 0.22
-* OSv Release 0.21
-* [[OSv Release 0.20|OSv-Release-0.20]]
-* [[OSv Release 0.19|OSv-Release-0.19]]
-* [[OSv Release 0.18|OSv-Release-0.18]]
-* [[OSv Release 0.17|OSv-Release-0.17]]
-* [[OSv Release 0.16|OSv-Release-0.16]]
-* [[OSv Release 0.15|OSv-Release-0.15]]
-* [[OSv Release 0.14|OSv-Release-0.14]]
-* [[OSv Release 0.13|OSv-Release-0.13]]
-* [[OSv Release 0.12|OSv-Release-0.12]]
-* [[OSv Release 0.11|OSv-Release-0.11]]
-* [[OSv Release 0.10|OSv-Release-0.10]]
-* [[OSv Release 0.09|OSv-Release-0.09]]
-* [OSv Release 0.08](http://osv.io/alpha)
-* [OSv Release 0.07](http://osv.io/alpha)
-* [OSv Release 0.06](http://osv.io/alpha)
-* [[OSv Release 0.05|OSv-release-0.05]]
-* [[OSv Release 0.04|OSv-release-0.04]]
 
 ### Case Studies
 * [[OSv Case Study: Memcached]]
