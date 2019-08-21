@@ -2,6 +2,9 @@
 
 Welcome to the OSv wiki!
 
+## DISCLAIMER!!!
+*Please bear in mind that some of the Wiki pages may contain **obsolete** or **inaccurate** information. Many things in OSv have changed but unfortunately, most of the Wiki pages have not been updated to reflect the new reality due to lack of volunteers. The best is to look at the time given Wiki was created as an indicator on how accurate it is. If in doubt please post email on [OSv Google Group forum](https://groups.google.com/forum/#!forum/osv-dev).*  
+
 ## OSv for users
 ### Getting Started 
 
