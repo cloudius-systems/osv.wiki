@@ -1,7 +1,7 @@
 OSv **mostly** implements Linux's ABI. This means that **most** unmodified executable code compiled for Linux can be run in OSv. There are only a few areas where OSv is known to be imperfectly compatible with Linux. This document will list these cases.
 
 # Executable formats
-Currently, OSv can run executables in relocatable shared object (".so") form as well as standard Linux position-independent executables ("PIE") and position-dependent executables (non-relocatable dynamically linked executable) (for details see [this](https://github.com/cloudius-systems/osv/issues/190)) "**as is**" as long as they do not use [TLS](https://github.com/cloudius-systems/osv/issues/352). Support for running statically linked executables will be harder.
+Currently, OSv can run executables in relocatable shared object (".so") form as well as standard Linux position-independent executables ("PIE") and position-dependent executables (non-relocatable dynamically linked executable) (for details see [this](https://github.com/cloudius-systems/osv/issues/190)) "**as is**". Support for running statically linked executables will be harder.
 
 In most cases, there should be **no need to recompile** an app from the source in order to make it run on OSv. 
 
