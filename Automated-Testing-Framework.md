@@ -1,12 +1,12 @@
 The main idea of the framework is quite simple: have a way
 to compose test images out of the pre-built packages
-using capstan and then run those images and validate
+using [capstan](https://github.com/cloudius-systems/capstan) and then run those images and validate
 their behavior by using app-specific `test.sh` shell scripts found in each app.
 Also instead of building each app from scratch every time
 we want to test it, we re-use pre-built capstan packages
 created using `./scripts/build-capstan-mpm-packages`. This means that one can keep handy
 a capstan repo (or many) with a set of test packages that can be used to test
-and catch any regressions in OSv beyond what the regular unit tests do,
+and catch any regressions in OSv beyond what the regular unit tests do.
 
 The script `./scripts/tests/compose_and_test_selected_apps.sh`
 automates the process of composing the images and running
