@@ -39,13 +39,14 @@ optional arguments:
 ## Networking
 The difference is that unlike run.py, firecracker.py does not enable networking automatically. Instead you have to explicitly pass -n option to make it automatically setup TAP device and pass IP address to OSv:
 ```
-./scripts/firecracker.py -n -c 2
-The tap interface fc_tap0 not found!. Needs to set it up
-[sudo] password for XXXXX:
-net.ipv4.conf.fc_tap0.proxy_arp = 1
-net.ipv6.conf.fc_tap0.disable_ipv6 = 1
-OSv v0.52.0-51-g08027169
+./scripts/firecracker.py -n
+The tap interface fc_tap0 not found -> needs to set it up!
+Setting up TAP device in natted mode!
+[sudo] password for XXXXX: 
+To make outgoing traffic work pass physical NIC name
+OSv v0.54.0-25-g56baf71c
 eth0: 172.16.0.2
-2019-03-05T22:58:56.070439724 [anonymous-instance:WARN:vmm/src/lib.rs:1080] Guest-boot-time =  15607 us 15 ms,  19798 CPU us 19 CPU ms
-Starting http server to listen on port 3000 ...
+Booted up in 8.35 ms
+Cmdline: /go.so /httpserver.so  
+Go version: go1.12.6
 ```
