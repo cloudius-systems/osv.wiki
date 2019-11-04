@@ -4,9 +4,11 @@ In order to run OSv on Firecracker you need bare-metal machine (AWS i3.metal or 
 #### Step 1: Building and running
 There is nothing special about building OSv images to run them on Firecracker. However please bear in mind that Firecracker boots OSv by directly executing build/release/loader.elf (which conforms to Linux vmlinux 64-bit ELF format) instead of usr.img used by QEMU and other hypervisors. The build/release/usr.raw file (the raw version of usr.img) can be used to mount a zfs or rofs disk with an application.
 ```
-./scripts/build image=native-example
+./scripts/build image=native-example #Add fs=rofs to build Read-Only image
 ./scripts/firecracker.py 
 ```
+On average ROFS image can boot within 5-6ms whereas ZFS takes at least 50 ms to boot.
+ 
 Please note that firecracker.py provides a subset of functionality similar to run.py with almost identical options:
 ```
 ./scripts/firecracker.py --help
