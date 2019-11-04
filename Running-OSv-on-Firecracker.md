@@ -1,4 +1,4 @@
-The easiest way to run OSv on [Firecracker](https://firecracker-microvm.github.io/) is to use a Python script [firecracker.py](https://github.com/cloudius-systems/osv/blob/master/scripts/firecracker.py). The firecracker.py automates the process of launching firecracker VMM executable in order to start OSv micro-VM. It does it by either submitting necessary REST api calls over UNIX domain socket to a running firecracker process or creating a configuration file and passing its path as an argument to execute firecracker (api-less mode). For insight of why this script does what it does look at [Firecracker quick start guide](https://github.com/firecracker-microvm/firecracker/blob/master/docs/getting-started.md).
+The easiest way to run OSv on [Firecracker](https://firecracker-microvm.github.io/) is to use a Python script [firecracker.py](https://github.com/cloudius-systems/osv/blob/master/scripts/firecracker.py). The firecracker.py automates the process of launching firecracker VMM executable in order to start OSv micro-VM. It does it by either submitting necessary REST api calls over UNIX domain socket to a running firecracker process or creating a configuration file and passing its path as an argument to execute firecracker (see `--api_less` option). For insight of why this script does what it does look at [Firecracker quick start guide](https://github.com/firecracker-microvm/firecracker/blob/master/docs/getting-started.md).
 #### Step 0: Prerequisites
 In order to run OSv on Firecracker you need bare-metal machine (AWS i3.metal or other [Nitro-based](https://www.twosixlabs.com/running-thousands-of-kvm-guests-on-amazons-new-i3-metal-instances/) EC2 instance should work as well) with Linux installed and KVM enabled and OSv build environment to build arbitrary images. Alternatively one can use Mikelangelo capstan to build images. In short, if one has already OSv development environment ready, firecracker should work out of the box. The firecracker.py will automatically download and install the latest version of the firecracker unless you point to an alternative location of firecracker executable through FIRECRACKER_PATH variable.
 #### Step 1: Building and running
@@ -37,7 +37,7 @@ optional arguments:
                         forward to if in natted mode
 ```
 ## Networking
-The difference is that unlike run.py, firecracker.py does not enable networking automatically. Instead you have to explicitly pass -n option to make it automatically setup TAP device and pass IP address to OSv:
+The difference is that unlike run.py, firecracker.py does not enable networking automatically. Instead, you have to explicitly pass -n option to make it automatically setup TAP device and pass IP address to OSv:
 ```
 ./scripts/firecracker.py -n
 The tap interface fc_tap0 not found -> needs to set it up!
@@ -50,3 +50,12 @@ Booted up in 8.35 ms
 Cmdline: /go.so /httpserver.so  
 Go version: go1.12.6
 ```
+By default, firecracker.py creates TAP device in a NAT-ed mode and allows for incoming traffic from host at the
+IP address 172.16.0.2. To enable outgoing traffic from OSv guest and DNS resolution one needs to pass the name of the physical NIC (wireless or wired) using the `--physical_nic` option. If you want OSv to be available from outside the host then please use the `--bridge` option to pass the name of the bridge that could be created using `.scripts/setup-external-bridge.sh`. 
+Firecracker.py delegates network setup to a number of shell scripts:
+* `./scripts/setup_fc_networking.sh` - the top-level script that orchestrates networking setup and delegates to other scripts; called from firecracker.py
+* `./scripts/create_tap_device.sh` - creates TAP device setup with NAT or bridge
+* `./scripts/setup_dnsmasq.sh` - sets up and starts dnsmasq service to provide DNS setup for outgoing traffic
+* `./scripts/setup_iptables.sh` - sets up IP tables to allow for outgoing traffic between TAP and selected physical NIC
+* `./scripts/restore_iptables.sh` - restores IP tables to the state before setup_iptables.sh called
+* `./scripts/remove_dnsmasq.sh` - destroys dnsmasq setup created by setup_dnsmasq.sh
