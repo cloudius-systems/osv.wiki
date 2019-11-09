@@ -1,0 +1,2 @@
+# Introduction
+OSv is made of many components but the dynamic linker is probably the most essential one as it ties all other components together and is responsible for bootstrapping an application. In essence, it involves locating ELF file on the filesystem, loading it into memory using `mmap()`, processing its headers and segments to relocate symbols, configuring TLS, executing its init functions, loading any dependant ELF objects and finally starting the app. Please note that unlike Linux, the dynamic linker is an integral part of the OSv kernel. 
