@@ -9,3 +9,8 @@ OSv is made of many components but the dynamic linker is probably the most essen
     * [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
 * [`elf::symbol_module`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L483-L492)
 # Flow
+The `program::get_library()` is the critical point where dynamic linker gets involved in instantiating new application. 
+
+The main program (kernel?) gets instantiated by `elf::create_main_program()` called from loader.cc 
+
+`application::new_program()` instantiates new program for new ELF namespace with new base address. 
