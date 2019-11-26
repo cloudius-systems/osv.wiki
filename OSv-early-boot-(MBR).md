@@ -295,10 +295,23 @@ Finally, the loader would save the memory map to `mb_mmap_addr` with
 
 The very last step is, jump into the `lzloader.elf` code.
 We go back to protected mode, jump to a predefined addresses
-that would decompress the loader code, and another call to the
-decompressed loader code.
+that would decompress the loader code and another call to the
+decompressed loader code at `start32` address.
 
-From now on, we're salvated from the x86 assembly land, and most
+    mov $0x10, %ax
+    mov %eax, %ds
+    mov %eax, %es
+    mov %eax, %gs
+    mov %eax, %fs
+    mov %eax, %ss
+    call *lzentry
+    rdtsc
+    mov %eax, mb_uncompress_lo
+    mov %edx, mb_uncompress_hi
+    mov $mb_info, %ebx
+    call *start32
+
+From now on, we're salvaged from the x86 assembly land and most
 of the code would be in C++.
 
 The first part of the journey is done, from reset to the OS loader.
