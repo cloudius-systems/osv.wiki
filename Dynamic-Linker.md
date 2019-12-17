@@ -5,8 +5,9 @@ OSv is made of many components but the dynamic linker is probably the most essen
 * [`application`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L74-L257) - represents running program (there is _program pointer it points to)
 * [`elf::program`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L497-L640) - typically there is only one instance of it so effectively it is a singleton, but it is possible to create new programs for new ELF namespaces 
 * [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458) 
-    * [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
-    * [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
+   * `symbol_module object::symbol(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling `program::lookup(name)`; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`)
+* [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
+* [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
 * [`elf::symbol_module`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L483-L492)
 # Flow
 The `program::get_library()` is the critical point where dynamic linker gets involved in instantiating new application. 
