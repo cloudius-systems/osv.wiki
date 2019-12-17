@@ -14,7 +14,15 @@ OSv is made of many components but the dynamic linker is probably the most essen
       * `R_X86_64_DTPMOD64` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates value as the module index of the object where symbol was found in; for `STN_UNDEF` uses index of `this` object
       * `R_X86_64_DTPOFF64` - (TLS) ???
       * `R_X86_64_TPOFF64` - (TLS)???
-   * `symbol_module object::symbol(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling `program::lookup(name)`; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`)
+   * `bool object::arch_relocate_jump_slot(u32 sym, void *addr, Elf64_Sxword addend, bool ignore_missing)` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and writes `symbol.relocated_addr()` to the relocation jump slot address (`addr` argument)
+   * `symbol_module object::symbol(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling `program::lookup(name)`; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`); called by:
+      * `object::arch_relocate_rela()`
+      * `object::arch_relocate_jump_slot()`
+      * ????
+   * `Elf64_Sym* object::lookup_symbol(const char* name)` - looks up symbol by name by delegating to either `lookup_symbol_old` or `lookup_symbol_gnu`; bails out if object not visible (during construction)
+   * `Elf64_Sym* object::lookup_symbol_old(const char* name)` - ???
+   * `Elf64_Sym* object::lookup_symbol_gnu(const char* name)` - uses GNU hashmap
+
 * [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
 * [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
 * [`elf::symbol_module`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L483-L492)
