@@ -6,6 +6,14 @@ OSv is made of many components but the dynamic linker is probably the most essen
 * [`elf::program`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L497-L640) - typically there is only one instance of it so effectively it is a singleton, but it is possible to create new programs for new ELF namespaces 
 * [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458) 
    * `void object::relocate_rela()` - iterates over the table of relocation entries (`dynamic_ptr<Elf64_Rela>(DT_RELA)`) and calls `object::arch_relocate_rela()` for each `Elf64_Rela*` and passes its relocation type (`p->r_info & 0xffffffff`), index in the symbol table of the object being relocated (`p->r_info >> 32`), address of the relocation (`_base + p->r_offset`, where write the relocation value to) and addend (`p->r_addend`) 
+   * `bool object::arch_relocate_rela(u32 type, u32 sym, void *addr, Elf64_Sxword addend)` - based on the relocation type (`type` argument) determines the relocation value (symbol relocated address or object module index or `st_value` (?) for TLS) and writes it to the relocation address (`addr` argument):
+      * `R_X86_64_COPY` - calls `object::symbol_other(sym)` to find symbol in other objects
+      * `R_X86_64_64` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates the value as `symbol.relocated_addr() + addend`
+      * `R_X86_64_RELATIVE` - calculates the value as `_base + addend`
+      * `R_X86_64_JUMP_SLOT`, `R_X86_64_GLOB_DAT` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates the value as `symbol.relocated_addr()`
+      * `R_X86_64_DTPMOD64` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates value as the module index of the object where symbol was found in; for `STN_UNDEF` uses index of `this` object
+      * `R_X86_64_DTPOFF64` - (TLS) ???
+      * `R_X86_64_TPOFF64` - (TLS)???
    * `symbol_module object::symbol(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling `program::lookup(name)`; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`)
 * [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
 * [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
