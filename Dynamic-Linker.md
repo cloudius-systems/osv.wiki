@@ -5,7 +5,9 @@ OSv is made of many components but the dynamic linker is probably the most essen
 * [`application`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L74-L257) - represents running program (there is _program pointer it points to)
 * [`elf::program`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L497-L640) - typically there is only one instance of it so effectively it is a singleton, but it is possible to create new programs for new ELF namespaces 
    * `symbol_module program::lookup(const char* name)` - iterates over all objects in `elf::program::modules_list` and calls **`object::lookup_symbol(name)`** for each and return `symbol_module` for the **first found** occurrence
-* [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458) 
+* [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458)
+   * `void object::relocate_pltgot()` -- ????; iterates over entries in `DT_JMPREL` and either calls **`object::arch_relocate_jump_slot()`** if `bind_now` or sets the jump slots (???) so that is lazily resolved later (`PLT_GOT`)
+   * `void* object::resolve_pltgot(unsigned index)` - find relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and finds symbol by calling `object::symbol()` and calls **`object::arch_relocate_jump_slot()`** to write the symbol`s relocated address
    * `void object::relocate_rela()` - iterates over the table of relocation entries (`dynamic_ptr<Elf64_Rela>(DT_RELA)`) and calls `object::arch_relocate_rela()` for each `Elf64_Rela*` and passes its relocation type (`p->r_info & 0xffffffff`), index in the symbol table of the object being relocated (`p->r_info >> 32`), address of the relocation (`_base + p->r_offset`, where write the relocation value to) and addend (`p->r_addend`) 
    * `bool object::arch_relocate_rela(u32 type, u32 sym, void *addr, Elf64_Sxword addend)` - based on the relocation type (`type` argument) determines the relocation value (symbol relocated address or object module index or `st_value` (?) for TLS) and writes it to the relocation address (`addr` argument):
       * `R_X86_64_COPY` - calls `object::symbol_other(sym)` to find symbol in other objects
@@ -19,6 +21,7 @@ OSv is made of many components but the dynamic linker is probably the most essen
    * `symbol_module object::symbol(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling **`program::lookup(name)`**; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`); called by:
       * `object::arch_relocate_rela()`
       * `object::arch_relocate_jump_slot()`
+      * `object::resolve_pltgot()`
       * ????
    * `Elf64_Sym* object::lookup_symbol(const char* name)` - looks up symbol by name by delegating to either `lookup_symbol_old` or `lookup_symbol_gnu`; bails out if object not visible (during construction)
    * `Elf64_Sym* object::lookup_symbol_old(const char* name)` - ???
