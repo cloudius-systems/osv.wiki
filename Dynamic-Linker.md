@@ -36,3 +36,5 @@ The `program::get_library()` is the critical point where dynamic linker gets inv
 The main program (kernel?) gets instantiated by `elf::create_main_program()` called from loader.cc 
 
 `application::new_program()` instantiates new program for new ELF namespace with new base address. 
+# References
+* [How To Write Shared Libraries](https://akkadia.org/drepper/dsohowto.pdf)
