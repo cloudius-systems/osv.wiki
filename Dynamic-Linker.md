@@ -37,4 +37,14 @@ The main program (kernel?) gets instantiated by `elf::create_main_program()` cal
 
 `application::new_program()` instantiates new program for new ELF namespace with new base address. 
 # References
+* [The ELF Specification](http://sco.com/developers/gabi/latest/contents.html)
 * [How To Write Shared Libraries](https://akkadia.org/drepper/dsohowto.pdf)
+* [The ELF format - how programs look from the inside](https://greek0.net/elf.html)
+* [ELF loading and dynamic linking](https://www.gabriel.urdhr.fr/2015/01/22/elf-linking/)
+* [Introduction to The ELF Format: Series](https://blog.k3170makan.com/2018/09/introduction-to-elf-format-elf-header.html)
+* [The 101 of ELF files on Linux: Understanding and Analysis](https://linux-audit.com/elf-binaries-on-linux-understanding-and-analysis/)
+* [Understanding Symbols Relocation](https://stac47.github.io/c/relocation/elf/tutorial/2018/03/01/understanding-relocation-elf.html)
+* [Executable and Linkable Format 101 Part 3: Relocations](https://www.intezer.com/executable-and-linkable-format-101-part-3-relocations/)
+* [Dynamic Linking](https://www.bottomupcs.com/chapter08.xhtml)
+* [ELF symbol resolution] (https://gist.github.com/DhavalKapil/2243db1b732b211d0c16fd5d9140ab0b)
+* [A Deep dive into (implicit) Thread Local Storage](https://chao-tic.github.io/blog/2018/12/25/tls#the-initialisation-of-tcb-or-tls)
