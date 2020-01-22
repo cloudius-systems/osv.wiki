@@ -4,4 +4,36 @@ Starting with [the release 0.54.0](https://github.com/cloudius-systems/osv/relea
 
 So how can one run arbitrary Linux executable on OSv? In high-level it as simple as locating and adding the relevant executable file and any related files onto the filesystem that is part of an OSv image and running that image on the hypervisor of choice. Creating an OSv image requires _**fusing its kernel and application files together**_ by either using Capstan or the Python-based build scripts. The former involves collecting all files to be added into a directory or using a template and is described in more detail [here](https://github.com/cloudius-systems/osv/wiki/Build-and-run-apps-on-OSv-using-Capstan) and [there](https://github.com/cloudius-systems/capstan/blob/master/Documentation/ApplicationManagement.md). The latter, which most of this Wiki focuses on, involves using fairly new shell script [`manifest_from_host.sh`](https://raw.githubusercontent.com/cloudius-systems/osv/master/scripts/manifest_from_host.sh) and [`build`](https://raw.githubusercontent.com/cloudius-systems/osv/master/scripts/build) that consumes a "manifest" produced by former one and delegates to number of python scripts to build a final image.
 
-Very often an executable would depend on a number of shared libraries which also need to be added to the image.
+The script `manifest_from_host.sh` in essence automates process of locating an executable file and any shared library files it depends on through DT_NEEDED section in the executable ELF and outputs the list of files in the "manifest" format described pretty well [here](https://github.com/cloudius-systems/osv/wiki/OSv-modules#uploading-files-using-manifest-file). Please note that `manifest_from_host.sh` has no way to know which non-binary files like configuration ones need to be added as well. Similarly it can not find any shared libraries that would be loaded through `dlopen()` call. Finally in theory one can produce manifest file by hand and feed it to `build` script as well.
+
+Here is the usage information with examples of how `manifest_from_host.sh` can be used:
+```bash
+Produce manifest referencing files on the host filesystem
+
+Usage: manifest_from_host.sh [options] <ELF file> | <directory path> [<subdirectory path>]
+
+Options:
+  -l              Look for a shared library
+  -r              Resolve all SO dependencies in directory
+  -R              Make guest root path match the host, otherwise assume '/'; applies with directory path input
+  -h              Show this help output
+  -w              Write output to ./build/last/append.manifest
+
+Examples:
+  ./scripts/manifest_from_host.sh ls                 # Create manifest for 'ls' executable
+  ./scripts/manifest_from_host.sh -r /some/directory # Create manifest out of the files in the directory
+  ./scripts/manifest_from_host.sh -l libz.so.1       # Create manifest for libz.so.1 library
+  ./scripts/manifest_from_host.sh -w ls && \
+  ./script/build --append-manifest                   # Create manifest for 'ls' executable
+```
+
+The manifest produced for `ls` utility would look like this:
+```
+# Position Dependent Executable
+/ls: /bin/ls
+# --------------------
+# Dependencies
+# --------------------
+/usr/lib/libpcre2-8.so.0: /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0
+# --------------------
+```
