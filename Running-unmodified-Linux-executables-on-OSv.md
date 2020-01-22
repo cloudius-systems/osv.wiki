@@ -38,4 +38,9 @@ The manifest produced for `ls` utility would look like this:
 # --------------------
 ```
 
-Normally the next step would be to feed 
+Normally the next step would be to feed the manifest file produced by `manifest_from_host.sh` and saved under `build/{arch}/append.manifest` to the `build` script. Typically the `build` script would receive a list of predefined [modules]() or [apps]() through the "image" parameter, but in this case we would pass `--append-manifest` parameter as a way to indicate to read files from the `append.manifest` and concatenate into final `build/{arch}/usr.manifest`. As you can see - combine with image parameter to supply additional modules or apps  and - manually craft `append.manifest` by hand.
+
+Is used quite extensively to produce many predefined modules and apps. Some example include those:
+* bla
+
+Tested on Ubuntu, Fedora and Alpine Linux with Docker.
