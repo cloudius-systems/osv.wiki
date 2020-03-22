@@ -1,6 +1,12 @@
 # Allocation
 Upon boot time, in [`arch_setup_free_memory()`](https://github.com/cloudius-systems/osv/blob/bae4381d1d0558b7a684294e9203864f9652395c/arch/x64/arch-setup.cc#L95-L202), OSv discovers how much physical memory is available by reading _ent820_ entries and then linearly maps the identified memory ranges by calling [`memory::free_initial_memory_range()`](https://github.com/cloudius-systems/osv/blob/69ea10059c579ccdfbcd154c13a466e18fd81a38/core/mempool.cc#L1627-L1650). So for example, given 100MB from the host, OSv would find a single memory range starting at wherever `loader.elf` ends - roughly 12MB offset and ending at 100MB (roughly ~88MB big). Once the memory is set up, all memory ranges are ultimately registered in [`memory::free_page_ranges`](https://github.com/cloudius-systems/osv/blob/69ea10059c579ccdfbcd154c13a466e18fd81a38/core/mempool.cc#L658) of type [`page_range_allocator`](https://github.com/cloudius-systems/osv/blob/69ea10059c579ccdfbcd154c13a466e18fd81a38/core/mempool.cc#L542-L656) that effectively tracks all used/free physical memory and implements lowest level memory allocation logic. At this level, memory is tracked/allocated/freed in 4K chunks (pages) aligned at 0x000 addresses. TODO: Describe key fields - `_free_huge` and `_free`.
-
+With gdb right after `arch_setup_free_memory()` called and OSv running with 100MB of RAM, the ??? looks like this:
+```
+(gdb) osv heap
+0xffff800000001000 0x000000000009e000
+0xffff800000100000 0x0000000000100000
+0xffff800000950000 0x0000000005a8e000
+```
 [TODO - Show map ranges from gdb]
 
 From this point on OSv is ready to handle "malloc/free" family and `memory::alloc_page()/free_page()` calls by drawing/releasing memory from/to `free_page_ranges` in form of `page_range` objects (see methods `page_range_allocator::alloc()`, `alloc_aligned()` and `free()`) and mapping to virtual address ranges. However until much later when SMP is enabled (multiple vCPUs are fully activated), the allocations would be handled at a different granularity than after SMP is on. In addition in the first phase (pre-SMP enabled) the allocations draw pages directly from the `free_page_ranges` object, whereas after SMP is enabled they draw memory from L1/L2 pools. There are as many **L1** pools as vCPUs (`per-cpu` construct) and a single global **L2** pool. The L1 pools draw pages from the L2 pool which in turn draws page ranges from `free_page_ranges`. Both L1 and L2 pools operate at page size level and implement _low/high watermark algorithm_ (for example L1 pools keep at least 128 pages of memory available).
