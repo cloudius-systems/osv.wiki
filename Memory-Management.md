@@ -3,9 +3,9 @@ Upon boot time, in [`arch_setup_free_memory()`](https://github.com/cloudius-syst
 With gdb right after `arch_setup_free_memory()` called and OSv running with 100MB of RAM, the ??? looks like this:
 ```
 (gdb) osv heap
-0xffff800000001000 0x000000000009e000
-0xffff800000100000 0x0000000000100000
-0xffff800000950000 0x0000000005a8e000
+0xffff800000001000 0x000000000009e000 // Lower RAM < 640KB 
+0xffff800000100000 0x0000000000100000 // 2nd MB - ends right below kernel
+0xffff800000950000 0x0000000005a8e000 // Starts right above the kernel
 ```
 [TODO - Show map ranges from gdb]
 
