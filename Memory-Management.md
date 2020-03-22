@@ -8,6 +8,10 @@ It is also worth noting that most malloc functions (except `malloc_large()`) end
 * 1024 < x <= 4096
 * x > 4096
 
-If we are in SMP-enabled mode and requested size is less or equal 1024 bytes, the allocation is going to be delegated to malloc pools (see https://github.com/cloudius-systems/osv/blob/186779b2e477815bbcea8ccff6ba26a7e21cea09/core/mempool.cc#L177-L353). Malloc pools are setup per-CPU and dedicated to specific size range (2^(k-1) < x <=2^k where k is less or equal 10). The way `std_malloc()` handles <= 4K allocations directly impacts varying degrees of underlying physical memory utilization. For example any request above 1024 bytes will use the whole page and in worst-case scenario waste 3K of physical memory. Similarly, malloc pool allocations in worst-case scenarios may waste up to half of 2^k-1 segment size. 
+If we are in SMP-enabled mode and requested size is less or equal 1024 bytes, the allocation is going to be delegated to malloc pools (see https://github.com/cloudius-systems/osv/blob/186779b2e477815bbcea8ccff6ba26a7e21cea09/core/mempool.cc#L177-L353). Malloc pools are setup per-CPU and dedicated to specific size range (2^(k-1) < x <=2^k where k is less or equal 10). The way `std_malloc()` handles <= 4K allocations directly impacts varying degrees of underlying physical memory utilization. For example,  any request above 1024 bytes will use the whole page and in worst-case scenario waste 3K of physical memory. Similarly, malloc pool allocations in worst-case scenarios may waste up to half of 2^k-1 segment size. 
 
 The `malloc_large/free_large()` calls draw memory directly free_page_range in both pre- and post-SMP-enabled phases. 
+
+# Mapping
+* Page tables
+* Code in mmu.cc
