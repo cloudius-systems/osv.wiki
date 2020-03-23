@@ -23,3 +23,31 @@ The `malloc_large/free_large()` calls draw memory directly free_page_range in bo
 # Mapping
 * Page tables
 * Code in mmu.cc
+
+```
+ ---------  0x 0000 0000 0000 0000
+ |       | 
+ ---------  0x 0000 0040 0020 0000  elf_start     --\ 
+ |       |                                          |- Kernel (Core ELF) - < 8MB 
+ ---------  0x 0000 0040 00a0 0000  elf_start + elf_size 
+ |       | 
+ |--------  0x 0000 1000 0000 0000  program_base  - 16 T --\  
+ |       |                                          |- s_program - 8G 
+ |-------|  0x 0000 1002 0000 0000  --\           --X 
+ |       |                             |- Program   | 
+ |-------|  0x 0000 1004 0000 0000  --/             | 
+ |       |                                          |- ELF Namespaces(max: 32) - 256G 
+ |       |  ......................                  | 
+ |       |                                          | 
+ |-------|  0x 0000 1042 0000 0000                --/ 
+ |       | 
+ ---------  0x ffff 8000 0000 0000  phys_mem  --\ 
+ |       |                                      |- Main Area - 16T 
+ ---------  0x ffff 9000 0000 0000            --X 
+ |       |                                      |- Page Area - 16T 
+ ---------  0x ffff a000 0000 0000            --X 
+ |       |                                      |- Mempool Area - 16T 
+ ---------  0x ffff b000 0000 0000            --X 
+ |       |                                      |- Debug Area - 80T 
+ ---------  0x ffff ffff ffff ffff            --/
+``` 
