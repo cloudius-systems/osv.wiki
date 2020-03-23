@@ -41,8 +41,9 @@ The `malloc_large/free_large()` calls draw memory directly free_page_range in bo
  |    |                                          | 
  |----|  0x 0000 1042 0000 0000                --/ 
  |    |
- |----|  0x 0000 2000 0000 0000                --\
- |    |                                          | - VMAs start                   
+ |----|  0x 0000 2000 0000 0000  VMAs start    --\
+ |    |                                          | - VMAs (mmap)  
+ |-----  0x 0000 8000 0000 0000  VMAs end      --/
  |    | 
  ------  0x ffff 8000 0000 0000  phys_mem      --\ 
  |    |                                          |- Main Area - 16T 
