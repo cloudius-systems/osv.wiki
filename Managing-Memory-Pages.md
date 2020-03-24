@@ -103,7 +103,7 @@ Let's see that in action. We'll stop OSv after it's loaded
     ...
     (gdb) # let's make gdb print small arrays
     (gdb)  set print elements 2
-    (gdb) osv percpu memory::percpu_page_buffer
+    (gdb) osv percpu memory::page_pool::percpu_l1
     CPU 0:
     {static max = 512, nr = 248, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
     CPU 1:
@@ -117,7 +117,7 @@ We can see all the page buffers for all 4 CPUs, which has currently 248, 42, 92 
 
     (gdb) p memory::alloc_page() 
     $2 = (void *) 0xffffc000247c6000
-    (gdb) osv percpu memory::percpu_page_buffer
+    (gdb) osv percpu memory::page_pool::percpu_l1
     CPU 0:
     {static max = 512, nr = 247, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
     CPU 1:
@@ -131,7 +131,7 @@ Note that CPU 0 have given away one free page from its page buffer. Let's free t
 
     (gdb) p memory::free_page((void*)(0xffffc000247c6000))
     $3 = void
-    (gdb) osv percpu memory::percpu_page_buffer
+    (gdb) osv percpu memory::page_pool::percpu_l1
     CPU 0:
     {static max = 512, nr = 248, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
     CPU 1:
@@ -155,7 +155,7 @@ What happens when the page buffer is empty? In this case the CPU would refill it
 
 Indeed, the number of free pages in CPU 0's buffer is zero:
 
-    (gdb) osv percpu memory::percpu_page_buffer
+    (gdb) osv percpu memory::page_pool::percpu_l1
     CPU 0:
     {static max = 512, nr = 0, free = {0xffffc00023e80000, 0xffffc00023e81000...}}
     CPU 1:
@@ -169,7 +169,7 @@ Now let's allocate another page
 
     (gdb) p memory::alloc_page()
     $3 = (void *) 0xffffc00023d44000
-    (gdb) osv percpu memory::percpu_page_buffer
+    (gdb) osv percpu memory::page_pool::percpu_l1
     CPU 0:
     {static max = 512, nr = 255, free = {0xffffc00023c45000, 0xffffc00023c46000...}}
     CPU 1:
