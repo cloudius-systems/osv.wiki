@@ -30,7 +30,7 @@ So at the end of the day, after the system boots, we have a red-black-tree that 
 
 ![Intrusive Tree Illustration](https://raw.githubusercontent.com/elazarl/elazarl.github.io/master/images/intrinsic_tree.png)
 
-Each brown rectangle is a free memory page. The small brown rectangle is the header at the beginning of each page, which points to two other descendant page. Since free ranges are ordered by their physical address, each free range would point to one range in a higher address, and one range at a lower address.
+Each brown rectangle is a free memory range. The small dark brown rectangle is the header at the beginning of each range, which points to two other descendant ranges. Since free ranges are ordered by their physical address, each free range would point to one range in a higher address, and one range at a lower address.
 
 How can we see that in action? Luckily, the OSv folks have written a `gdb` macro that prints the contents of `free_page_ranges`. Let's run an OSv instance, and break at `memory::setup`:
 
