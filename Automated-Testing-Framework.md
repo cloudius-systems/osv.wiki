@@ -47,42 +47,41 @@ Test groups:
 
 At this point testing of following apps is automated:
 
-*** Describe how each one is tested
-* unit tests
-* httpserver API
-* cli (command line)
-* golang-example
-* golang-pie-example
-* golang-httpserver
-* golang-pie-httpserver
-* rust-example
-* rust-httpserver
-* graalvm-example
-* graalvm-httpserver
-* graalvm-netty-plot
-* python2-from-host
-* python3-from-host
-* node-express-example
-* node-socketio-example
-* lua-hello-from-host
-* jetty
-* tomcat
-* vertxTESTER
-* spring-boot-example
-* apache-derby
-* apache-kafka
-* elasticsearch
-* stream
-* specjvm
-* lighttpd
-* nginx
-* iperf3
-* redis-memonly
-* keydb
-* mysql
-* ffmpeg
+* **unit tests** - all unit tests typically run with `build check` except for `tracing_smoke_test`
+* **httpserver API** - httpserver API tests typically executed by `cd modules/httpserver-api && make check-http && make check-ssl`
+* **golang-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-example/test.sh) built as shared library executed to check output for expected message
+* ** golang-pie-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-pie-example/test.sh) built as a PIE executed to check output for expected message
+* **graalvm-example** - 'hello world' [GraalVM app](https://github.com/cloudius-systems/osv-apps/blob/master/graalvm-example/test.sh) to check output for expected message
+* **lua-hello-from-host** - 'hello world' [Lua app](https://github.com/cloudius-systems/osv-apps/blob/master/lua-hello-from-host/test.sh) to check output for expected message
+* **rust-example** - 'hello world' [Rust app](https://github.com/cloudius-systems/osv-apps/blob/master/rust-example/test.sh) to check output for expected message
+* **stream**
+* **python2-from-host|python3-from-host**  - 'hello world' [Python 2/3 app](https://github.com/cloudius-systems/osv-apps/blob/master/python-from-host/test.sh) to check output for expected message
+* **golang-httpserver**
+* **golang-pie-httpserver**
+* **graalvm-httpserver**
+* **lighttpd**
+* **nginx**
+* **rust-httpserver**
+* **jetty**
+* **tomcat**
+* **vertx**
+* **spring-boot-example**
+* **node-express-example**
+* **node-socketio-example**
+* **specjvm** - SpecJVM 2008 test suite intended to test JVM on OSv 
+* **iperf3**
+* **graalvm-netty-plot**
+* **ffmpeg** - various tests including extracting images and transcoding to another format
+* **redis-memonly** - tested with `redis-benchmark` and `YCSB`
+* **keydb** - tested with `redis-benchmark` and `YCSB`
+* **cli**
+* **mysql** - tested with sysbench
+* **apache-derby**
+* **apache-kafka**
+* **elasticsearch**
 
-** What has to be installed.
+In order for all apps to be tested following tools need to be installed:
+
 
 It should be very easy to automate new app by adding relevant `test.sh` script.
 
