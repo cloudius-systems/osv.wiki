@@ -8,9 +8,10 @@ created using `./scripts/build-capstan-mpm-packages`. This means that one can ke
 a capstan repo (or many) with a set of test packages that can be used to test
 and catch any regressions in OSv beyond what the regular unit tests do.
 
-The script `./scripts/tests/compose_and_test_selected_apps.sh`
-automates the process of composing the images and running
-the `test.sh` in the corresponding apps or modules directory. The `test.sh` normally delegates to one of following Python scripts:
+# Usage
+Typically one would first build test apps` capstan packages (MPM files under `~/.capstan/packages`) using the `./scripts/build-capstan-mpm-packages` script. This is a pretty time expensive step as many apps are built from sources while others are taken from the host. But one would do it only once and re-use those MPM files from local capstan repo with every test run. Some MPMs (mostly of OSv modules) would be rebuilt every time given module changes: for example unit tests, run java, etc.
+
+Once test apps MPMs are available in local capstan repo, users would use the script `./scripts/tests/compose_and_test_selected_apps.sh` which automates the process of composing the images and running the `test.sh` in the corresponding apps or modules directory. The `test.sh` normally delegates to one of following Python scripts:
 
 - `./scripts/tests/test_app.py` - run an app and validate its standard output for expected text messages
 
@@ -45,12 +46,13 @@ Test groups:
   all - all apps
 ```
 
+# Test Apps
 At this point testing of following apps is automated:
 
-* **unit tests** - all unit tests typically run with `build check` except for `tracing_smoke_test`
+* _unit tests_ - all unit tests typically run with `build check` except for `tracing_smoke_test`
 * **httpserver API** - httpserver API tests typically executed by `cd modules/httpserver-api && make check-http && make check-ssl`
 * **golang-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-example/test.sh) built as shared library executed to check output for expected message
-* ** golang-pie-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-pie-example/test.sh) built as a PIE executed to check output for expected message
+* **golang-pie-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-pie-example/test.sh) built as a PIE executed to check output for expected message
 * **graalvm-example** - 'hello world' [GraalVM app](https://github.com/cloudius-systems/osv-apps/blob/master/graalvm-example/test.sh) to check output for expected message
 * **lua-hello-from-host** - 'hello world' [Lua app](https://github.com/cloudius-systems/osv-apps/blob/master/lua-hello-from-host/test.sh) to check output for expected message
 * **rust-example** - 'hello world' [Rust app](https://github.com/cloudius-systems/osv-apps/blob/master/rust-example/test.sh) to check output for expected message
@@ -80,6 +82,7 @@ At this point testing of following apps is automated:
 * **apache-kafka**
 * **elasticsearch**
 
+# Prerequisites
 In order for all apps to be tested following tools need to be installed:
  - curl
  - ab
@@ -92,8 +95,7 @@ In order for all apps to be tested following tools need to be installed:
  - YCSB (http://github.com/brianfrankcooper/YCSB.git)
  - ffmpeg
 
-It should be very easy to automate new app by adding relevant `test.sh` script.
-
+# Environment Variables
 Following environment variables can be used to customize running the tests:
 * `OSV_KERNEL` - the path of the `kernel.elf` used to run the tests apps on
 * `TESTER` - name of the tester app used to stress test http apps: `ab` (default) or `wrk`
