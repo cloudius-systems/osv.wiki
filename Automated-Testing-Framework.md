@@ -46,6 +46,14 @@ Test groups:
   all - all apps
 ```
 
+# Usage examples
+- `./scripts/build-capstan-mpm-packages kernel` - build kernel and bootstrap mpm packages
+- `./scripts/build-capstan-mpm-packages kernel_and_modules` - build kernel and standard modules
+- `./scripts/tests/compose_and_test_selected_apps.sh simple` - composes ZFS test images for simple apps and runs them on QEMU
+- `./scripts/tests/compose_and_test_selected_apps.sh -rf simple` - runs ZFS test images for simple apps on Firecracker
+- `OSV_KERNEL=build/release/kernel.elf TESTER=wrk ./scripts/tests/compose_and_test_selected_apps.sh -r http` - runs ZFS test images for HTTP apps using OSv kernel (direct kernel mode) located at `build/release/kernel.elf` and uses `wrk` to stress test each app
+- `YCSB_HOME=~/projects/YCSB OSV_KERNEL=build/release/kernel.elf ./scripts/tests/compose_and_test_selected_apps.sh -rR keydb` - run ROFS image of the keydb app 
+
 # Test Apps
 At this point testing of following apps is automated:
 
