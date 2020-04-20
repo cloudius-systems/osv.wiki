@@ -81,18 +81,27 @@ At this point testing of following apps is automated:
 * **elasticsearch**
 
 In order for all apps to be tested following tools need to be installed:
-
+ - curl
+ - ab
+ - wrk
+   - https://github.com/wg/wrk/wiki/Installing-Wrk-on-Linux
+ - redis-benchmark (part of redis)
+ - iperf3
+ - sysbench (for mysql)
+ - capstan
+ - YCSB (http://github.com/brianfrankcooper/YCSB.git)
+ - ffmpeg
 
 It should be very easy to automate new app by adding relevant `test.sh` script.
 
 Following environment variables can be used to customize running the tests:
-* `OSV_KERNEL - the path of the `kernel.elf` used to run the tests apps on
+* `OSV_KERNEL` - the path of the `kernel.elf` used to run the tests apps on
 * `TESTER` - name of the tester app used to stress test http apps: `ab` (default) or `wrk`
 * `TESTER_CONCURRENCY` - number of concurrent requests used when stress-testing http apps
 * `TESTER_COUNT` - number of requests made by `ab`
 * `TESTER_DURATION` - duration of stress test run in seconds if `TESTER` is `wrk`
 * `TESTER_THREADS` - number of worker threads if `TESTER` is `wrk`
 * `OSV_FC_NIC` - name of the physical NIC to be used when setting up firecracker networking (see this [wiki page](https://github.com/cloudius-systems/osv/wiki/Running-OSv-on-Firecracker#networking))
-* `YCSB_HOME' - location of the YCSB testing project directory used to stress tests redis and keydb
+* `YCSB_HOME` - location of the YCSB testing project directory used to stress tests redis and keydb
 
 ** Example runs:
