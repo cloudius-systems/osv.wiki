@@ -50,37 +50,37 @@ Test groups:
 At this point testing of following apps is automated:
 
 * _unit tests_ - all unit tests typically run with `build check` except for `tracing_smoke_test`
-* **httpserver API** - httpserver API tests typically executed by `cd modules/httpserver-api && make check-http && make check-ssl`
-* **golang-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-example/test.sh) built as shared library executed to check output for expected message
-* **golang-pie-example** - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-pie-example/test.sh) built as a PIE executed to check output for expected message
-* **graalvm-example** - 'hello world' [GraalVM app](https://github.com/cloudius-systems/osv-apps/blob/master/graalvm-example/test.sh) to check output for expected message
-* **lua-hello-from-host** - 'hello world' [Lua app](https://github.com/cloudius-systems/osv-apps/blob/master/lua-hello-from-host/test.sh) to check output for expected message
-* **rust-example** - 'hello world' [Rust app](https://github.com/cloudius-systems/osv-apps/blob/master/rust-example/test.sh) to check output for expected message
-* **stream**
-* **python2-from-host|python3-from-host**  - 'hello world' [Python 2/3 app](https://github.com/cloudius-systems/osv-apps/blob/master/python-from-host/test.sh) to check output for expected message
-* **golang-httpserver**
-* **golang-pie-httpserver**
-* **graalvm-httpserver**
-* **lighttpd**
-* **nginx**
-* **rust-httpserver**
-* **jetty**
-* **tomcat**
-* **vertx**
-* **spring-boot-example**
-* **node-express-example**
-* **node-socketio-example**
-* **specjvm** - SpecJVM 2008 test suite intended to test JVM on OSv 
-* **iperf3**
-* **graalvm-netty-plot**
-* **ffmpeg** - various tests including extracting images and transcoding to another format
-* **redis-memonly** - tested with `redis-benchmark` and `YCSB`
-* **keydb** - tested with `redis-benchmark` and `YCSB`
-* **cli**
-* **mysql** - tested with sysbench
-* **apache-derby**
-* **apache-kafka**
-* **elasticsearch**
+* _httpserver API_ - httpserver API tests typically executed by `cd modules/httpserver-api && make check-http && make check-ssl`
+* _golang-example_ - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-example/test.sh) built as shared library executed to check output for expected message
+* _golang-pie-example_ - 'hello world' [Golang app](https://github.com/cloudius-systems/osv-apps/blob/master/golang-pie-example/test.sh) built as a PIE executed to check output for expected message
+* _graalvm-example_ - 'hello world' [GraalVM app](https://github.com/cloudius-systems/osv-apps/blob/master/graalvm-example/test.sh) to check output for expected message
+* _lua-hello-from-host_ - 'hello world' [Lua app](https://github.com/cloudius-systems/osv-apps/blob/master/lua-hello-from-host/test.sh) to check output for expected message
+* _rust-example_ - 'hello world' [Rust app](https://github.com/cloudius-systems/osv-apps/blob/master/rust-example/test.sh) to check output for expected message
+* _stream_
+* _python2-from-host|python3-from-host_ - 'hello world' [Python 2/3 app](https://github.com/cloudius-systems/osv-apps/blob/master/python-from-host/test.sh) to check output for expected message
+* _golang-httpserver_
+* _golang-pie-httpserver_
+* _graalvm-httpserver_
+* _lighttpd_
+* _nginx_
+* _rust-httpserver_
+* _jetty_
+* _tomcat_
+* _vertx_
+* _spring-boot-example_
+* _node-express-example_
+* _node-socketio-example_
+* _specjvm_ - SpecJVM 2008 test suite intended to test JVM on OSv 
+* _iperf3_
+* _graalvm-netty-plot_
+* _ffmpeg_ - various tests including extracting images and transcoding to another format
+* _redis-memonly_ - tested with `redis-benchmark` and `YCSB`
+* _keydb_ - tested with `redis-benchmark` and `YCSB`
+* _cli_
+* _mysql_ - tested with sysbench
+* _apache-derby_
+* _apache-kafka_
+* _elasticsearch_
 
 # Prerequisites
 In order for all apps to be tested following tools need to be installed:
