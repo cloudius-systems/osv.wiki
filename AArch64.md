@@ -1,22 +1,26 @@
 The AArch64 port of OSv has been progressing over the years since 2015 and this ongoing effort can be broken down into three waves. The initial and most fundamental work was done by Claudio Fontana and others from Huawei Technologies Duesseldorf GmbH in 2015. The second "wave" contributions to add Xen support came from [Sergiy Kibrik](https://github.com/cloudius-systems/osv/commits?author=sa-kib) in 2017. The latest effort has been picked up by Waldemar Kozaczuk in late 2019.
 
+## State of the AArch64 Port as of July 2020
+As of this writing, OSv can boot in both emulated mode on QEMU as well as on "real hardware" on QEMU and Firecracker with KVM enabled. The latter has been tested on Raspberry PI 4b on Ubuntu 19.10 and 20.04 and is limited to single vCPU due to some unresolved SMP bug (see below). On both QEMU and Firecracker `virtio-blk`, `virtio-net` and `virtio-rng` and serial console devices are recognized and supported; on QEMU the virtio support is PCI-based, though without MSI/MSI-X extension, on Firecracker it is MMIO-based. Furthermore one can run simple applications as well as some unit tests loaded from RAMFS or ROFS disk (ZFS is not supported at this time due to a bug, see below). Networking seems to function as well, based on the fact that DHCP works and OSv guest responds to ping from a host. More complicated apps like iperf3 or web server apps have not been tested as they fail to load due to some limitations in the dynamic linker it seems.
+
+## Latest Improvements
+* Added support of AWS Firecracker
+* Improved building process of kernel and unit tests on Fedora
+* Enhanced loader.py to support better debugging of OSv on AArch64
+* [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
+
 ## Bugs
 * Memmove bug affecting parsing of command line
-* Hangs on cpus >= 2 on KVM
+* Hangs while booting on KVM with #vCPUs >= 2 
 * Frequently crashes on power-off
-* ZFS and default ROFS crashes
+* ZFS and ROFS with caching enabled does not work (gets into an infinite loop)
 
 ## Gap with respect to X64
 * Lack of floating-point support
 * Lack of TLS support for applications
-* Single stack; like x64 needs dedicated interrupt, exception and syscall stacks
+* Single stack only
+   * Like X64, AAch64 port needs dedicated interrupt, exception and syscall stacks
 * No GICv2m or GICv3 support, therefore no MSI or MSI-X at the moment
-
-## Latest Improvements
-* Support AWS firecracker
-* Improved building kernel and tests on Fedora
-* Enhanced loader.py to support better debugging of OSv on AArch64
-* [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
 
 ## Building, Running, Debugging
 
