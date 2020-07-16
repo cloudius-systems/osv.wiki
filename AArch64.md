@@ -1,4 +1,4 @@
-The AArch64 port of OSv has been progressing over the years since 2015 and this effort can be broken down into three waves. The initial and most fundamental work was done by Claudio Fontana and others from Huawei Technologies Duesseldorf GmbH in 2015. The second "wave" contributions to add Xen support came from [Sergiy Kibrik](https://github.com/cloudius-systems/osv/commits?author=sa-kib) in 2017. The latest effort has been picked up by Waldemar Kozaczuk in late 2019.
+The AArch64 port of OSv has been progressing over the years since 2015 and this ongoing effort can be broken down into three waves. The initial and most fundamental work was done by Claudio Fontana and others from Huawei Technologies Duesseldorf GmbH in 2015. The second "wave" contributions to add Xen support came from [Sergiy Kibrik](https://github.com/cloudius-systems/osv/commits?author=sa-kib) in 2017. The latest effort has been picked up by Waldemar Kozaczuk in late 2019.
 
 ## Bugs
 * Memmove bug affecting parsing of command line
@@ -14,6 +14,8 @@ The AArch64 port of OSv has been progressing over the years since 2015 and this 
 
 ## Latest Improvements
 * Support AWS firecracker
+* Improved building kernel and tests on Fedora
+* Enhanced loader.py to support better debugging of OSv on AArch64
 * [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
 
 ## Building, Running, Debugging
