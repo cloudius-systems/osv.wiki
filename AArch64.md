@@ -1,3 +1,46 @@
+The AArch64 port of OSv has been progressing over the years since 2015 and this effort can be broken down into three waves. The initial and most fundamental work was done by Claudio Fontana and others from Huawei Technologies Duesseldorf GmbH in 2015. The second "wave" contributions to add Xen support came from [Sergiy Kibrik](https://github.com/cloudius-systems/osv/commits?author=sa-kib) in 2017. The latest effort has been picked up by Waldemar Kozaczuk in late 2019.
+
+## Bugs
+* Memmove bug affecting parsing of command line
+* Hangs on cpus >= 2 on KVM
+* Frequently crashes on power-off
+* ZFS and default ROFS crashes
+
+## Gap with respect to X64
+* Lack of floating-point support
+* Lack of TLS support for applications
+* Single stack; like x64 needs dedicated interrupt, exception and syscall stacks
+* No GICv2m or GICv3 support, therefore no MSI or MSI-X at the moment
+
+## Latest Improvements
+* Support AWS firecracker
+* [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
+
+## Building, Running, Debugging
+
+## Setup Raspberry PI 4 for OSv
+Non-SSD boot simply requires installing the Raspberry PI version of Ubuntu 20.04 from https://ubuntu.com/download/raspberry-pi on the SD card.
+
+Also installing 64-bit Raspberry Pi OS from https://downloads.raspberrypi.org/raspios_arm64/images/raspios_arm64-2020-05-28/ into SSD can be easily installed for example on Ubuntu sing “Disks” app provided the boot-loader on the Raspberry PI is upgraded to SSD-bootable.
+
+Steps for SSD boot (somewhat based on https://tynick.com/blog/05-22-2020/raspberry-pi-4-boot-from-usb/, https://www.raspberrypi.org/forums/viewtopic.php?t=275291 and https://www.raspberrypi.org/forums/viewtopic.php?f=131&t=268476#p1634061):
+1. Install 64-bit Raspberry Pi OS on SD.
+2. Boot above and upgrade boot loader - follow the 1st article.
+    * At this point you install 64-bit Raspberry Pi OS on SSD and be able to boot from SSD without SD.
+3. Using a laptop with Ubuntu, get Ubuntu Get Raspberry Pi version of 20.04 and install it on SSD using “Disks” app (restore disk, not partition).
+4. Mount 64-bit Raspberry Pi OS SD from step 1 on the same laptop.
+5. Copy (overwrite) start4.elf and fixup4.dat from Raspberry Pi OS boot partition to Ubuntu boot partition.
+6. Edit config.txt on Ubuntu boot partition by following https://www.raspberrypi.org/forums/viewtopic.php?f=131&t=268476#p1634061.
+7. Uncompress `vmlinuz` from Ubuntu partition and overwrite it with the uncompressed copy of it.
+8. After each ‘apt-get upgrade” repeat step 7 above again if kernel updated.
+
+To prepare for OSv:
+* `sudo apt-get install qemu-kvm` - to install QEMU
+* `sudo usermod -aG kvm <user>` - to enable KVM
+
+##
+_The documentation below had been written by Claudio Fontana and describes **the state of AArch64 port of OSv as of circa 2015**._
+
 The AArch64 Port of OSv is ongoing, initially targeting the QEMU [Mach-virt](http://git.qemu.org/?p=qemu.git;a=blob;f=hw/arm/virt.c) platform, running on the [ARM Foundation Model v8](http://www.arm.com/products/tools/models/fast-models/foundation-model.php) or on the APM X-Gene Mustang development board.
 
 ## Functional Status
