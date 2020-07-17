@@ -11,7 +11,8 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 * Enhanced loader.py to support better debugging of OSv on AArch64
 * [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
 
-## Bugs
+## Bugs/Limitations
+* [Dynamically map kernel code in early boot](https://github.com/cloudius-systems/osv/issues/1087)
 * Memmove bug affecting parsing of command line
 * Hangs while booting on KVM with #vCPUs >= 2 
 * Frequently crashes on power-off
@@ -25,18 +26,54 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 * No GICv2m or GICv3 support, therefore no MSI or MSI-X at the moment
 
 ## Building, Running, Debugging
-As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded.
+As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded. If you happen to have different Linux distribution, you can always use [the Fedora OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-fedora-31-builder-base). With hopefully small changes, in the future, it should be also possible to build the AArch64 version of OSv on Raspberry PI 4.
+
+You can build either RAMFS or ROFS images like so:
+```
+./scripts/build image=empty fs=ramfs -j4 arch=aarch64
+./scripts/build image=native-example fs=rofs -j4 arch=aarch64 --create-disk
+```
+
+You can run OSv either in emulated AArch64 mode on QEMU on X64 hardware or on QEMU and Firecracker on AArch64 hardware with KVM enabled. Here is an example of using `run.py` to run OSv in emulated mode on QEMU:
+```
+./scripts/run.py --arch aarch64
+```
+
+Please note that in order to run OSv on Firecracker you need to manually change kernel addresses from `0x40080000` to `0x80080000` like so:
+```
+diff --git a/Makefile b/Makefile
+index 3c609a1c..8bc0953d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -451,8 +451,8 @@ endif # x64
+ 
+ ifeq ($(arch),aarch64)
+ 
+-kernel_base := 0x40080000
+-kernel_vm_base := 0x40080000
++kernel_base := 0x80080000
++kernel_vm_base := 0x80080000
+ app_local_exec_tls_size := 0x0
+ 
+ include $(libfdt_base)/Makefile.libfdt
+``` 
+
+This is necessary until we address [the relevant shortcoming](https://github.com/cloudius-systems/osv/issues/1087).
+
+
+One can debug OSv on QEMU as simple as pointing gdb to the AArch64 version of the loader.elf like so:
+```
+gdb build/release.aarch64/loader.elf
+```
 
 ## Setup Raspberry PI 4 for OSv
-Non-SSD boot simply requires installing the Raspberry PI version of Ubuntu 20.04 from https://ubuntu.com/download/raspberry-pi on the SD card.
-
-Also installing 64-bit Raspberry Pi OS from https://downloads.raspberrypi.org/raspios_arm64/images/raspios_arm64-2020-05-28/ into SSD can be easily installed for example on Ubuntu sing “Disks” app provided the boot-loader on the Raspberry PI is upgraded to SSD-bootable.
+The easiest way is to use non-SSD boot which simply requires installing the Raspberry PI version of Ubuntu 20.04 from https://ubuntu.com/download/raspberry-pi on the SD card. However, the performance is not going to great as disk I/O with SD is much worse than with SSD. Setting up Raspberry PI 4 so it can boot Ubuntu from SSD is more involved but you get much better performance. 
 
 Steps for SSD boot (somewhat based on https://tynick.com/blog/05-22-2020/raspberry-pi-4-boot-from-usb/, https://www.raspberrypi.org/forums/viewtopic.php?t=275291 and https://www.raspberrypi.org/forums/viewtopic.php?f=131&t=268476#p1634061):
-1. Install 64-bit Raspberry Pi OS on SD.
+1. Install [64-bit Raspberry Pi OS](https://downloads.raspberrypi.org/raspios_arm64/images/raspios_arm64-2020-05-28/) on SD.
 2. Boot above and upgrade boot loader - follow the 1st article.
-    * At this point you install 64-bit Raspberry Pi OS on SSD and be able to boot from SSD without SD.
-3. Using a laptop with Ubuntu, get Ubuntu Get Raspberry Pi version of 20.04 and install it on SSD using “Disks” app (restore disk, not partition).
+    * At this point, you should be able to boot from SSD without SD, **if you installed 64-bit Raspberry Pi OS on SSD**, but we want Ubuntu 20.04. The 64-bit Raspberry Pi OS is fairly outdated in terms of available development packages like gcc (only 8.3) or QEMU which is pretty much unavailable in a usable form. 
+3. Using a laptop with Ubuntu, get Raspberry Pi 64-bit version of Ubuntu 20.04 and install it on SSD for example by using the “Disks” app (restore disk, not partition).
 4. Mount 64-bit Raspberry Pi OS SD from step 1 on the same laptop.
 5. Copy (overwrite) start4.elf and fixup4.dat from Raspberry Pi OS boot partition to Ubuntu boot partition.
 6. Edit config.txt on Ubuntu boot partition by following https://www.raspberrypi.org/forums/viewtopic.php?f=131&t=268476#p1634061.
