@@ -1,7 +1,9 @@
 The AArch64 port of OSv has been progressing over the years since 2015 and this ongoing effort can be broken down into three waves. The initial and most fundamental work was done by Claudio Fontana and others from Huawei Technologies Duesseldorf GmbH in 2015. The second "wave" contributions to add Xen support came from [Sergiy Kibrik](https://github.com/cloudius-systems/osv/commits?author=sa-kib) in 2017. The latest effort has been picked up by Waldemar Kozaczuk in late 2019.
 
 ## State of the AArch64 Port as of July 2020
-As of this writing, OSv can boot in both emulated mode on QEMU as well as on "real hardware" on QEMU and Firecracker with KVM enabled. The latter has been tested on Raspberry PI 4b on Ubuntu 19.10 and 20.04 and is limited to single vCPU due to some unresolved SMP bug (see below). On both QEMU and Firecracker `virtio-blk`, `virtio-net` and `virtio-rng` and serial console devices are recognized and supported; on QEMU the virtio support is PCI-based, though without MSI/MSI-X extension, on Firecracker it is MMIO-based. Furthermore one can run simple applications as well as some unit tests loaded from RAMFS or ROFS disk (ZFS is not supported at this time due to a bug, see below). Networking seems to function as well, based on the fact that DHCP works and OSv guest responds to ping from a host. More complicated apps like iperf3 or web server apps have not been tested as they fail to load due to some limitations in the dynamic linker it seems.
+As of this writing, OSv can boot in both emulated AArch64 mode on QEMU on X64 hardware as well as on QEMU and Firecracker on AArch64 hardware with KVM enabled. The latter has been tested on Raspberry PI 4b on Ubuntu 19.10 and 20.04 and is limited to single vCPU due to some unresolved SMP bug (see below). The XEN support has not been tested in any way by the author of this paragraph.
+
+On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and serial console devices are recognized and supported; on QEMU the virtio support is PCI-based, though without MSI/MSI-X extension, on Firecracker it is MMIO-based. Furthermore one can run simple applications as well as some unit tests loaded from RAMFS or ROFS disk (ZFS is not supported at this time due to a bug, see below). Networking seems to function as well, based on the fact that DHCP works and OSv guest responds to ping from a host. More complicated apps like iperf3 or web server apps have not been tested as they fail to load due to some limitations in the dynamic linker it seems.
 
 ## Latest Improvements
 * Added support of AWS Firecracker
@@ -23,6 +25,7 @@ As of this writing, OSv can boot in both emulated mode on QEMU as well as on "re
 * No GICv2m or GICv3 support, therefore no MSI or MSI-X at the moment
 
 ## Building, Running, Debugging
+As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded.
 
 ## Setup Raspberry PI 4 for OSv
 Non-SSD boot simply requires installing the Raspberry PI version of Ubuntu 20.04 from https://ubuntu.com/download/raspberry-pi on the SD card.
