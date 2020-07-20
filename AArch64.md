@@ -12,11 +12,11 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 * [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
 
 ## Bugs/Limitations
-* [Dynamically map kernel code in early boot](https://github.com/cloudius-systems/osv/issues/1087)
-* Memmove bug affecting parsing of command line
-* Hangs while booting on KVM with #vCPUs >= 2 
-* Frequently crashes on power-off
-* ZFS and ROFS with caching enabled does not work (gets into an infinite loop)
+* [aarch64: dynamically map kernel code in early boot](https://github.com/cloudius-systems/osv/issues/1087)
+* [aarch64: bugs in arm-clock](https://github.com/cloudius-systems/osv/issues/1091)
+* [aarch64: hangs while booting on KVM with #vCPUs >= 2](https://github.com/cloudius-systems/osv/issues/1092)
+* [aarch64: OSv crashes frequently during power-off process with ROFS](https://github.com/cloudius-systems/osv/issues/1093)
+* ZFS and ROFS with caching enabled does not work (gets into an infinite loop); seems to be caused by mmap related bugs (for example tst-mmap is failing as well)
 
 ## Gap with respect to X64
 * Lack of floating-point support
