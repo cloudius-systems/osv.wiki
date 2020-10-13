@@ -68,7 +68,10 @@ gdb build/release/loader.elf
 
 This starts the debugger on the unstripped executable from the release build (replace, of course, the “release” by “debug” if you are running the debug build).
 
-After starting gdb, you’ll want to attach to a running OSV guest with the “`connect`” command.
+After starting gdb, you’ll want to attach to a running OSV guest with
+
+```connect```
+
 Connect will stop the running guest, and attach to it. 
 
 At this point, gdb only knows about the symbols present in loader.elf, which is the OSV kernel. However, most likely the running application loaded additional shared objects, and we should let gdb know of these additional objects, so it will be able to show symbolic names when encountering functions from these objects. The new gdb command
