@@ -35,6 +35,9 @@ The `program::get_library()` is the critical point where dynamic linker gets inv
 The main program (kernel?) gets instantiated by `elf::create_main_program()` called from loader.cc 
 
 `application::new_program()` instantiates new program for new ELF namespace with new base address. 
+# TLS (Thread Local Storage)
+Thread local storage is what allows applications and shared libraries to use variables stored in memory specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
+
 # References
 * [The ELF Specification](http://sco.com/developers/gabi/latest/contents.html)
 * [How To Write Shared Libraries](https://akkadia.org/drepper/dsohowto.pdf)
