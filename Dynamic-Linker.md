@@ -67,6 +67,8 @@ Static TLS block is an area of memory allocated for each thread independently in
     //       |SO_3 |SO_2 |KERNEL        | EXE  |
     //       |-----|-----|--------------|------|
 ``` 
+## Flow
+As OSv loads an ELF object (see `core/elf.cc:void object::process_headers()`), it detects any TLS segment and captures its size, alignment, and its address in memory. After `std::shared_ptr<elf::object> program::load_object(..)` loads ELF in memory (more specifically `mmap`-s it), OSv dynamic linker calls `void object::init_static_tls()` which in essence builds the TLS template for the main app object based on its own TLS segment and any of its dependencies. More specifically it calculates total TLS template size (stored in `object::_initial_tls_size` member variable) and iterates over its all dependant objects to copy their TLS data to `object::_initial_tls` buffer by delegating to the `void object::prepare_initial_tls(..)` or `void object::prepare_local_tls(..)` methods that are arch (AArch64 or X86_64) specific. At the same time, it also stores the offsets of TLS data for each object in `object::_initial_tls_offsets` vector. So at the end the `init_static_tls()` sets 3 key variables - `object::_initial_tls`, `object::_initial_tls_size` and `object::_initial_tls_offsets`.
 
 # References
 * [The ELF Specification](http://sco.com/developers/gabi/latest/contents.html)
