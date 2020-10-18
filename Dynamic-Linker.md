@@ -38,6 +38,8 @@ The main program (kernel?) gets instantiated by `elf::create_main_program()` cal
 # TLS (Thread Local Storage)
 Thread local storage is what allows applications and shared libraries to use variables stored in memory specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
 
+Before we delve into what OSv dynamic linker does to support TLS, it is important to understand two different formats of static TLS block layout - so-called Variant I and Variant II - and 4 different models of accessing TLS variables. 
+
 # References
 * [The ELF Specification](http://sco.com/developers/gabi/latest/contents.html)
 * [How To Write Shared Libraries](https://akkadia.org/drepper/dsohowto.pdf)
