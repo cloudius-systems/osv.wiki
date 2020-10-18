@@ -38,7 +38,35 @@ The main program (kernel?) gets instantiated by `elf::create_main_program()` cal
 # TLS (Thread Local Storage)
 Thread local storage is what allows applications and shared libraries to use variables stored in memory specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
 
-Before we delve into what OSv dynamic linker does to support TLS, it is important to understand two different formats of static TLS block layout - so-called Variant I and Variant II - and 4 different models of accessing TLS variables. 
+Before we delve into what OSv dynamic linker does to support TLS, it is important to understand two different formats of static TLS block layout - so-called *Variant I* and *Variant II* - and 4 different models of accessing TLS variables.
+
+Static TLS block is an area of memory allocated for each thread independently intended to store thread-local variables and built from a *template* derived when loading the main application and its dependant libraries. The template, in essence, specifies the total size of the TLS block, the offsets in it for each ELF object including OSv kernel, and any initial values for the TLS variables in those objects. The static TLS does not _change_ once the thread is created and running; that is why it is called 'static' after all. In *Variant I* (used in AArch64 port) the data is laid out from 'left-to-right' (local-exec for PIEs, kernel followed with other objects). In *Variant II* (used in X86_64 port) the data is laid out from 'right-to-left' which is exactly opposite to *Variant I*.
+- Variant I
+```
+    // (1) - TLS memory area layout with app as shared library
+    // |------|--------------|-----|-----|-----|
+    // |<NONE>|KERNEL        |SO_1 |SO_2 |SO_3 |
+    // |------|--------------|-----|-----|-----|
+
+    // (2) - TLS memory area layout with PIE or
+    // position dependant executable
+    // |------|--------------|-----|-----|
+    // | EXE  |KERNEL        |SO_2 |SO_3 |
+    // |------|--------------|-----|-----|
+```
+- Variant II
+```
+    // (1) - TLS memory area layout with app shared library
+    // |-----|-----|-----|--------------|------|
+    // |SO_3 |SO_2 |SO_1 |KERNEL        |<NONE>|
+    // |-----|-----|-----|--------------|------|
+
+    // (2) - TLS memory area layout with pie or
+    // position dependant executable
+    //       |-----|-----|---------------------|
+    //       |SO_3 |SO_2 |KERNEL        | EXE  |
+    //       |-----|-----|--------------|------|
+``` 
 
 # References
 * [The ELF Specification](http://sco.com/developers/gabi/latest/contents.html)
