@@ -36,9 +36,9 @@ The main program (kernel?) gets instantiated by `elf::create_main_program()` cal
 
 `application::new_program()` instantiates new program for new ELF namespace with new base address. 
 # TLS (Thread Local Storage)
-Thread local storage is what allows applications and shared libraries to use variables stored in memory specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
+Thread local storage (TLS) is a mechanism that allows applications and shared libraries to use variables stored in memory area specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
 
-Before we delve into what OSv dynamic linker does to support TLS, it is important to understand two different formats of static TLS block layout - so-called *Variant I* and *Variant II* - and 4 different models of accessing TLS variables.
+Before we delve into what OSv dynamic linker does to support TLS, it is important to understand two different formats of static TLS block layout - so-called *Variant I* and *Variant II* - and 4 different models of accessing TLS variables: *local-exec*, *initial-exec*, *general-dynamic* and *local-dynamic*.
 
 Static TLS block is an area of memory allocated for each thread independently intended to store thread-local variables and built from a *template* derived when loading the main application and its dependant libraries. The template, in essence, specifies the total size of the TLS block, the offsets in it for each ELF object including OSv kernel, and any initial values for the TLS variables in those objects. The static TLS does not _change_ once the thread is created and running; that is why it is called 'static' after all. In *Variant I* (used in AArch64 port) the data is laid out from 'left-to-right' (local-exec for PIEs, kernel followed with other objects). In *Variant II* (used in X86_64 port) the data is laid out from 'right-to-left' which is exactly opposite to *Variant I*.
 - Variant I
@@ -68,7 +68,19 @@ Static TLS block is an area of memory allocated for each thread independently in
     //       |-----|-----|--------------|------|
 ``` 
 ## Flow
-As OSv loads an ELF object (see `core/elf.cc:void object::process_headers()`), it detects any TLS segment and captures its size, alignment, and its address in memory. After `std::shared_ptr<elf::object> program::load_object(..)` loads ELF in memory (more specifically `mmap`-s it), OSv dynamic linker calls `void object::init_static_tls()` which in essence builds the TLS template for the main app object based on its own TLS segment and any of its dependencies. More specifically it calculates total TLS template size (stored in `object::_initial_tls_size` member variable) and iterates over its all dependant objects to copy their TLS data to `object::_initial_tls` buffer by delegating to the `void object::prepare_initial_tls(..)` or `void object::prepare_local_tls(..)` methods that are arch (AArch64 or X86_64) specific. At the same time, it also stores the offsets of TLS data for each object in `object::_initial_tls_offsets` vector. So at the end the `init_static_tls()` sets 3 key variables - `object::_initial_tls`, `object::_initial_tls_size` and `object::_initial_tls_offsets`.
+The role of the dynamic linker with respect to TLS handling is to connect the "dots" which at a high-level can be divided into 4 phases:
+- processing TLS program header to detect the size and other specifics of TLS data,
+- processing TLS-related relocations,
+- building memory blueprint for TLS - so called template,
+- and finally allocating and initializing TLS blocks for each thread before it is started.
+
+In the 1st phase, as OSv dynamic linker loads an ELF object in `core/elf.cc:std::shared_ptr<elf::object> program::load_object(..)`, it first `mmap`s all PT_LOAD segments and then processes all headers (see `core/elf.cc:void object::process_headers()`) to detect any TLS segment and capture its size, alignment, and its address in memory.
+
+In the 2nd phase, the dynamic linker processes all relocations including those in both GOT (Global Offset Table) and PLT (Procedure Linkage Table). Some of those relocations are TLS specific and are processed in a specific way:
+- `R_X86_64_DTPMOD64`: to identify the module ID (unique id assigned to each ELF object) where the given TLS variable referenced by this relocation is located; please note that the `R_X86_64_DTPMOD64` relocation may be in one ELF object and its definition and location maybe in another one or the same
+- `R_X86_64_DTPOFF64`
+
+After `std::shared_ptr<elf::object> program::load_object(..)` loads ELF in memory (more specifically `mmap`-s it), OSv dynamic linker calls `void object::init_static_tls()` which in essence builds the TLS template for the main app object based on its own TLS segment and any of its dependencies. More specifically it calculates total TLS template size (stored in `object::_initial_tls_size` member variable) and iterates over its all dependant objects to copy their TLS data to `object::_initial_tls` buffer by delegating to the `void object::prepare_initial_tls(..)` or `void object::prepare_local_tls(..)` methods that are arch (AArch64 or X86_64) specific. At the same time, it also stores the offsets of TLS data for each object in `object::_initial_tls_offsets` vector. So at the end the `init_static_tls()` sets 3 key variables - `object::_initial_tls`, `object::_initial_tls_size` and `object::_initial_tls_offsets`.
 
 # References
 * [The ELF Specification](http://sco.com/developers/gabi/latest/contents.html)
