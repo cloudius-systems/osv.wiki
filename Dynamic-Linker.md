@@ -1,14 +1,22 @@
 # Introduction
 OSv is made of many components but the dynamic linker is probably the most essential one as it interacts with and ties all other components together and is responsible for bootstrapping an application. In essence, it involves locating an ELF file on the filesystem, loading it into memory using `mmap()`, processing its headers and segments to relocate symbols, configuring TLS, executing its init functions, loading any dependant ELF objects, and finally starting the app. Please note that unlike Linux, the dynamic linker is an integral part of the OSv kernel. Most of the dynamic linker code is located in `core/elf.cc`, `arch/<arch>/arch-elf.cc` and `core/app.cc`.
 # Entities
-## [`elf::program`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L497-L640) - represent the dynamic linker's view of the running program. Typically there is only one instance of it created by `elf::create_main_program()` called from `loader.cc`. The `program` constructor (??) sets the program base in memory, initializes `_core` - an instance of `elf::memory_image` to represent the ELF of OSv kernel, and finally sets up a default set of "supplied" modules like `libc.so.6`, `libpthread.so.0`, etc. The default main program is stored in the `s_program` global variable, so effectively the `elf::program` is a singleton, but it is possible to create multiple instances for new ELF namespaces (see below). The key methods of the `program` class are:
-   * `std::shared_ptr<object>` **`program::get_library`**`(std::string name, std::vector<std::string> extra_path, bool delay_init)` - the main method called from `osv::application` constructor and `libc/dlfcn.cc:dlopen()`; it instantiates an `elf::object` to represent the loaded ELF by delegating to `program::load_object(..)` (see below), builds static TLS template by calling `init_static_tls()` on the instantiated `object` and finally invokes the 'INIT' functions of ELF objects. 
-   * `std::shared_ptr<elf::object>` **`program::load_object`**`(std::string name, ..)` - locates an ELF file on the filesystem, creates an instance of `elf::object` to represent it and finally invokes number of key `object` methods on it (`load_segments()`, `process_headers()`, `load_needed()`, `relocate()` and `fix_permissions()`) to `mmap` segment of the ELF into memory and process its relocations among other things.
-   * `symbol_module` **`program::lookup`**`(const char* name)` - iterates over all objects in `elf::program::modules_list` and calls `object::lookup_symbol(name)` for each to finally return `symbol_module` for the **first found** occurrence
-* [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458) - represents an ELF object; implements logic to load an ELF file into memory and process its headers and relocations. The main method is `
-   * `void` **`object::relocate()`** - the top method that calls `relocate_rela()` and `relocate_pltgot()` to process the ELF object relocations
-   * `void` **`object::relocate_rela()`** - iterates over the table of relocation entries (`dynamic_ptr<Elf64_Rela>(DT_RELA)`) and calls `object::arch_relocate_rela()` for each `Elf64_Rela*` and passes its relocation type (`p->r_info & 0xffffffff`), index in the symbol table of the object being relocated (`p->r_info >> 32`), address of the relocation (`_base + p->r_offset`: where to write the relocation value to) and addend (`p->r_addend`) 
-   * `bool` **`object::arch_relocate_rela`**`(u32 type, u32 sym, void *addr, Elf64_Sxword addend)` - based on the relocation type (`type` argument) determines the relocation value (symbol relocated address or object module index or `st_value` (?) for TLS) and writes it to the relocation address (`addr` argument):
+## [`elf::program`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L497-L640)
+Represents the dynamic linker's view of the running program. Typically there is only one instance of it created by `elf::create_main_program()` called from `loader.cc`. The `program` constructor sets up the program base in memory, initializes `_core` - an instance of `elf::memory_image` to represent the ELF of OSv kernel, and finally sets up a default set of "supplied" modules like `libc.so.6`, `libpthread.so.0`, etc. The default main program is stored in the `s_program` global variable, so effectively the `elf::program` is a singleton, but it is possible to create multiple instances for new ELF namespaces (see below).
+
+The key methods are:
+* `std::shared_ptr<object>`**`get_library`**`(std::string name, std::vector<std::string> extra_path, bool delay_init)` - the main method called from `osv::application` constructor and `libc/dlfcn.cc:dlopen()`; it instantiates an `elf::object` to represent the loaded ELF by delegating to `program::load_object(..)` (see below), builds static TLS template by calling `init_static_tls()` on the instantiated `object` and finally invokes the 'INIT' functions of ELF objects. 
+* `std::shared_ptr<elf::object>`**`load_object`**`(std::string name, ..)` - locates an ELF file on the filesystem, creates an instance of `elf::object` to represent it and finally invokes number of key `object` methods on it (`load_segments()`, `process_headers()`, `load_needed()`, `relocate()` and `fix_permissions()`) to `mmap` segment of the ELF into memory and process its relocations among other things.
+* `void`**`init_library`**`(int argc, char** argv)`
+* `symbol_module`**`lookup`**`(const char* name)` - iterates over all objects returned by `program::modules_list program::modules_get()` and calls `object::lookup_symbol(name)` for each to finally return `symbol_module` for the **first found** occurrence. The `modules_list` holds a list of `elf::object`s maintained in search-priority order and managed as a RCU (Read-Copy-Update)[] structure.  
+
+## [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458)
+Represents an ELF object and implements logic to load an ELF file into memory and process its headers and relocations.
+
+The key methods are:
+* `void`**`relocate`**`()` - the top method that calls `relocate_rela()` and `relocate_pltgot()` to process the ELF object relocations
+* `void`**`relocate_rela`**`()` - iterates over the table of relocation entries (`dynamic_ptr<Elf64_Rela>(DT_RELA)`) and calls `arch_relocate_rela()` for each `Elf64_Rela*` and passes its relocation type (`p->r_info & 0xffffffff`), index in the symbol table of the object being relocated (`p->r_info >> 32`), address of the relocation (`_base + p->r_offset`: where to write the relocation value to) and addend (`p->r_addend`) 
+* `bool`**`arch_relocate_rela`**`(u32 type, u32 sym, void *addr, Elf64_Sxword addend)` - based on the relocation type (`type` argument) determines the relocation value (symbol relocated address or object module index or `st_value` (?) for TLS) and writes it to the relocation address (`addr` argument):
       * `R_X86_64_COPY` - calls `object::symbol_other(sym)` to find symbol in other objects
       * `R_X86_64_64` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates the value as `symbol.relocated_addr() + addend`
       * `R_X86_64_RELATIVE` - calculates the value as `_base + addend`
@@ -16,29 +24,31 @@ OSv is made of many components but the dynamic linker is probably the most essen
       * `R_X86_64_DTPMOD64` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates value as the module index of the object where symbol was found in; for `STN_UNDEF` uses index of `this` object
       * `R_X86_64_DTPOFF64` - (TLS) ???
       * `R_X86_64_TPOFF64` - (TLS)???
-   * `void` **`object::relocate_pltgot()`** - called from `object:relocate()` to process the PLT (Procedure Linkage Table) relocations mostly for functions; it iterates over entries in `DT_JMPREL` and either calls **`object::arch_relocate_jump_slot()`** if `bind_now` or sets the jump slots to resolve lazily later (`PLT_GOT`)
-   * `bool` **`object::arch_relocate_jump_slot`**`(u32 sym, void *addr, Elf64_Sxword addend, bool ignore_missing)` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and writes `symbol.relocated_addr()` to the relocation jump slot address (`addr` argument)  
-   * `void* object::resolve_pltgot(unsigned index)` - finds relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and finds symbol by calling `object::symbol()` and calls **`object::arch_relocate_jump_slot()`** to write the symbol`s relocated address
-   * `symbol_module object::symbol(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling **`program::lookup(name)`**; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`); called by following methods during relocation phase:
-      * `object::arch_relocate_rela()`
-      * `object::arch_relocate_jump_slot()`
-      * `object::resolve_pltgot()`
-   * `Elf64_Sym* object::lookup_symbol(const char* name)` - looks up symbol by name by delegating to either `lookup_symbol_old` or `lookup_symbol_gnu`; bails out if object not visible (during construction)
+* `void`**`relocate_pltgot`**`()` - called from `object:relocate()` to process the PLT (Procedure Linkage Table) relocations mostly for functions; it iterates over entries in `DT_JMPREL` and either calls **`object::arch_relocate_jump_slot()`** if `bind_now` or sets the jump slots to resolve lazily later (`PLT_GOT`)
+* `bool`**`arch_relocate_jump_slot`**`(u32 sym, void *addr, Elf64_Sxword addend, bool ignore_missing)` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and writes `symbol.relocated_addr()` to the relocation jump slot address (`addr` argument)  
+* `void*`**`resolve_pltgot`**`(unsigned index)` - finds relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and finds symbol by calling `object::symbol()` and calls **`object::arch_relocate_jump_slot()`** to write the symbol`s relocated address
+* `symbol_module`**`symbol`**`(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling **`program::lookup(name)`**; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`); called by following methods during relocation phase:
+  * `arch_relocate_rela()`
+  * `arch_relocate_jump_slot()`
+  * `resolve_pltgot()`
+* `Elf64_Sym*`**`lookup_symbol`**`(const char* name)` - looks up symbol by name by delegating to either `lookup_symbol_old` or `lookup_symbol_gnu`; bails out if object not visible (during construction)
    * `Elf64_Sym* object::lookup_symbol_old(const char* name)` - ???
    * `Elf64_Sym* object::lookup_symbol_gnu(const char* name)` - uses GNU hashmap
 
-* [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
-* [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
-* [`elf::symbol_module`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L483-L492)
-* [`osv::app_registry`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L57-L72)
-* [`osv::application`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L74-L257) - represents a running program and its `_program` member points to the program the application was created for.
+## [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
+## [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
+## [`elf::symbol_module`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L483-L492)
+## [`osv::app_registry`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L57-L72)
+## [`osv::application`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L74-L257)
+Represents a running program and its `_program` member points to the program the application was created for.
 
 # Flow
-The `program::get_library()` is the critical point where the dynamic linker gets involved in instantiating new application. 
+The `program::get_library()` is the critical point where the dynamic linker gets involved in instantiating new applications. 
 
 The main program (kernel?) gets instantiated by `elf::create_main_program()` called from loader.cc 
 
-`application::new_program()` instantiates new program for new ELF namespace with new base address. 
+`application::new_program()` instantiates new program for new ELF namespace with new base address.
+ 
 # TLS (Thread Local Storage)
 Thread local storage (TLS) is a mechanism that allows applications and shared libraries to use variables stored in memory area specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
 
