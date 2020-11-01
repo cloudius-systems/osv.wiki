@@ -5,22 +5,25 @@ As of this writing, OSv can boot in both emulated AArch64 mode on QEMU on X64 ha
 
 On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and serial console devices are recognized and supported; on QEMU the virtio support is PCI-based, though without MSI/MSI-X extension, on Firecracker it is MMIO-based. Furthermore one can run simple applications as well as some unit tests loaded from RAMFS or ROFS disk (ZFS is not supported at this time due to a bug, see below). Networking seems to function as well, based on the fact that DHCP works and OSv guest responds to ping from a host. More complicated apps like iperf3 or web server apps have not been tested as they fail to load due to some limitations in the dynamic linker it seems.
 
-## Latest Improvements
+## Latest Improvements and Bug Fixes
 * Added support of AWS Firecracker
 * Improved building process of kernel and unit tests on Fedora
 * Enhanced loader.py to support better debugging of OSv on AArch64
 * [Pre-parse configuration from DTB instead of relocating it](https://github.com/cloudius-systems/osv/commit/69a0ce39eb7c5af76bd2c714939c02ceb7ea398f)
+* [Added floating-point support as part of Musl 1.1.24 upgrade](https://github.com/cloudius-systems/osv/commit/815398537f665fca72b4c2040a6f70262d597ac5)
+* [Fix memory mapping initialization when booting with #vCPUs >= 2](https://github.com/cloudius-systems/osv/commit/60369ab0bd30aa240538f2cff525760a2e828a41)
+* [Implement sigsetjmp/siglongjmp](https://github.com/cloudius-systems/osv/commit/df598c6e8fabdaf5883ef502a0a26fb8f8805dec)
+* [Implement sigsetjmp/siglongjmp](https://github.com/cloudius-systems/osv/commit/df598c6e8fabdaf5883ef502a0a26fb8f8805dec)
+* [Implement feenableexcept/fedisableexcept/fegetexcept](https://github.com/cloudius-systems/osv/commit/bd3c1e8b1443ca0521303f4a09a352c374121a96)
+* [Implement static TLS support](https://github.com/cloudius-systems/osv/commit/3e898f4d9ceb32d6e23df8518589881883414a8e)
 
 ## Bugs/Limitations
 * [aarch64: dynamically map kernel code in early boot](https://github.com/cloudius-systems/osv/issues/1087)
 * [aarch64: bugs in arm-clock](https://github.com/cloudius-systems/osv/issues/1091)
-* [aarch64: hangs while booting on KVM with #vCPUs >= 2](https://github.com/cloudius-systems/osv/issues/1092)
-* [aarch64: OSv crashes frequently during power-off process with ROFS](https://github.com/cloudius-systems/osv/issues/1093)
 * ZFS and ROFS with caching enabled does not work (gets into an infinite loop); seems to be caused by mmap related bugs (for example tst-mmap is failing as well)
 
 ## Gap with respect to X64
-* Lack of floating-point support
-* Lack of TLS support for applications
+* Lack of dynamic TLS support for applications
 * Single stack only
    * Like X64, AAch64 port needs dedicated interrupt, exception and syscall stacks
 * No GICv2m or GICv3 support, therefore no MSI or MSI-X at the moment
@@ -28,15 +31,17 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 ## Building, Running, Debugging
 As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded. If you happen to have different Linux distribution, you can always use [the Fedora OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-fedora-31-builder-base). With hopefully small changes, in the future, it should be also possible to build the AArch64 version of OSv on Raspberry PI 4.
 
+_Please note that most applications (osv-apps) and modules cannot be built for aarch64. At this moment only the unit tests (the 'tests` module) can be built for aarch64 (please an example below)._
+
 You can build either RAMFS or ROFS images like so:
 ```
 ./scripts/build image=empty fs=ramfs -j4 arch=aarch64
-./scripts/build image=native-example fs=rofs -j4 arch=aarch64 --create-disk
+./scripts/build image=tests fs=rofs -j4 arch=aarch64 --create-disk
 ```
 
 You can run OSv either in emulated AArch64 mode on QEMU on X64 hardware or on QEMU and Firecracker on AArch64 hardware with KVM enabled. Here is an example of using `run.py` to run OSv in emulated mode on QEMU:
 ```
-./scripts/run.py --arch aarch64
+./scripts/run.py --arch aarch64 -e '/tests/tst-hello.so'
 ```
 
 Please note that in order to run OSv on Firecracker you need to manually change kernel addresses from `0x40080000` to `0x80080000` like so:
@@ -61,7 +66,7 @@ index 3c609a1c..8bc0953d 100644
 This is necessary until we address [the relevant shortcoming](https://github.com/cloudius-systems/osv/issues/1087).
 
 
-One can debug OSv on QEMU as simple as pointing gdb to the AArch64 version of the loader.elf like so:
+One can debug OSv on QEMU as simple as pointing gdb to the AArch64 version of the `loader.elf` like so:
 ```
 gdb build/release.aarch64/loader.elf
 ```
