@@ -22,7 +22,7 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 * [aarch64: bugs in arm-clock](https://github.com/cloudius-systems/osv/issues/1091)
 * ZFS and ROFS with caching enabled does not work (gets into an infinite loop); seems to be caused by mmap related bugs (for example tst-mmap is failing as well)
 
-## Gap with respect to X64
+## Gaps with respect to X64
 * Lack of dynamic TLS support for applications
 * Single stack only
    * Like X64, AAch64 port needs dedicated interrupt, exception and syscall stacks
@@ -31,7 +31,7 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 ## Building, Running, Debugging
 As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded. If you happen to have different Linux distribution, you can always use [the Fedora OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-fedora-31-builder-base). With hopefully small changes, in the future, it should be also possible to build the AArch64 version of OSv on Raspberry PI 4.
 
-_Please note that most applications (osv-apps) and modules cannot be built for aarch64. At this moment only the unit tests (the 'tests` module) can be built for aarch64 (please an example below)._
+_**Please note that most applications (osv-apps) and modules cannot be built for aarch64. At this moment only the unit tests (the 'tests` module) can be built for aarch64 (please an example below).**_
 
 You can build either RAMFS or ROFS images like so:
 ```
