@@ -92,9 +92,9 @@ To prepare for OSv:
 ## Various useful ArmV8/AArch64 documentation
 * [ARM Cortex-A Series Programmer's Guide for ARMv8-A](https://developer.arm.com/documentation/den0024/a/)
 * [AArch64 Virtualization](https://developer.arm.com/architectures/learn-the-architecture/aarch64-virtualization)
-* [A Practical guide to ARM Cortex-M Exception Handling](https://interrupt.memfault.com/blog/arm-cortex-m-exceptions-and-nvic)
+* [A Practical Guide to ARM Cortex-M Exception Handling](https://interrupt.memfault.com/blog/arm-cortex-m-exceptions-and-nvic)
 * [Linux AArch64 boot code](https://github.com/torvalds/linux/blob/master/arch/arm64/kernel/head.S)
-* [Linux AArch64 exception hanling code](https://github.com/torvalds/linux/blob/master/arch/arm64/kernel/entry.S) and [this](https://github.com/torvalds/linux/blob/master/arch/arm64/kernel/entry-common.c)
+* [Linux AArch64 exception handling code](https://github.com/torvalds/linux/blob/master/arch/arm64/kernel/entry.S) and [this](https://github.com/torvalds/linux/blob/master/arch/arm64/kernel/entry-common.c)
 
 ##
 _The documentation below had been written by Claudio Fontana and describes **the state of AArch64 port of OSv as of circa 2015**._
