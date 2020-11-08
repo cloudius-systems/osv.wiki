@@ -2,6 +2,8 @@
 * Get to the point where most unit tests including Java pass
 * Improve tooling around building and testing on AArch64
    * Issue [1106](https://github.com/cloudius-systems/osv/issues/1106) - enhance main makefile to support building from host for aarch64
+   * Fix various [bugs/limitations](https://github.com/cloudius-systems/osv/wiki/AArch64#bugslimitations)
+   * Implement [gaps in respect to x86_64](https://github.com/cloudius-systems/osv/wiki/AArch64#gaps-with-respect-to-x64)
 ## Modularization/"Librarization"
 * See this [discussion](https://groups.google.com/d/msg/osv-dev/BHwN6Stm3n4/arvdOwl3AAAJ)
 * Hide most symbols in the kernel
