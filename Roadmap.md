@@ -5,11 +5,11 @@
    * Fix various [bugs/limitations](https://github.com/cloudius-systems/osv/wiki/AArch64#bugslimitations)
    * Implement [gaps in respect to x86_64](https://github.com/cloudius-systems/osv/wiki/AArch64#gaps-with-respect-to-x64)
 ## Modularization/"Librarization"
-* [Create toolchain to optionally build custom kernel tailored to specific hypervisor or app](https://github.com/cloudius-systems/osv/issues/1110)
-   * See this [original discussion](https://groups.google.com/d/msg/osv-dev/BHwN6Stm3n4/arvdOwl3AAAJ)
 * Hide most symbols and C++ standard library
    * Issue [97](https://github.com/cloudius-systems/osv/issues/97#issuecomment-643833296) - Be more selective on symbols exported from the kernel
-   * The research results with numbers described in [this discussion](https://groups.google.com/d/msg/osv-dev/fs-jmyaXY_E/vWUk-wDDAAAJ) and [the older one](https://groups.google.com/d/msg/osv-dev/JsJfnhTX_EY/PKUvYm9-AQAJ) seem to indicate that both C++ standard library and other non-public symbols should be hidden in kernel
+   * The research results with numbers described in [this discussion](https://groups.google.com/d/msg/osv-dev/fs-jmyaXY_E/vWUk-wDDAAAJ) and [the older one](https://groups.google.com/d/msg/osv-dev/JsJfnhTX_EY/PKUvYm9-AQAJ) seem to indicate that both C++ standard library and other non-public symbols should be hidden in kernel to make this goal achievable
+* [Create toolchain to optionally build custom kernel tailored to specific hypervisor or app](https://github.com/cloudius-systems/osv/issues/1110)
+   * See this [original discussion](https://groups.google.com/d/msg/osv-dev/BHwN6Stm3n4/arvdOwl3AAAJ)
 * Reduce kernel size
    * Shrinking kernel described in this early [discussion](https://groups.google.com/d/msg/osv-dev/hCYGRzytaJ4/D23S_ibNAgAJ) would really be a result of hiding C++ library and most symbols (see above) but also conditionally compiling in/out various modules (see the first bullet in the Modularization/"Librarization")
 * Expose C++ APIs as C to hide C++ completely 
