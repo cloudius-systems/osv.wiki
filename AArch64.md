@@ -1,9 +1,9 @@
 The AArch64 port of OSv has been progressing over the years since 2015 and this ongoing effort can be broken down into three waves. The initial and most fundamental work was done by Claudio Fontana and others from Huawei Technologies Duesseldorf GmbH in 2015. The second "wave" contributions to add Xen support came from [Sergiy Kibrik](https://github.com/cloudius-systems/osv/commits?author=sa-kib) in 2017. The latest effort has been picked up by Waldemar Kozaczuk in late 2019.
 
-## State of the AArch64 Port as of Oct. 2020
-As of this writing, OSv can boot in both emulated AArch64 mode on QEMU on X64 hardware as well as on QEMU and Firecracker on AArch64 hardware with KVM enabled. The latter has been tested on Raspberry PI 4b on Ubuntu 19.10 and 20.04. The XEN support has not been tested in any way.
+## State of the AArch64 Port as of Jan. 2021
+As of this writing, OSv can boot in both emulated AArch64 mode on QEMU on X64 hardware as well as on QEMU and Firecracker on AArch64 hardware with KVM enabled. The latter has been tested on Raspberry PI 4b on Ubuntu 19.10, 20.04, and 20.10. The XEN support has not been tested in any way.
 
-On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and serial console devices are recognized and supported; on QEMU the virtio support is PCI-based, though without MSI/MSI-X extension, on Firecracker it is MMIO-based. Furthermore one can run simple applications as well as some unit tests loaded from RAMFS or ROFS disk (ZFS is not supported at this time due to a bug, see below). Networking seems to function as well, based on the fact that DHCP works and OSv guest responds to ping from a host. More complicated apps like iperf3 or web server apps have not been tested as they fail to load due to some limitations in the dynamic linker it seems (after recently added support of static TLS and upgrade of musl to enable floating-point support for aarch64, some of the apps may work).
+On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and serial console devices are recognized and supported; on QEMU the virtio support is PCI-based, though without MSI/MSI-X extension, on Firecracker it is MMIO-based. Furthermore one can run simple applications as well as some unit tests loaded from RAMFS or ROFS disk (ZFS is not supported at this time due to a bug, see below). Networking seems to function as well, based on the fact that DHCP works and OSv guest responds to ping from a host. More complicated apps like iperf3 or web server apps have not been tested as they fail to load due to some limitations in the dynamic linker it seems (after recently added support of static TLS and upgrade of musl to enable floating-point support for aarch64, some of the apps including cli seem to be working fine).
 
 ## Latest Improvements and Bug Fixes
 * Added support of AWS Firecracker
@@ -15,12 +15,12 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 * [Implement sigsetjmp/siglongjmp](https://github.com/cloudius-systems/osv/commit/df598c6e8fabdaf5883ef502a0a26fb8f8805dec)
 * [Implement feenableexcept/fedisableexcept/fegetexcept](https://github.com/cloudius-systems/osv/commit/bd3c1e8b1443ca0521303f4a09a352c374121a96)
 * [Implement static TLS support](https://github.com/cloudius-systems/osv/commit/3e898f4d9ceb32d6e23df8518589881883414a8e)
+* [aarch64: sometimes triggers a synchronous exception of type IL (Instruction Length) when invoking ELF INIT functions](https://github.com/cloudius-systems/osv/issues/1100)
 
 ## Bugs/Limitations
-* [aarch64: sometimes triggers a synchronous exception of type IL (Instruction Length) when invoking ELF INIT functions](https://github.com/cloudius-systems/osv/issues/1100)
 * [aarch64: dynamically map kernel code in early boot](https://github.com/cloudius-systems/osv/issues/1087)
 * [aarch64: bugs in arm-clock](https://github.com/cloudius-systems/osv/issues/1091)
-* ZFS and ROFS with caching enabled does not work (gets into an infinite loop); seems to be caused by mmap related bugs (for example tst-mmap is failing as well)
+* ZFS does not work (gets into an infinite loop); seems to be caused by unhandled synchronous exception when access bit disabled in PTE (Page Table Entry) by 'core/pagecache.cc'.
 
 ## Gaps with respect to X64
 * Lack of dynamic TLS support for applications
@@ -31,7 +31,7 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 ## Building, Running, Debugging
 As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded. If you happen to have different Linux distribution, you can always use [the Fedora OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-fedora-31-builder-base). With hopefully small changes, in the future, it should be also possible to build the AArch64 version of OSv on Raspberry PI 4.
 
-_**Please note that most applications (osv-apps) and modules cannot be built for aarch64. At this moment only the unit tests (the 'tests` module) can be built for aarch64 (please an example below).**_
+_**Please note that most applications (osv-apps) and modules cannot be built for aarch64. At this moment only the unit tests (the 'tests` module) can be built for aarch64 (please see the example below).**_
 
 You can build either RAMFS or ROFS images like so:
 ```
