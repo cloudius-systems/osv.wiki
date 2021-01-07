@@ -16,6 +16,7 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 * [Implement feenableexcept/fedisableexcept/fegetexcept](https://github.com/cloudius-systems/osv/commit/bd3c1e8b1443ca0521303f4a09a352c374121a96)
 * [Implement static TLS support](https://github.com/cloudius-systems/osv/commit/3e898f4d9ceb32d6e23df8518589881883414a8e)
 * [aarch64: sometimes triggers a synchronous exception of type IL (Instruction Length) when invoking ELF INIT functions](https://github.com/cloudius-systems/osv/issues/1100)
+* Improved building process of the kernel on Ubuntu
 
 ## Bugs/Limitations
 * [aarch64: dynamically map kernel code in early boot](https://github.com/cloudius-systems/osv/issues/1087)
@@ -25,11 +26,11 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 ## Gaps with respect to X64
 * Lack of dynamic TLS support for applications
 * Single stack only
-   * Like X64, AAch64 port needs dedicated interrupt, exception and syscall stacks
+   * Like X64, AAch64 port needs dedicated interrupt, exception, and syscall stacks
 * No GICv2m or GICv3 support, therefore no MSI or MSI-X at the moment
 
 ## Building, Running, Debugging
-As of this writing, the AArch64 version can only be cross-compiled on Fedora with AArch64 artifacts (libraries and headers) downloaded. If you happen to have different Linux distribution, you can always use [the Fedora OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-fedora-31-builder-base). With hopefully small changes, in the future, it should be also possible to build the AArch64 version of OSv on Raspberry PI 4.
+As of this writing, the AArch64 version can only be cross-compiled on both Fedora and Ubuntu with AArch64 artifacts (libraries and headers) downloaded. If you happen to have different Linux distribution, you can always use [the Fedora OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-fedora-31-builder-base) or [the Ubuntu OSv development container](https://hub.docker.com/repository/docker/osvunikernel/osv-ubuntu-20.10-builder-base). It should be also possible to build the AArch64 version of OSv natively on Ubuntu on ARM hardware like Raspberry PI 4, Odroid N2, or RockPro64.
 
 _**Please note that most applications (osv-apps) and modules cannot be built for aarch64. At this moment only the unit tests (the 'tests` module) can be built for aarch64 (please see the example below).**_
 
@@ -41,7 +42,7 @@ You can build either RAMFS or ROFS images like so:
 
 You can run OSv either in emulated AArch64 mode on QEMU on X64 hardware or on QEMU and Firecracker on AArch64 hardware with KVM enabled. Here is an example of using `run.py` to run OSv in emulated mode on QEMU:
 ```
-./scripts/run.py --arch aarch64 -e '/tests/tst-hello.so'
+./scripts/run.py --arch=aarch64 -e '/tests/tst-hello.so'
 ```
 
 Please note that in order to run OSv on Firecracker you need to manually change kernel addresses from `0x40080000` to `0x80080000` like so:
