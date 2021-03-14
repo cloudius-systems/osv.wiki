@@ -45,23 +45,12 @@ You can run OSv either in emulated AArch64 mode on QEMU on X64 hardware or on QE
 ./scripts/run.py --arch=aarch64 -e '/tests/tst-hello.so'
 ```
 
-Please note that in order to run OSv on Firecracker you need to manually change kernel addresses from `0x40080000` to `0x80080000` like so:
+Please note that in order to run OSv on Firecracker you need to build kernel with `kernel_base` parameter equal to `0x80080000` like so:
 ```
-diff --git a/Makefile b/Makefile
-index 3c609a1c..8bc0953d 100644
---- a/Makefile
-+++ b/Makefile
-@@ -451,8 +451,8 @@ endif # x64
- 
- ifeq ($(arch),aarch64)
- 
--kernel_base := 0x40080000
--kernel_vm_base := 0x40080000
-+kernel_base := 0x80080000
-+kernel_vm_base := 0x80080000
- app_local_exec_tls_size := 0x0
- 
- include $(libfdt_base)/Makefile.libfdt
+pushd build/release.aarch64/ && rm -f loader.* arch/aarch64/arch-dtb.* core/elf.* core/mmu.* && popd \
+    && ./scripts/build -j$(nproc) image=native-example fs=rofs mode=release --create-disk kernel_base=0x80080000
+
+./scripts/firecracker.py -k build/release/loader.img -i build/release/disk.raw
 ``` 
 
 This is necessary until we address [the relevant shortcoming](https://github.com/cloudius-systems/osv/issues/1087).
