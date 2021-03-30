@@ -2,9 +2,7 @@
 efficient and performant access to a directory on the host. This has several
 benefits:
 
-- Dynamic reconfiguration. No need to repeat the image build step in order to
-  change the guest file system contents. Just make the changes in the host
-  directory directly (sometimes even while the guest is running!).
+- Dynamic reconfiguration. No need to repeat the image build step in order to change the guest file system contents. Just make the changes in the host directory directly (sometimes even while the guest is running!).
 - Faster builds. Since everything except the (small) kernel need not be included
   in the actual image, baking the image becomes faster (especially compared to
   ZFS).
@@ -32,7 +30,10 @@ It also supports the DAX window.
 ## How-to
 
 Ensure you are using a version of QEMU with virtio-fs support (the more recent
-the better). Also make sure **virtiofsd is in the `$PATH`**.
+the better). Also, make sure the **virtiofsd is in the `$PATH`**. Depending on the
+distribution the **virtiofsd** may not be present in the `PATH` by default and you need
+to add it explicitly to the `PATH`: on Ubuntu, it is typically located under `/usr/lib/qemu/virtiofsd`,
+on Fedora - under `/usr/libexec/virtiofsd`.
 
 **NOTE**: When using virtio-fs you need to execute scripts/run.py (actually qemu
 and virtiofsd) with administrative privileges (e.g. sudo). This is mandated by
@@ -44,7 +45,9 @@ virtio-fs, at least for the time being.
 # Build your image as usual, no extra requirements.
 # Run. This will mount the host directory at /path/to/host/dir to /virtiofs in
 # the guest.
-sudo scripts/run.py --mount-fs=virtiofs,/dev/virtiofs0,/virtiofs --virtio-fs-tag=myfs --virtio-fs-dir=/path/to/host/dir
+sudo ./scripts/run.py --mount-fs=virtiofs,/dev/virtiofs0,/virtiofs --virtio-fs-tag=myfs --virtio-fs-dir=/path/to/host/dir
+# Or if virtiofsd not present in PATH
+sudo PATH=/usr/libexec:$PATH ./scripts/run.py --mount-fs=virtiofs,/dev/virtiofs0,/virtiofs --virtio-fs-tag=myfs --virtio-fs-dir=/path/to/host/dir
 ```
 
 ### Use virtio-fs as the root file system
@@ -55,8 +58,16 @@ sudo scripts/run.py --mount-fs=virtiofs,/dev/virtiofs0,/virtiofs --virtio-fs-tag
 # system).
 scripts/build fs=virtiofs export=all image=cli
 # Run. No need to specify the file system type, the build step takes care of it.
-sudo scripts/run.py --virtio-fs-tag=myfs --virtio-fs-dir=$(pwd)/build/export
+sudo ./scripts/run.py --virtio-fs-tag=myfs --virtio-fs-dir=$(pwd)/build/export
 ```
+
+### ARM (AArch64)
+Please note that virtio-fs is also supported on AArch64 in both TCG (emulated mode on Intel) or with KVM on native ARM hardware. Here is how one can build and run a monitoring app:
+```
+./scripts/build -j$(nproc) fs=virtiofs export=all image=httpserver-monitoring-api.fg arch=aarch64
+sudo PATH=/usr/libexec:$PATH ./scripts/run.py --virtio-fs-tag=myfs --virtio-fs-dir=$(pwd)/build/export --api --arch=aarch64 -c 1
+```
+On native hardware, one does not need to specify the `arch` parameter. Please note that the DAX support (see below) has not been tested but it may very likely work as well.
 
 ### Use DAX
 
@@ -80,7 +91,7 @@ alter how to run it (building the image is not concerned with the DAX window):
 ```sh
 # We need to specify the guest's memory size in the virtio-fs device options.
 GUEST_MEM=2G
-sudo scripts/run.py \
+sudo ./scripts/run.py \
     -m ${GUEST_MEM} \
     --qemu-path=/path/to/built/qemu \
     --virtio-fs-dir=/path/to/host/dir \
