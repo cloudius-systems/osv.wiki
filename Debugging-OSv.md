@@ -129,7 +129,18 @@ and track explicitly loaded dynamic code.
 #16 0x000000000031a5de in thread_main () at ../../arch/x64/entry.S:101
 </pre>
 
-Here we caught the program running the JVM’s compiler code - note how “osv syms” helped us see symbol names for JVM functions (frames #0 to #11 above) but line number information is not available for the jvm (the shared object was compiled without it). Frames #12 to #16 are OSV code, which does have line number information.
+Here we caught the program running the JVM’s compiler code - note how “osv syms” helped us see symbol names for JVM functions (frames #0 to #11 above) but line number information is not available for the JVM (the shared object was compiled without it). Frames #12 to #16 are OSV code, which does have line number information.
+
+## Debugging Applications on OSv
+One can easily put a breakpoint in the kernel code, but putting one in the application code running on OSv requires a bit of trickery. Please note that `osv syms` command normally finds symbols in all object files BUT only if they are loaded by OSv dynamic linker at that moment in time. So for example if you want to put a breakpoint in a unit test `tests/tst-bsd-tcp1-zsnd.cc` in line 158 you would have to do the following in gdb:
+```
+hbr core/app.cc:218                // Good point to stop in the dynamic linker after it has loaded all objects
+osv syms                           // Should load all application objects
+hbr tests/tst-bsd-tcp1-zsnd.cc:158 // Put a breakpoint in your app
+del br 1                           // Better delete the 1st breakpoint, as sometimes gdb likes to stop at the same point over and over again (why?)
+c                                  // Now it should stop in the app
+``` 
+
 ## Multiple virtual CPUs
 Gdb sees the OSV guest through Qemu’s eyes. Qemu has one thread per virtual CPU in the guest VM, so this is what we’ll also see in gdb’s native thread commands such as “info threads”. For example, on a 2-vcpu guest we might see:
 
