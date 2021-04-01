@@ -67,7 +67,7 @@ Please note that virtio-fs is also supported on AArch64 in both TCG (emulated mo
 ./scripts/build -j$(nproc) fs=virtiofs export=all image=httpserver-monitoring-api.fg arch=aarch64
 sudo PATH=/usr/libexec:$PATH ./scripts/run.py --virtio-fs-tag=myfs --virtio-fs-dir=$(pwd)/build/export --api --arch=aarch64 -c 1
 ```
-On native hardware, one does not need to specify the `arch` parameter. Please note that the DAX support (see below) has not been tested but it may very likely work as well.
+On native hardware, one does not need to specify the `arch` parameter. Please note that the DAX support (see below) does not work using the version of QEMU specified below on ARM.
 
 ### Use DAX
 
@@ -79,6 +79,11 @@ Since DAX support is not yet in stable QEMU, one currently needs the
 corresponding virtiofsd). A slightly outdated yet useful how-to is
 [here](https://virtio-fs.gitlab.io/howto-qemu.html). After building, make sure
 to **place the resulting virtiofsd in the `$PATH`**.
+
+You can also use the script provided by OSv to build QEMU like so:
+```sh
+./scripts/download_and_build_qemu.sh virtio-fs-dev https://gitlab.com/virtio-fs/qemu.git
+```
 
 #### OSv
 
@@ -95,8 +100,10 @@ sudo ./scripts/run.py \
     -m ${GUEST_MEM} \
     --qemu-path=/path/to/built/qemu \
     --virtio-fs-dir=/path/to/host/dir \
-    --pass-args="-chardev socket,id=char0,path=/tmp/vhostqemu -device vhost-user-fs-pci,queue-size=1024,chardev=char0,tag=myfs,cache-size=2G -object memory-backend-file,id=mem,size=${GUEST_MEM},mem-path=/dev/shm,share=on -numa node,memdev=mem"
+    --virtio-fs-dax=1024M
 ```
+
+You might also add the location of `virtiofsd` executable to the PATH.
 
 ## References
 
