@@ -40,4 +40,4 @@ In case importing the "osv.ova" file doesn't work, try:
 ```
 $ ovftool build/last/osv.vmx build/last/osv.ovf
 ```
-Import all the generate files into VMWare ESXi.
+Import all the generated files into VMWare ESXi.
