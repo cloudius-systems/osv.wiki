@@ -1,9 +1,3 @@
-## Improve AArch64 support
-* Get to the point where most unit tests including Java pass
-* Improve tooling around building and testing on AArch64
-   * Issue [1106](https://github.com/cloudius-systems/osv/issues/1106) - enhance main makefile to support building from host for aarch64
-   * Fix various [bugs/limitations](https://github.com/cloudius-systems/osv/wiki/AArch64#bugslimitations)
-   * Implement [gaps in respect to x86_64](https://github.com/cloudius-systems/osv/wiki/AArch64#gaps-with-respect-to-x64)
 ## Modularization/"Librarization"
 * Hide most symbols and C++ standard library
    * Issue [97](https://github.com/cloudius-systems/osv/issues/97#issuecomment-643833296) - Be more selective on symbols exported from the kernel
@@ -38,7 +32,6 @@
 * [#28](https://github.com/cloudius-systems/osv/issues/28) - Optimize atomic operations on UP (single-VCPU)
 * [#1016](https://github.com/cloudius-systems/osv/issues/1016) - Add support for smb2/3 (samba) file system T
    * There is already a [patch sent to the list](https://groups.google.com/d/msg/osv-dev/QToC22-QHiA/ejSOMGe7BwAJ)
-* [#1009](https://github.com/cloudius-systems/osv/issues/1009) - Make ZFS optional as a shared library
 * [#212](https://github.com/cloudius-systems/osv/issues/212) - Support static executables
 * [#1041](https://github.com/cloudius-systems/osv/issues/1041) - Idea for easily creating OSv images from a list of Ubuntu packages
 * Fix networking bugs
@@ -50,3 +43,7 @@
    * https://github.com/cloudius-systems/osv/issues/345
 * Speed-up realloc() by mremap() - https://github.com/cloudius-systems/osv/issues/184
 * Investigate virtio-net “slow path” - https://github.com/cloudius-systems/osv/issues/177
+## Improve AArch64 support
+ * Work on [aarch64 issues](https://github.com/cloudius-systems/osv/labels/aarch64)
+ * Fix various [bugs/limitations](https://github.com/cloudius-systems/osv/wiki/AArch64#bugslimitations)
+ * Implement [gaps in respect to x86_64](https://github.com/cloudius-systems/osv/wiki/AArch64#gaps-with-respect-to-x64)
