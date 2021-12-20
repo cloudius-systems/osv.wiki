@@ -9,6 +9,9 @@
    * Shrinking kernel described in this early [discussion](https://groups.google.com/d/msg/osv-dev/hCYGRzytaJ4/D23S_ibNAgAJ) would really be a result of hiding C++ library and most symbols (see above) but also conditionally compiling in/out various modules (see the first bullet in the Modularization/"Librarization")
 * Expose C++ APIs as C to hide C++ completely 
 
+## Support statically linked executables
+* See https://github.com/cloudius-systems/osv/issues?q=is%3Aissue+is%3Aopen+label%3Astatic-elf
+
 ## Improve tooling
 * Improve capstan (see [Capstan "2.0" Wiki](https://github.com/cloudius-systems/capstan/wiki/Capstan-2.0))
 * Create IntelliJ, Maven and or Gradle plugins to deploy Java, Node, etc apps
@@ -19,19 +22,26 @@
 * Port partial [netlink support](https://github.com/cloudius-systems/osv/commit/f1cd48e0f192564d64e7b1e1caccc8df05e7cd5d#diff-21721ffc9ac62efcdfda3e5f92f0b8ce612881e93722fab8b1002a469b6ebfff) in order to fix [libc: Fix if_indextoname(), if_nametoindex()](https://github.com/cloudius-systems/osv/commit/d35c3ddfae69db4d6877fb93341f711b3aefd6a8#diff-16c8c6eb85e05438f5d6c60ff9869072a3a3b1618aa1481ac7a0cb049f06f51d)
 * Also, reach out to Spirent to see if any more networking related bugs fixed can be brought over from the https://github.com/SpirentOrion/osv fork
 
-## Other ones
+## Others
 * Help review and merge the ["lazy-allocated stack" patch](https://groups.google.com/g/osv-dev/c/tZnwiScmjZY/m/GkY0hV9EAwAJ) 
+* Fix cli/lua on newer Fedora (see https://github.com/cloudius-systems/osv/issues/1166)
+* Consider read-write filesystem alternative to ZFS - [ext2/3/4 ?](https://github.com/cloudius-systems/osv/issues/1179)  
+* Improve [gdb support](https://github.com/cloudius-systems/osv/issues/1167)
 * [#1069](https://github.com/cloudius-systems/osv/issues/1069) - Add vsock support
+* Support other booting methods [UEFI](https://github.com/cloudius-systems/osv/issues/1098)
+* Support other hypervisors
+   * Support new KVM-bases AWS instances (see https://github.com/cloudius-systems/osv/issues/924)
+   * Support Hyper-V (see https://github.com/cloudius-systems/osv/issues/735)
 * Support .NET Core executables
    * See what needs to be finished in [this thread](https://groups.google.com/d/msg/osv-dev/k69cHw7qvTg/9NqPq70IAwAJ)
 * Refresh look and feel of http://osv.io
+* [RISC-V port](https://github.com/cloudius-systems/osv/issues/1171)
 
 ## Various finer-level improvements
 * Optimize memory allocator to better deal with "small" amount of memory - https://github.com/cloudius-systems/osv/issues/1013
 * [#28](https://github.com/cloudius-systems/osv/issues/28) - Optimize atomic operations on UP (single-VCPU)
 * [#1016](https://github.com/cloudius-systems/osv/issues/1016) - Add support for smb2/3 (samba) file system T
    * There is already a [patch sent to the list](https://groups.google.com/d/msg/osv-dev/QToC22-QHiA/ejSOMGe7BwAJ)
-* [#212](https://github.com/cloudius-systems/osv/issues/212) - Support static executables
 * [#1041](https://github.com/cloudius-systems/osv/issues/1041) - Idea for easily creating OSv images from a list of Ubuntu packages
 * Fix networking bugs
    * https://github.com/cloudius-systems/osv/issues/420
