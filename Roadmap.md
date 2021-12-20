@@ -2,32 +2,31 @@
 * Hide most symbols and C++ standard library (Partially addressed by [this](https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c) and other commits)
    * Issue [97](https://github.com/cloudius-systems/osv/issues/97#issuecomment-643833296) - Be more selective on symbols exported from the kernel
    * The research results with numbers described in [this discussion](https://groups.google.com/d/msg/osv-dev/fs-jmyaXY_E/vWUk-wDDAAAJ) and [the older one](https://groups.google.com/d/msg/osv-dev/JsJfnhTX_EY/PKUvYm9-AQAJ) seem to indicate that both C++ standard library and other non-public symbols should be hidden in the kernel to make this goal achievable
+* [Make ZFS optional as a shared library](https://github.com/cloudius-systems/osv/issues/1009) - [the patches](https://groups.google.com/g/osv-dev/c/utWNzLGBwog) to address this issue were sent a couple of days ago
 * [Create toolchain to optionally build custom kernel tailored to specific hypervisor or app](https://github.com/cloudius-systems/osv/issues/1110)
    * See this [original discussion](https://groups.google.com/d/msg/osv-dev/BHwN6Stm3n4/arvdOwl3AAAJ)
 * Reduce kernel size
    * Shrinking kernel described in this early [discussion](https://groups.google.com/d/msg/osv-dev/hCYGRzytaJ4/D23S_ibNAgAJ) would really be a result of hiding C++ library and most symbols (see above) but also conditionally compiling in/out various modules (see the first bullet in the Modularization/"Librarization")
 * Expose C++ APIs as C to hide C++ completely 
-## Merge ipv6 branch into master
-* Also, reach out to Spirent to see if any more networking related bugs fixed can be brought over from the https://github.com/SpirentOrion/osv fork
+
 ## Improve tooling
-* Improve capstan
-   * Better support QEMU on OSX (new accelerators)
-   * Support pulling artifacts from GitHub nightly releases repo
-   * Support running Firecracker, QEMU microvm
-   * Support Virtio-FS
+* Improve capstan (see [Capstan "2.0" Wiki](https://github.com/cloudius-systems/capstan/wiki/Capstan-2.0))
 * Create IntelliJ, Maven and or Gradle plugins to deploy Java, Node, etc apps
 * Run Docker images on OSv (possibly musl-based like Alpine are better)
    * There is already an existing example - https://github.com/cloudius-systems/osv-apps/tree/master/openjdk12-jre-from-docker
-## Other finer-level improvements
+
+## Merge parts of ipv6 branch into master
+* Port partial [netlink support](https://github.com/cloudius-systems/osv/commit/f1cd48e0f192564d64e7b1e1caccc8df05e7cd5d#diff-21721ffc9ac62efcdfda3e5f92f0b8ce612881e93722fab8b1002a469b6ebfff) in order to fix [libc: Fix if_indextoname(), if_nametoindex()](https://github.com/cloudius-systems/osv/commit/d35c3ddfae69db4d6877fb93341f711b3aefd6a8#diff-16c8c6eb85e05438f5d6c60ff9869072a3a3b1618aa1481ac7a0cb049f06f51d)
+* Also, reach out to Spirent to see if any more networking related bugs fixed can be brought over from the https://github.com/SpirentOrion/osv fork
+
+## Other ones
 * Help review and merge the ["lazy-allocated stack" patch](https://groups.google.com/g/osv-dev/c/tZnwiScmjZY/m/GkY0hV9EAwAJ) 
 * [#1069](https://github.com/cloudius-systems/osv/issues/1069) - Add vsock support
-* Test newer runtimes
-   * Golang >= 1.13
-   * Java > 12
-   * DENO 1.0
 * Support .NET Core executables
    * See what needs to be finished in [this thread](https://groups.google.com/d/msg/osv-dev/k69cHw7qvTg/9NqPq70IAwAJ)
 * Refresh look and feel of http://osv.io
+
+## Various finer-level improvements
 * Optimize memory allocator to better deal with "small" amount of memory - https://github.com/cloudius-systems/osv/issues/1013
 * [#28](https://github.com/cloudius-systems/osv/issues/28) - Optimize atomic operations on UP (single-VCPU)
 * [#1016](https://github.com/cloudius-systems/osv/issues/1016) - Add support for smb2/3 (samba) file system T
@@ -43,6 +42,7 @@
    * https://github.com/cloudius-systems/osv/issues/345
 * Speed-up realloc() by mremap() - https://github.com/cloudius-systems/osv/issues/184
 * Investigate virtio-net “slow path” - https://github.com/cloudius-systems/osv/issues/177
+
 ## Improve AArch64 support
  * Work on [aarch64 issues](https://github.com/cloudius-systems/osv/labels/aarch64)
  * Fix various [bugs/limitations](https://github.com/cloudius-systems/osv/wiki/AArch64#bugslimitations)
