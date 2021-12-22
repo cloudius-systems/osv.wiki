@@ -2,7 +2,6 @@
 * Hide most symbols and C++ standard library (Partially addressed by [this](https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c) and other commits)
    * Issue [97](https://github.com/cloudius-systems/osv/issues/97#issuecomment-643833296) - Be more selective on symbols exported from the kernel
    * The research results with numbers described in [this discussion](https://groups.google.com/d/msg/osv-dev/fs-jmyaXY_E/vWUk-wDDAAAJ) and [the older one](https://groups.google.com/d/msg/osv-dev/JsJfnhTX_EY/PKUvYm9-AQAJ) seem to indicate that both C++ standard library and other non-public symbols should be hidden in the kernel to make this goal achievable
-* [Make ZFS optional as a shared library](https://github.com/cloudius-systems/osv/issues/1009) - [the patches](https://groups.google.com/g/osv-dev/c/utWNzLGBwog) to address this issue were sent a couple of days ago
 * [Create toolchain to optionally build custom kernel tailored to specific hypervisor or app](https://github.com/cloudius-systems/osv/issues/1110)
    * See this [original discussion](https://groups.google.com/d/msg/osv-dev/BHwN6Stm3n4/arvdOwl3AAAJ)
 * Reduce kernel size
