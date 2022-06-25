@@ -1,6 +1,8 @@
 ## Introduction
 By design, OSv has always been a "fat" unikernel and provided a large subset of `glibc` functionality, drivers for many devices, and hypervisors 
 ## Hiding most symbols and standard C++ library
+See https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
+
 This patch adds new build configuration option - conf_hide_symbols -
 that allows to build OSv kernel with all non-glibc symbols hidden
 when enabled (set to 1). By default the conf_hide_symbols is set to disabled
@@ -36,4 +38,13 @@ file like arch-setup.cc. The extra benefit of this approach is that
 every time we change value of drivers_profile, all relevant files are
 recompiled and new kernel linked.
 ## App-specific kernel
+See https://github.com/cloudius-systems/osv/commit/d19ccb1cde100ab4a5c8e6db9a0d69560cabbd04
+
+This patch introduces another new build mechanism that allows creating
+custom kernel exporting only symbols required by specific application.
+Such kernel benefits from smaller size and better security as all unneeded
+code is removed. This patch addresses remaining part of the modularization/librarization
+functionality as explained by the issue https://github.com/cloudius-systems/osv/issues/1110 and this part of the roadmap -
+https://github.com/cloudius-systems/osv/wiki/Roadmap#modularizationlibrarization.
+This idea was also mentioned in the P99 OSv presentation - see slide 12.
 ## Future enhancements
