@@ -1,7 +1,7 @@
 This section is about explaining how to manage your storage using ZFS features, the default disk-based file system used on OSv.
 
 ### ZFS/ZPOOL commands
-ZFS and ZPOOL command-line tools are available on OSv, so if you're familiar with them, managing the storage will be easier.<br />**WARNING:** Some options from these commands may not be available yet.<br />
+ZFS and ZPOOL command-line tools are available as part of the `zfs-tools` module that would need to be added to the image, so if you're familiar with them, managing the storage will be easier.<br />**WARNING:** Some options from these commands may not be available yet.<br />
 **IMPORTANT:** It would be nice to wrap these commands later on (through REST API?), so as not to make storage management file system dependent. After all, we wouldn't like to see users being limited by their lack of ZFS knowledge.
 
 zpool example: Getting I/O statistics from your pool(s):
@@ -56,34 +56,17 @@ osv/zfs       31K  9.77G    31K  /zfs
 $ qemu-img create -f qcow2 image.qcow2 10G
 ```
 
-2) Change run.py script (locate it at /PATH_TO_OSV/scripts/run.py) to initiate OSv instance with the additional vdisk:
-* Change the file parameter from the added line accordingly.
-```
-diff --git a/scripts/run.py b/scripts/run.py
-index cc8cfda..58b6392 100755
---- a/scripts/run.py
-+++ b/scripts/run.py
-@@ -116,6 +116,7 @@ def start_osv_qemu(options):
-         args += [
-         "-device", "virtio-blk-pci,id=blk0,bootindex=0,drive=hd0,scsi=off",
-         "-drive", "file=%s,if=none,id=hd0,aio=native,cache=%s" % (options.image_file, cache)]
-+    args += [ "-drive", "file=/PATH/TO/IMAGE/image.qcow2,if=virtio"]
- 
-     if options.no_shutdown:
-         args += ["-no-reboot", "-no-shutdown"]
-```
-
-3) Create the pool by executing the following command on your host's terminal:
+2) Create the pool by executing the following command on your host's terminal:
 * /dev/vblk1 is the device associated with your additional vdisk. The second additional vdisk would be /dev/vblk2, and so on.
 * The syntax for the command below is: zpool.so create &lt;pool name&gt; &lt;disk(s)&gt;.
 * The mount point will be slash and the pool name, unless otherwise specified. With that in mind, the mount point for the command below will be /data.
 ```
-$ /PATH_TO_OSV/scripts/run.py -e 'zpool.so create data /dev/vblk1'
+$ /PATH_TO_OSV/scripts/run.py --second-disk-image=./image.qcow2 -e 'zpool.so create data /dev/vblk1'
 ```
 
-4) Also on host's terminal, check that the additional file system was created successfully:
+3) Also on host's terminal, check that the additional file system was created successfully:
 ```
-$ /PATH_TO_OSV/scripts/run.py -e 'zfs.so list'
+$ /PATH_TO_OSV/scripts/run.py --second-disk-image=./image.qcow2 -e '--extra-zfs-pools zfs.so list'
 OSv v0.17-11-ge281199
 eth0: 192.168.122.15
 NAME      USED  AVAIL  REFER  MOUNTPOINT
@@ -92,7 +75,7 @@ osv      16.6M  9.77G    32K  /
 osv/zfs  16.4M  9.77G  16.4M  /zfs
 ```
 
-5) From there, /data is available to be used by the application, and it will be mounted automatically. Enjoy! :-)
+4) From there, /data is available to be used by the application, and it will be mounted automatically. Please note that we had to add the `--extra-zfs-pools` option to make OSv try to detect pools from the extra block device `/dev/vblk1`. Enjoy! :-)
 
 
-**TODO:** There is a lot to be done on this page, explaining how to create a new file system on additional ZFS pool, etc, was the starting point.
+**TODO:** There is a lot to be done on this page, explaining how to create a new file system on an additional ZFS pool, etc, was the starting point.
