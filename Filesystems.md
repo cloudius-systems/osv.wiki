@@ -99,7 +99,7 @@ However, with a different disk setup, you can manually make OSv mount different 
 ./scripts/run.py --execute='--rootfs=rofs --mount-fs=zfs,/dev/vblk1.1,/data /hello' --second-disk-image <disk_path>
 ```
 
-### Creating ZFS disk on host
+### Creating and manipulating ZFS disks on host
 Please note that in the examples above, the ZFS pool and filesystem are created using the `zfs_loader.elf` version of OSv that executes `zpool.so`, `zfs.so` and `cpiod.so` among others. This is actually quite fast and efficient but recently we have enhanced the build mechanism to create ZFS disks using the `zpool` and `zfs` on a Linux host provided you have OpenZFS installed (see more info [here](https://openzfs.github.io/openzfs-docs/Getting%20Started/index.html)).
 To that end, there is a fairly new script [`zfs-image-on-host.sh`](https://github.com/cloudius-systems/osv/blob/master/scripts/zfs-image-on-host.sh) that can be used to either mount an existing OSv ZFS disk or create a new one. The latter actually can be orchestrated by the `build` script if one passes the option `--use-openzfs` like so:
 ```
@@ -126,5 +126,30 @@ Examples:
   zfs-image-on-host.sh mount build/last/zfs_disk.img 1           # Mount OSv image from build/last/zfs_disk.img 2nd partition under /zfs
   zfs-image-on-host.sh unmount                                   # Unmount OSv image from /zfs
 ```
+
+Using the same script you can always mount any ZFS disk on host, inspect any files and modify it if you want, and umount it. OSv will now see all changes if run with the same disk:
+```
+./scripts/zfs-image-on-host.sh mount build/last/zfs_disk.img
+Connected device /dev/nbd0 to the image build/last/zfs_disk.img
+Imported pool osv
+Mounted osv/zfs at /zfs
+
+[wkozaczuk@fedora-mbpro osv]$ find /zfs/
+/zfs/
+/zfs/seaweedfs
+/zfs/seaweedfs/logs
+/zfs/seaweedfs/logs/weed.osv.osv.log.WARNING.20220726-181118.2
+/zfs/seaweedfs/logs/weed.osv.osv.log.INFO.20220726-180155.2
+/zfs/seaweedfs/logs/weed.WARNING
+/zfs/seaweedfs/logs/weed.INFO
+/zfs/seaweedfs/master
+/zfs/seaweedfs/master/snapshot
+find: ‘/zfs/seaweedfs/master/snapshot’: Permission denied
+/zfs/seaweedfs/master/log
+/zfs/seaweedfs/master/conf
+
+./scripts/zfs-image-on-host.sh unmount
+```
+
 # VirtioFS
 # NFS
