@@ -43,11 +43,11 @@ zfs: mounting osv/zfs from device /dev/vblk0.1
 ```
 
 ### ZFS mounted from 2nd partition
-This is a fairly new method that allows ZFS to be mounted at a non-root mount point like `/data` for example and mixed with another filesystem on the same disk. Please note that `libsolaris.so` is placed on a root filesystem (typically RoFS) under `/usr/lib/fs/` and loaded from it automatically. However, to mount the ZFS filesystem one has to use the `--mount` option or add an appropriate entry to the `/etc/fstab`.
+This is a fairly new method that allows ZFS to be mounted at a non-root mount point like `/data` for example and mixed with another filesystem on the same disk. Please note that `libsolaris.so` is placed on a root filesystem (typically RoFS) under `/usr/lib/fs/` and loaded from it automatically. The `build` script will automatically add the relevant mount point line to the `/etc/fstab`. 
 ```
 ./scripts/build image=native-example,zfs fs=rofs_with_zfs #Has to add zfs module that adds /usr/lib/fs/libsolaris.so to RoFS 
 
-./scripts/run.py --execute='--rootfs=rofs --mount-fs=zfs,/dev/vblk0.2,/data /hello'
+./scripts/run.py
 
 OSv v0.56.0-152-gfd716a77
 ...
@@ -67,11 +67,11 @@ zfs: mounting osv/zfs from device /dev/vblk0.2
 ...
 ```
 ### ZFS mounted from different disk
-This fairly new method is similar to the above, in that it also allows ZFS to be mounted at a non-root mount point like `/data` but this time from a different disk. Please note that `libsolaris.so` is placed on a root filesystem (typically RoFS) under `/usr/lib/fs/` and loaded from it automatically as well. Similar to the above, to mount the ZFS filesystem one has to use the `--mount` option or add an appropriate entry to the `/etc/fstab`.
+This fairly new method is similar to the above, in that it also allows ZFS to be mounted at a non-root mount point like `/data` but this time from a different disk. Please note that `libsolaris.so` is placed on a root filesystem (typically RoFS) under `/usr/lib/fs/` and loaded from it automatically as well. Similar to the above, the `build` script will automatically add the relevant mount point line to the `/etc/fstab`.
 ```
 ./scripts/build image=native-example,zfs fs=rofs --create-zfs-disk #Creates empty disk at build/last/zfs_disk.img with ZFS filesystem
 
-./scripts/run.py --execute='--rootfs=rofs --mount-fs=zfs,/dev/vblk1.1,/data /hello' --second-disk-image build/last/zfs_disk.img
+./scripts/run.py --second-disk-image build/last/zfs_disk.img
 
 OSv v0.56.0-152-gfd716a77
 ...
@@ -90,6 +90,13 @@ VFS: mounting ramfs at /tmp
 VFS: mounting zfs at /data
 zfs: mounting osv/zfs from device /dev/vblk1.1
 ...
+```
+
+However, with a different disk setup, you can manually make OSv mount different disk and partition by explicitly using the `--mountfs` boot option like so:
+
+```
+#Build ZFS disk somehow differently and make sure the `build` does not append ZFS mount point (inspect build/last/fstab)
+./scripts/run.py --execute='--rootfs=rofs --mount-fs=zfs,/dev/vblk1.1,/data /hello' --second-disk-image <disk_path>
 ```
 
 ### Creating ZFS disk on host
