@@ -150,6 +150,11 @@ find: ‘/zfs/seaweedfs/master/snapshot’: Permission denied
 
 ./scripts/zfs-image-on-host.sh unmount
 ```
+### Resources
+- https://www.funtoo.org/ZFS_Fun
+- https://blog.programster.org/zfs-cheatsheet
+- [OpenZFS on Ubuntu](https://ubuntu.com/tutorials/setup-zfs-storage-pool#2-installing-zfs)
+- https://www.thegeekdiary.com/zfs-tutorials-creating-zfs-pools-and-file-systems/
 
 # VirtioFS
 # NFS
