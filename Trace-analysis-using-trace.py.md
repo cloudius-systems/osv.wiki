@@ -125,6 +125,32 @@ $ trace list -b
 0x0000000000d0ee58  0 1389705320.885836601 memory_malloc        buf=0xffffc0003fe1f158, len=8   [log, operator(), zfs_kmem_alloc, dmu_buf_hold_array_by_dnode, zfs_get_data, zil_lwb_commit, zil_close, zfsvfs_teardown, sys_umount2, unmount_rootfs]
 ```
 
+You can see more human-friendly output by using the `-bl` options to force multiline format of backtrace:
+```sh
+trace list -bl
+0xffff800002337040 /tests/misc-fs-  1         8.881815605 memory_malloc        buf=0xffffa00001fd9380, len=56, align=16
+  malloc
+  operator new(unsigned long)
+  elf::program::lookup_addr(void const*)
+  elf::program::lookup_addr(void const*)
+  osv::lookup_name_demangled(void*, char*, unsigned long)
+  print_backtrace()
+  abort(char const*, ...)
+  abort
+  __gnu_cxx::__verbose_terminate_handler() [clone .cold]
+
+0xffff800002337040 /tests/misc-fs-  1         8.881914461 memory_malloc        buf=0xffffa00001fd9380, len=56, align=16
+  malloc
+  operator new(unsigned long)
+  elf::program::lookup_addr(void const*)
+  elf::program::lookup_addr(void const*)
+  osv::lookup_name_demangled(void*, char*, unsigned long)
+  print_backtrace()
+  abort(char const*, ...)
+  abort
+  __gnu_cxx::__verbose_terminate_handler() [clone .cold]
+```
+
 # Symbol resolution
 
 The backtrace which is associated with trace samples contains only raw addresses. The script is using `addr2line` to resolve these symbols. For that to work it needs to have an object file with debug information. By default it uses `build/release/loader.elf` for that. You can change the default by passing `-d` or `--debug`, in which case it uses `build/debug/loader.elf`. You can also point it to arbitrary object file using `-e` or `--exe` option. You can disable symbol resolution by passing `-x` or `--no-resolve` in which case only raw addresses are displayed.
