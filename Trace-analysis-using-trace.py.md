@@ -548,12 +548,73 @@ $ trace list --tcpdump
 
 The last method may be very useful in some situations, for example when one needs to correlate network packet traffic with other tracepoints.
 
-Another thing you can use the listing for is to determine which path in the OS triggered particular packet to be sent (remember to pass `--trace-backtrace` to run.py). Example:
+Another thing you can use the listing for is to determine which path in the OS triggered a particular packet to be sent (remember to pass `--trace-backtrace` to run.py). Example:
 ```sh
-$ trace list --tcpdump -bL
-0xffffc0003e35a010                  0 1399278414.646342754 net_packet_handling  IP truncated-ip - 20 bytes missing! 192.168.122.1.41735 > 192.168.122.89.8000: Flags [P.], seq 3199657603:3199657685, ack 2124970474, win 229, options [nop,nop,TS val 178516383 ecr 4266404729], length 82   [log:363, trace_slow_path:343, operator():29, log_packet_handling(mbuf*, int):153, tcp_net_channel_packet:3654, operator():3689, _M_invoke:2071, std::function<void (mbuf*)>::operator()(mbuf*) const:2464, net_channel::process_queue():37, flush_net_channel:587, soreceive_generic:1243, kern_recvit:595, linux_recvmsg:1057, recvmsg:183, 0x10000009abf7, 0x10000009ac75, 0x10000009f26a]
-0xffffc0003e35a010                  0 1399278414.647043943 net_packet_out       IP truncated-ip - 22 bytes missing! 192.168.122.89.8000 > 192.168.122.1.41735: Flags [P.], seq 2124970474:2124970558, ack 3199657685, win 1040, options [nop,nop,TS val 4266404731 ecr 178516383], length 84   [log:363, trace_slow_path:343, operator():29, log_packet_out(mbuf*, int):148, ether_output_frame:392, ether_output:361, ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*):613, tcp_output:1235, tcp_output_send:282, tcp_usr_send:839, sosend_generic:1083, kern_sendit:506, linux_sendit:499, sendmsg:239]
-0xffffc0003e35a010                  0 1399278414.647149563 net_packet_out       IP 192.168.122.89.8000 > 192.168.122.1.41735: Flags [F.], seq 2124970558, ack 3199657685, win 1040, options [nop,nop,TS val 4266404731 ecr 178516383], length 0   [log:363, trace_slow_path:343, operator():29, log_packet_out(mbuf*, int):148, ether_output_frame:392, ether_output:361, ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*):613, tcp_output:1235, tcp_output_disconnect:304, tcp_usr_shutdown:713, sys_shutdown:719, shutdown:298, 0x10000009ab60, 0x10000009b17b]
+$ trace list --tcpdump -blL
+0xffff8000015c7040 netisr           1         1.213511843 net_packet_handling  b'IP 127.0.0.1.30119 > 127.0.0.1.5555: Flags [.], ack 523735424, win 1120, options [nop,nop,TS val 1213 ecr 3842727417], length 0'
+  log_packet_handling(mbuf*, int):153
+  netisr_process_workstream_proto:575
+  swi_net:615
+  netisr_osv_thread_wrapper(void (*)(void*), void*):29
+  std::_Function_handler<void (), netisr_osv_start_thread::{lambda()#1}>::_M_invoke(std::_Any_data const&):39
+  __invoke_impl<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:61
+  __invoke_r<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:154
+  _M_invoke:290
+  sched::thread::main():1267
+  thread_main_c:325
+  thread_main:116
+
+0xffff8000015c7040 netisr           1         1.213512753 tcp_state            tp=0xffffa000027ef800, CLOSED -> CLOSED
+  tcpcb::set_state(int):233
+  tcp_attach:1618
+  tcp_usr_attach:130
+  sonewconn:396
+  syncache_expand:599
+  syncache_expand:931
+  tcp_input:765
+  ip_input:774
+  swi_net(void*):576
+  swi_net:615
+  netisr_osv_thread_wrapper(void (*)(void*), void*):29
+  std::_Function_handler<void (), netisr_osv_start_thread::{lambda()#1}>::_M_invoke(std::_Any_data const&):39
+  __invoke_impl<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:61
+  __invoke_r<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:154
+  _M_invoke:290
+  sched::thread::main():1267
+  thread_main_c:325
+
+0xffff8000015c7040 netisr           1         1.213513032 tcp_state            tp=0xffffa000027ef800, CLOSED -> SYN_RECEIVED
+  tcpcb::set_state(int):233
+  syncache_socket:750
+  syncache_expand:931
+  tcp_input:765
+  ip_input:774
+  swi_net(void*):576
+  swi_net:615
+  netisr_osv_thread_wrapper(void (*)(void*), void*):29
+  std::_Function_handler<void (), netisr_osv_start_thread::{lambda()#1}>::_M_invoke(std::_Any_data const&):39
+  __invoke_impl<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:61
+  __invoke_r<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:154
+  _M_invoke:290
+  sched::thread::main():1267
+  thread_main_c:325
+  thread_main:116
+
+0xffff8000015c7040 netisr           1         1.213515014 tcp_state            tp=0xffffa000027ef800, SYN_RECEIVED -> ESTABLISHED
+  tcpcb::set_state(int):233
+  tcp_do_segment(mbuf*, tcphdr*, socket*, tcpcb*, int, int, unsigned char, int, bool&):1935
+  tcp_input:817
+  ip_input:774
+  swi_net(void*):576
+  swi_net:615
+  netisr_osv_thread_wrapper(void (*)(void*), void*):29
+  std::_Function_handler<void (), netisr_osv_start_thread::{lambda()#1}>::_M_invoke(std::_Any_data const&):39
+  __invoke_impl<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:61
+  __invoke_r<void, netisr_osv_start_thread(netisr_osv_handler_t, void*)::<lambda()>&>:154
+  _M_invoke:290
+  sched::thread::main():1267
+  thread_main_c:325
+  thread_main:116
 ```
 
 # Tracing lock contention
