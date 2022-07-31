@@ -33,6 +33,14 @@ Here is an example of the "successful" fast path traversal:
   thread_main_c arch/x64/arch-switch.hh:325
   thread_main arch/x64/entry.S:116
 ```
+Now, how does the `post_packet()` exactly "classify" the packet? Under the hood, it calls the method [`classify_ipv4_tcp()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L146-L184), which in turn first verifies if the packet belongs in the "fast path" category meaning more-less:
+- is it an IP packet?
+- does it carry a TCP payload?
+- is the underlying TCP connection in the right state - not `TH_SYN` nor `TH_FIN` nor `TH_RST`.
+
+The last condition effectively means that only sockets in the state - LISTEN, ESTABLISHED, CLOSE_WAIT, FIN_WAIT_2, and TIME_WAIT - would "participate" the fast path traversal. In other words, the **fast path** only plays a role when a **TCP connection is established** and the **slow path** plays a role during **establishing and tear-down of a TCP connection**. 
+
+One can also wonder how and where "consumers" of net channels come in play? ????????? 
 
 Coming back to the original code, if the 'fast path' fails when `post_packet()` returns false, the `if_input` function - "slow path" is called.
 
