@@ -38,9 +38,9 @@ Now, how does the `post_packet()` exactly "classify" the packet? Under the hood,
 - does it carry a TCP payload?
 - is the underlying TCP connection in the right state - not `TH_SYN` nor `TH_FIN` nor `TH_RST`.
 
-The last condition effectively means that only sockets in the state - LISTEN, ESTABLISHED, CLOSE_WAIT, FIN_WAIT_2, and TIME_WAIT - would "participate" the fast path traversal. In other words, the **fast path** only plays a role when a **TCP connection is established** and the **slow path** plays a role during **establishing and tear-down of a TCP connection**. 
+The last condition effectively means that only sockets in the state - ESTABLISHED, CLOSE_WAIT, FIN_WAIT_2, and TIME_WAIT - would "participate" the fast path traversal. In other words, the **fast path** only plays a role when a **TCP connection is established** and the **slow path** plays a role during **establishing and tear-down of a TCP connection**. 
 
-One can also wonder how and where "consumers" of net channels come in play? ????????? 
+One can also wonder how and where "consumers" of net channels come into play? ????????? 
 
 Coming back to the original code, if the 'fast path' fails when `post_packet()` returns false, the `if_input` function - "slow path" is called.
 
