@@ -16,8 +16,26 @@ void net::receiver()
 ```
 In essence, this code is called to process incoming data (RX) from the network card and it tries to "push" the resulting `mbuf` via the network channel (fast-path). If that fails it falls back to the `if_input` from the FreeBSD way of doing things.
 
-The `if_classifier`, a member of the [`struct ifnet`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/net/if_var.h#L116-L220) describing network interface and defined in `if_var.h`, is an instance of the class [`classifier`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L112-L139). The method [`post_packet()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L129-L143) used in the code above, is part of the 'producer' interface and its role is to identify if `mbuf` in question has some corresponding net channel and if so [`push`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L46) the `mbuf` on that net channel and [wake](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L48-L53) consumers of the net channel. So the network card driver, `virtio-net` in this context, is a "producer" of the net channels and threads blocked when calling `send`, `recv` or `poll` are "consumers". An instance of a net channel corresponds to a single TCP connection.
+The `if_classifier`, a member of the [`struct ifnet`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/net/if_var.h#L116-L220) describing network interface and defined in `if_var.h`, is an instance of the class [`classifier`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L112-L139). The method [`post_packet()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L129-L143) used in the code above, is part of the 'producer' interface and its role is to identify or [classify](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L146-L184) if `mbuf` in question has some corresponding net channel and if so [`push`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L46) the `mbuf` on that net channel and [wake](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L48-L53) consumers of the net channel. So the network card driver, `virtio-net` in this example, is a "producer" in the context of the net channel and threads blocked when calling `send`, `recv` and `poll` are "consumers". Also, an instance of a net channel corresponds to a single TCP connection.
 
-Fast path because directly calls net channel rather than traversing all traditional stack calls - slow path.
+Here is an example of the "successful" fast path traversal:
+```c++
+0xffff8000015ff040 virtio-net-rx    0        21.143180806 net_packet_in        b'IP truncated-ip - 14 bytes missing! 192.168.122.1.36394 > 192.1
+68.122.15.8000: Flags [P.], seq 2688002:2688090, ack 2893961834, win 65535, length 88'
+  log_packet_in(mbuf*, int) core/net_trace.cc:143
+  classifier::post_packet(mbuf*) core/net_channel.cc:133
+  virtio::net::receiver() drivers/virtio-net.cc:542
+  std::_Function_handler<void (), virtio::net::net(virtio::virtio_device&)::{lambda()#1}>::_M_invoke(std::_Any_data const&) drivers/virtio-net.cc:243
+  __invoke_impl<void, virtio::net::net(virtio::virtio_device&)::<lambda()>&> /usr/include/c++/11/bits/invoke.h:61
+  __invoke_r<void, virtio::net::net(virtio::virtio_device&)::<lambda()>&> /usr/include/c++/11/bits/invoke.h:154
+  _M_invoke /usr/include/c++/11/bits/std_function.h:290
+  sched::thread::main() core/sched.cc:1267
+  thread_main_c arch/x64/arch-switch.hh:325
+  thread_main arch/x64/entry.S:116
+```
+
+Coming back to the original code, if the 'fast path' fails when `post_packet()` returns false, the `if_input` function - "slow path" is called.
+
+To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
 # Bottom-up Direction
