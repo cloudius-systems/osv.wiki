@@ -1,1 +1,4 @@
-The OSv networking stack originates from FreeBSD as of circa 2013/2014 but has been heavily modified to implement Van Jacobson's "network channels" design, to reduce the number of locks and lock operations.
+The OSv networking stack originates from FreeBSD as of circa 2013 but has since been heavily modified to implement Van Jacobson's "network channels" design, to reduce the number of locks and lock operations. For more theory and high-level design details please read the "Network Channels" chapter of the [OSv paper](https://www.usenix.org/system/files/conference/atc14/atc14-paper-kivity.pdf).
+
+This Wiki instead, focuses on the code and where these design ideas are implemented. It still touches just a tip of "the iceberg" which is the code of the networking stack located mostly under the `bsd/` subtree.
+# Slow Path vs Fast Path
