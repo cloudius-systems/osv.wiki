@@ -1,0 +1,1 @@
+The OSv networking stack originates from FreeBSD as of circa 2013/2014 but has been heavily modified to implement Van Jacobson's "network channels" design, to reduce the number of locks and lock operations.
