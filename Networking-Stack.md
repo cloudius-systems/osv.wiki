@@ -1,6 +1,30 @@
 The OSv networking stack originates from FreeBSD as of circa 2013 but has since been heavily modified to implement Van Jacobson's "network channels" design, to reduce the number of locks and lock operations. For more theory and high-level design details please read the "Network Channels" chapter of the [OSv paper](https://www.usenix.org/system/files/conference/atc14/atc14-paper-kivity.pdf).
 
 This Wiki instead, focuses on the code and where these design ideas are implemented. It still touches just a tip of "the iceberg" which is the code of the networking stack located mostly under the `bsd/` subtree.
+## Studying Networking Stack
+One can use `trace.py` to effectively study the OSv networking stack. There are numerous trace points that can be enabled when running a given app and then extracted and analyzed using the aforementioned tool as described in this [wiki page](https://github.com/cloudius-systems/osv/wiki/Trace-analysis-using-trace.py#tracing-network-layer). 
+
+A good testing bed might be a `httpserver-monitoring-api` app which can be built and started with the following trace points enabled:
+```bash
+./scripts/build image=httpserver-monitoring-api.fg
+
+./scripts/run.py --trace=net_packet*,tcp*,tso*,inpcb*,in_lltable* --trace-backtrace --api
+
+curl http://localhost:8000/os/threads # Just to trigger some networking activity
+
+./scripts/trace.py extract
+./scripts/trace.py list --tcpdump -blLF
+
+0xffff800001981040 /libhttpserver-  0         0.117564227 tcp_state            tp=0xffffa000015b9c00, CLOSED -> CLOSED
+  tcpcb::set_state(int) bsd/sys/netinet/tcp_var.h:233
+  tcp_attach bsd/sys/netinet/tcp_usrreq.cc:1618
+  tcp_usr_attach bsd/sys/netinet/tcp_usrreq.cc:130
+  socreate bsd/sys/kern/uipc_socket.cc:335
+  socreate(int, int, int) bsd/sys/kern/uipc_syscalls.cc:118
+  sys_socket bsd/sys/kern/uipc_syscalls.cc:133
+  linux_socket bsd/sys/compat/linux/linux_socket.cc:616
+  socket bsd/sys/kern/uipc_syscalls_wrap.cc:333
+```
 # Slow Path vs Fast Path
 One can see many references in the code to both "fast path" and "slow path". To understand both, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
 ```c++
@@ -49,3 +73,6 @@ Coming back to the original code, if the 'fast path' fails when `post_packet()` 
 To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
 # Bottom-up Direction
+# Other Components
+## ARP Cache
+## Route Cache
