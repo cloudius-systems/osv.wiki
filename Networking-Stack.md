@@ -25,8 +25,8 @@ curl http://localhost:8000/os/threads # Just to trigger some networking activity
   linux_socket bsd/sys/compat/linux/linux_socket.cc:616
   socket bsd/sys/kern/uipc_syscalls_wrap.cc:333
 ```
-# Slow Path vs Fast Path
-One can see many references in the code to both "fast path" and "slow path". To understand both, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
+# Net Channels: Slow Path vs Fast Path
+The net channel is a **direct bottom-up traffic line** flowing from a **network driver acting as a producer** to an app thread calling **`recv()`, `poll()`, `epoll()`** among others acting as a **consumer** to **avoid most of the locking** involved when typically traversing layer by layer. Relatedly, one can see many references in the code to both "fast path" and "slow path". To understand both and net channels, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
 ```c++
 void net::receiver()
 {
