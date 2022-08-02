@@ -86,6 +86,18 @@ The `netisr_dispatch_src` - the FreeBSD stack routine - is what the `if_input` m
 
 To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
+There are many perspectives the network stack can be dissected and analyzed but one common way is to look at the direction of traffic and how it travels through the layers. One direction is a top-down one starting with libc functions like `send`, `recv` and others implemented in `bsd/sys/kern/uipc_syscalls_wrap.cc` called by an application at the socket layer, convert user buffers to TCP packets, attach IP headers to those TCP packets, and finally egress via the network card driver ...
+```c++
+0xffff800001de8040 >/tests/misc-tc  3        24.415219704 tcp_output           Going to send 1460 bytes, off 1460, sendwin 65535 sb_cc 4096 cur_seq 2978884600
+  tcp_output bsd/sys/netinet/tcp_output.cc:969
+  tcp_usr_send(socket*, int, mbuf*, bsd_sockaddr*, mbuf*, thread*) bsd/sys/netinet/tcp_usrreq.cc:832
+  sosend_generic bsd/sys/kern/uipc_socket.cc:1075
+  kern_sendit bsd/sys/kern/uipc_syscalls.cc:515
+  sys_sendto bsd/sys/kern/uipc_syscalls.cc:470
+  sys_sendto bsd/sys/kern/uipc_syscalls.cc:554
+  linux_send bsd/sys/compat/linux/linux_socket.cc:859
+  send bsd/sys/kern/uipc_syscalls_wrap.cc:239
+```
 # Bottom-up Direction
 # Other Components
 ## ARP Cache
