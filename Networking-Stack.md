@@ -82,7 +82,7 @@ Coming back to the original code, if the "fast path" fails when `post_packet()` 
   thread_main_c arch/x64/arch-switch.hh:325
   thread_main arch/x64/entry.S:116
 ```
-The `netisr_dispatch_src` is what the `if_input` member of the [`struct ifnet`] points to. 
+The `netisr_dispatch_src` - the FreeBSD stack routine - is what the `if_input` member of the `struct ifnet` points to. 
 
 To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
