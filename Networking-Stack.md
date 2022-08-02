@@ -68,7 +68,21 @@ The `post_packet()` pushes an `mbuf` onto the net channel only if one exists. Bu
  
 The `tcp_setup_net_channel()` is key as it binds the "consumers" of a net channel by calling [`add_poller()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L61-L73) and [`add_epoll`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L89-L96). It also registers a new net channel in [the RCU hashtable](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L136-L138) kept as part of the `classifier`.
 
-Coming back to the original code, if the 'fast path' fails when `post_packet()` returns false, the `if_input` function - "slow path" is called.
+Coming back to the original code, if the "fast path" fails when `post_packet()` returns false, the `if_input` function - "slow path" is called. Here is an example of a "slow path" execution:
+```c++
+0xffff800001783040 virtio-net-rx    0        19.881495336 net_packet_in        b'IP 192.168.122.1.36398 > 192.168.122.15.8000: Flags [F.], seq 2496090, ack 233281200, win 65535, length 0'
+  log_packet_in(mbuf*, int) core/net_trace.cc:143
+  netisr_dispatch_src bsd/sys/net/netisr.cc:768
+  virtio::net::receiver() drivers/virtio-net.cc:544
+  std::_Function_handler<void (), virtio::net::net(virtio::virtio_device&)::{lambda()#1}>::_M_invoke(std::_Any_data const&) drivers/virtio-net.cc:243
+  __invoke_impl<void, virtio::net::net(virtio::virtio_device&)::<lambda()>&> /usr/include/c++/11/bits/invoke.h:61
+  __invoke_r<void, virtio::net::net(virtio::virtio_device&)::<lambda()>&> /usr/include/c++/11/bits/invoke.h:154
+  _M_invoke /usr/include/c++/11/bits/std_function.h:290
+  sched::thread::main() core/sched.cc:1267
+  thread_main_c arch/x64/arch-switch.hh:325
+  thread_main arch/x64/entry.S:116
+```
+The `netisr_dispatch_src` is what the `if_input` member of the [`struct ifnet`] points to. 
 
 To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
