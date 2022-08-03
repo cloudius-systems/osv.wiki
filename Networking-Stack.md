@@ -1,3 +1,4 @@
+# Introduction
 The OSv networking stack originates from FreeBSD as of circa 2013 but has since been heavily modified to implement Van Jacobson's "network channels" design, to reduce the number of locks and lock operations. For more theory and high-level design details please read the "Network Channels" chapter of the [OSv paper](https://www.usenix.org/system/files/conference/atc14/atc14-paper-kivity.pdf).
 
 This Wiki instead, focuses on the code and where these design ideas are implemented. It still touches just a tip of "the iceberg" which is the code of the networking stack located mostly under the `bsd/` subtree.
@@ -25,6 +26,15 @@ curl http://localhost:8000/os/threads # Just to trigger some networking activity
   linux_socket bsd/sys/compat/linux/linux_socket.cc:616
   socket bsd/sys/kern/uipc_syscalls_wrap.cc:333
 ```
+# Structures
+### Mbuf (Memory Buffer) - header (32 bytes) + data = 256 bytes
+- header:
+	- m_next
+	- m_nextpkt
+	- m_data - pointer to where data starts
+	- m_len - length of data
+- chain - collection of mbufs connected with m_next
+- queue - chains of mbufs connected with m_nextpkt
 # Net Channels: Slow Path vs Fast Path
 The net channel is a **direct bottom-up traffic line** flowing from a **network driver acting as a producer** to an app thread calling **`recv()`, `poll()`, `epoll()`** among others acting as a **consumer**. The net channels are designed to **avoid most of the locking** involved when typically traversing layer by layer. Relatedly, one can see many references in the code to both "fast path" and "slow path". To understand both and net channels, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
 ```c++
@@ -192,7 +202,15 @@ In another example below:
   recv bsd/sys/kern/uipc_syscalls_wrap.cc:183
 ```
 we have the `recv()` function trying to receive data over a socket that traverses over the net channel and eventually hits the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) that triggers TCP output to send an ACK. Just like in the former stacktrace, the [`ether_output_frame()`](https://github.com/cloudius-systems/osv/blob/17bb6ae35c31b79615913a4a0363dae0a151c6f6/bsd/sys/net/if_ethersubr.cc#L376-L399) is the one which calls the `if_transmit` - a member of the `struct ifnet` - to push out an `mbuf` onto the associated network card.
+## Transmit Queues
+In order to efficiently transmit data in the top-down flow, OSv uses an optimization technique based on the per-cpu TX queues. The main idea is to use the [`xmitter`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/percpu_xmit.hh#L180-L594) class introduced by [this commit](https://github.com/cloudius-systems/osv/commit/aa45bbb4894d6f46545e301052e7a4e6c78c2f2f) to try to push an `mbuf` onto network card if there is no contention and otherwise put it on a per-cpu queue which is processed later by special worker thread. For more details about how the `xmitter` has been integrated into the `virtio-net` and `vmxnet3` drivers please look at this [commit](https://github.com/cloudius-systems/osv/commit/0296a6c9b906195cee98fcc25c974d792f9d6bf5) and that [one](https://github.com/cloudius-systems/osv/commit/a3042a8527b82e488d71133e379dd52089244042) respectively.
 # Bottom-up Direction
+Good part of this direction has been discussed in the net channels section above. But find an example that shows data being pushed for non-channel case - a connection being established?
+Example:
+```c++
+```
+# Protocols
+# Transports
 # Other Components
 ## ARP Cache
 ## Route Cache
