@@ -26,7 +26,7 @@ curl http://localhost:8000/os/threads # Just to trigger some networking activity
   socket bsd/sys/kern/uipc_syscalls_wrap.cc:333
 ```
 # Net Channels: Slow Path vs Fast Path
-The net channel is a **direct bottom-up traffic line** flowing from a **network driver acting as a producer** to an app thread calling **`recv()`, `poll()`, `epoll()`** among others acting as a **consumer** to **avoid most of the locking** involved when typically traversing layer by layer. Relatedly, one can see many references in the code to both "fast path" and "slow path". To understand both and net channels, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
+The net channel is a **direct bottom-up traffic line** flowing from a **network driver acting as a producer** to an app thread calling **`recv()`, `poll()`, `epoll()`** among others acting as a **consumer**. The net channels are designed to **avoid most of the locking** involved when typically traversing layer by layer. Relatedly, one can see many references in the code to both "fast path" and "slow path". To understand both and net channels, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
 ```c++
 void net::receiver()
 {
@@ -40,7 +40,7 @@ void net::receiver()
 ```
 In essence, this code is called to process incoming data (RX) from the network card and it tries to "push" the resulting `mbuf` via the network channel (fast-path). If that fails it falls back to the `if_input` from the FreeBSD way of doing things.
 
-The `if_classifier`, a member of the [`struct ifnet`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/net/if_var.h#L116-L220) describing network interface and defined in `if_var.h`, is an instance of the class [`classifier`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L112-L139). The method [`post_packet()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L129-L143) used in the code above, is part of the 'producer' interface and its role is to identify or [classify](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L146-L184) if `mbuf` in question has some corresponding net channel and if so [`push`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L46) the `mbuf` on that net channel and [wake](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L48-L53) consumers of the net channel. So the network card driver, `virtio-net` in this example, is a "producer" in the context of the net channel and threads blocked when calling `send`, `recv` and `poll` are "consumers". Also, an instance of a net channel corresponds to a single TCP connection.
+The `if_classifier`, a member of the [`struct ifnet`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/net/if_var.h#L116-L220) describing network interface and defined in `if_var.h`, is an instance of the class [`classifier`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L112-L139). The method [`post_packet()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L129-L143) used in the code above, is part of the "producer" interface and its role is to identify or [classify](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L146-L184) if `mbuf` in question has some corresponding net channel and if so [`push`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L46) the `mbuf` on that net channel and [wake](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L48-L53) consumers of the net channel. So the network card driver, `virtio-net` in this example, is a "producer" in the context of the net channel and threads blocked when calling `send`, `recv` and `poll` are "consumers". Also, an instance of a net channel corresponds to a single TCP connection.
 
 Here is an example of the "successful" fast path traversal:
 ```c++
@@ -93,20 +93,20 @@ The [`sbwait_tmo()`](https://github.com/cloudius-systems/osv/blob/17bb6ae35c31b7
 int sbwait_tmo(socket* so, struct sockbuf *sb, boost::optional<std::chrono::time_point<Clock>> timeout)
 {
 ...
-	if (so->so_nc && !so->so_nc_busy) {
-		so->so_nc_busy = true;
-		sched::thread::wait_for(SOCK_MTX_REF(so), *so->so_nc, sb->sb_cc_wq, tmr, sc);
-		so->so_nc_busy = false;
-		so->so_nc_wq.wake_all(SOCK_MTX_REF(so));
-	} else {
-		sched::thread::wait_for(SOCK_MTX_REF(so), so->so_nc_wq, sb->sb_cc_wq, tmr, sc);
-	}
+    if (so->so_nc && !so->so_nc_busy) {
+        so->so_nc_busy = true;
+        sched::thread::wait_for(SOCK_MTX_REF(so), *so->so_nc, sb->sb_cc_wq, tmr, sc);
+        so->so_nc_busy = false;
+        so->so_nc_wq.wake_all(SOCK_MTX_REF(so));
+    } else {
+        sched::thread::wait_for(SOCK_MTX_REF(so), so->so_nc_wq, sb->sb_cc_wq, tmr, sc);
+    }
 ...
-	if (so->so_nc) {
-		so->so_nc->process_queue();
-	}
+    if (so->so_nc) {
+        so->so_nc->process_queue();
+    }
 
-	return 0;
+    return 0;
 }
 ```
 Lastly, the `_process_packet` invoked by `process_queue()` is actually the function [`tcp_net_channel_packet()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L3190-L3215) that disassembles the `mbuf` popped of a net channel queue and pushes it up the stack by calling the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) function which by itself is long and pretty complicated.
