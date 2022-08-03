@@ -205,9 +205,23 @@ we have the `recv()` function trying to receive data over a socket that traverse
 ## Transmit Queues
 In order to efficiently transmit data in the top-down flow, OSv uses an optimization technique based on the per-cpu TX queues. The main idea is to use the [`xmitter`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/percpu_xmit.hh#L180-L594) class introduced by [this commit](https://github.com/cloudius-systems/osv/commit/aa45bbb4894d6f46545e301052e7a4e6c78c2f2f) to try to push an `mbuf` onto network card if there is no contention and otherwise put it on a per-cpu queue which is processed later by special worker thread. For more details about how the `xmitter` has been integrated into the `virtio-net` and `vmxnet3` drivers please look at this [commit](https://github.com/cloudius-systems/osv/commit/0296a6c9b906195cee98fcc25c974d792f9d6bf5) and that [one](https://github.com/cloudius-systems/osv/commit/a3042a8527b82e488d71133e379dd52089244042) respectively.
 # Bottom-up Direction
-Good part of this direction has been discussed in the net channels section above. But find an example that shows data being pushed for non-channel case - a connection being established?
-Example:
+A good part of this direction has been extensively discussed in the section about net channels, and the slow and fast paths above. But here you see another "slow path" example illustrating the TCP state transition when data arrives: 
 ```c++
+0xffff800001783040 virtio-net-rx    1       140.273629729 tcp_state            tp=0xffffa00002a8b400, FIN_WAIT_1 -> FIN_WAIT_2
+  tcpcb::set_state(int) ./bsd/sys/netinet/tcp_var.h:233
+  tcp_do_segment(mbuf*, tcphdr*, socket*, tcpcb*, int, int, unsigned char, int, bool&) bsd/sys/netinet/tcp_input.cc:2277
+  tcp_input bsd/sys/netinet/tcp_input.cc:956
+  ip_input bsd/sys/netinet/ip_input.cc:774
+  netisr_dispatch_src bsd/sys/net/netisr.cc:769
+  netisr_dispatch_src bsd/sys/net/netisr.cc:769
+  virtio::net::receiver() drivers/virtio-net.cc:544
+  std::_Function_handler<void (), virtio::net::net(virtio::virtio_device&)::{lambda()#1}>::_M_invoke(std::_Any_data const&) drivers/virtio-net.cc:243
+  __invoke_impl<void, virtio::net::net(virtio::virtio_device&)::<lambda()>&> /usr/include/c++/11/bits/invoke.h:61
+  __invoke_r<void, virtio::net::net(virtio::virtio_device&)::<lambda()>&> /usr/include/c++/11/bits/invoke.h:154
+  _M_invoke /usr/include/c++/11/bits/std_function.h:290
+  sched::thread::main() core/sched.cc:1267
+  thread_main_c arch/x64/arch-switch.hh:325
+  thread_main arch/x64/entry.S:116
 ```
 # Protocols
 # Transports
