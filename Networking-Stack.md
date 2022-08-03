@@ -111,6 +111,23 @@ int sbwait_tmo(socket* so, struct sockbuf *sb, boost::optional<std::chrono::time
 ```
 Lastly, the `_process_packet` invoked by `process_queue()` is actually the function [`tcp_net_channel_packet()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L3190-L3215) that disassembles the `mbuf` popped of a net channel queue and pushes it up the stack by calling the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) function which by itself is long and pretty complicated.
 
+Consuming the data through net channels in the context of `poll` and `epoll` is handled differently, and the key element is a [`socket_file`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/kern/sys_socket.cc#L64-L392) class and [`epoll_file`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/epoll.cc#L60-L250) respectively. Here is an example stack trace illustrating some of the details:
+```c++
+0xffff800001981040 /libhttpserver-  0        19.880613508 net_packet_handling  b'IP truncated-ip - 14 bytes missing! 192.168.122.1.36398 > 19
+2.168.122.15.8000: Flags [P.], seq 2496002:2496090, ack 233273190, win 65535, length 88'
+  log_packet_handling(mbuf*, int) core/net_trace.cc:153
+  std::_Function_handler<void (mbuf*), tcp_setup_net_channel::{lambda(mbuf*)#1}>::_M_invoke(std::_Any_data const&, mbuf*&&) bsd/sys/netinet/tcp_input.cc:3193
+  operator() bsd/sys/netinet/tcp_input.cc:3231
+  __invoke_impl<void, tcp_setup_net_channel(tcpcb*, ifnet*)::<lambda(mbuf*)>&, mbuf*> /usr/include/c++/11/bits/invoke.h:61
+  __invoke_r<void, tcp_setup_net_channel(tcpcb*, ifnet*)::<lambda(mbuf*)>&, mbuf*> /usr/include/c++/11/bits/invoke.h:154
+  _M_invoke /usr/include/c++/11/bits/std_function.h:290
+  std::function<void (mbuf*)>::operator()(mbuf*) const /usr/include/c++/11/bits/std_function.h:590
+  net_channel::process_queue() core/net_channel.cc:37
+  socket_file::poll(int) bsd/sys/kern/sys_socket.cc:260
+  epoll_file::add(epoll_key, epoll_event*) core/epoll.cc:99
+  epoll_ctl core/epoll.cc:308
+```
+
 Coming back to the original code, if the "fast path" fails when `post_packet()` returns false, the `if_input` function - "slow path" is called. Here is an example of a "slow path" execution:
 ```c++
 0xffff800001783040 virtio-net-rx    0        19.881495336 net_packet_in        b'IP 192.168.122.1.36398 > 192.168.122.15.8000: Flags [F.], seq 2496090, ack 233281200, win 65535, length 0'
