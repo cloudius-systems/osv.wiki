@@ -146,10 +146,16 @@ The `netisr_dispatch_src` - the FreeBSD stack routine - is what the `if_input` m
 
 To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
-There are many perspectives the network stack can be dissected and analyzed but one common way is to look at the direction of traffic and how it travels through the layers. One direction is a top-down one starting with libc functions like `send`, `recv` and others implemented in `bsd/sys/kern/uipc_syscalls_wrap.cc` called by an application at the socket layer, convert user buffers to TCP packets, attach IP headers to those TCP packets, and finally egress via the network card driver ...
+There are many ways the network stack can be dissected and analyzed but one common one is to look at the direction of traffic and how it travels through the layers. One direction is a top-down one starting with the libc functions like `send`, `recv` and others implemented in `bsd/sys/kern/uipc_syscalls_wrap.cc` called by an application at the socket layer, that convert user buffers to TCP packets, attach IP headers to those TCP packets, and finally egress via the network card driver. Here is an example of a stacktrace illustrating this:
 ```c++
-0xffff800001de8040 >/tests/misc-tc  3        24.415219704 tcp_output           Going to send 1460 bytes, off 1460, sendwin 65535 sb_cc 4096 cur_seq 2978884600
-  tcp_output bsd/sys/netinet/tcp_output.cc:969
+0xffff8000019db040 >/tests/misc-tc  2       121.338417028 virtio_net_tx_packet_size vring 0xffffa000011a9200 vec_sz 3
+  virtio::net::txq::try_xmit_one_locked(virtio::net::net_req*) drivers/virtio-net.cc:712
+  virtio::net::txq::try_xmit_one_locked(void*) drivers/virtio-net.cc:655
+  osv::xmitter<virtio::net::txq, 4096u, std::function<bool ()>, boost::iterators::function_output_iterator<osv::xmitter_functor<virtio::net::txq> > >::xmit(mbuf*) include/osv/percpu_xmit.hh:293
+  ether_output_frame bsd/sys/net/if_ethersubr.cc:398
+  ether_output bsd/sys/net/if_ethersubr.cc:366
+  ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*) bsd/sys/netinet/ip_output.cc:621
+  tcp_output bsd/sys/netinet/tcp_output.cc:1385
   tcp_usr_send(socket*, int, mbuf*, bsd_sockaddr*, mbuf*, thread*) bsd/sys/netinet/tcp_usrreq.cc:832
   sosend_generic bsd/sys/kern/uipc_socket.cc:1075
   kern_sendit bsd/sys/kern/uipc_syscalls.cc:515
@@ -157,6 +163,33 @@ There are many perspectives the network stack can be dissected and analyzed but 
   sys_sendto bsd/sys/kern/uipc_syscalls.cc:554
   linux_send bsd/sys/compat/linux/linux_socket.cc:859
   send bsd/sys/kern/uipc_syscalls_wrap.cc:239
+```
+In another example below:
+```c++
+0xffff8000019db040 >/tests/misc-tc  2       121.339244385 virtio_net_tx_packet_size vring 0xffffa000011a9200 vec_sz 2
+  virtio::net::txq::try_xmit_one_locked(virtio::net::net_req*) drivers/virtio-net.cc:712
+  virtio::net::txq::try_xmit_one_locked(void*) drivers/virtio-net.cc:655
+  osv::xmitter<virtio::net::txq, 4096u, std::function<bool ()>, boost::iterators::function_output_iterator<osv::xmitter_functor<virtio::net::txq> > >::xmit(mbuf*) include/osv/percpu_xmit.hh:293
+  ether_output_frame bsd/sys/net/if_ethersubr.cc:398
+  ether_output bsd/sys/net/if_ethersubr.cc:366
+  ip_output(mbuf*, mbuf*, route*, int, ip_moptions*, inpcb*) bsd/sys/netinet/ip_output.cc:621
+  tcp_output bsd/sys/netinet/tcp_output.cc:1385
+  tcp_do_segment(mbuf*, tcphdr*, socket*, tcpcb*, int, int, unsigned char, int, bool&) bsd/sys/netinet/tcp_input.cc:1421
+  tcp_net_channel_packet bsd/sys/netinet/tcp_input.cc:3212
+  operator() bsd/sys/netinet/tcp_input.cc:3231
+  __invoke_impl<void, tcp_setup_net_channel(tcpcb*, ifnet*)::<lambda(mbuf*)>&, mbuf*> /usr/include/c++/11/bits/invoke.h:61
+  __invoke_r<void, tcp_setup_net_channel(tcpcb*, ifnet*)::<lambda(mbuf*)>&, mbuf*> /usr/include/c++/11/bits/invoke.h:154
+  _M_invoke /usr/include/c++/11/bits/std_function.h:290
+  std::function<void (mbuf*)>::operator()(mbuf*) const /usr/include/c++/11/bits/std_function.h:590
+  net_channel::process_queue() core/net_channel.cc:37
+  int sbwait_tmo<osv::clock::uptime>(socket*, sockbuf*, boost::optional<std::chrono::time_point<osv::clock::uptime, osv::clock::uptime::duration> >) bsd/sys/kern/uipc_sockbuf.cc:167
+  sbwait bsd/sys/kern/uipc_sockbuf.cc:190
+  soreceive_generic bsd/sys/kern/uipc_socket.cc:1464
+  kern_recvit bsd/sys/kern/uipc_syscalls.cc:607
+  sys_recvfrom bsd/sys/kern/uipc_syscalls.cc:673
+  sys_recvfrom bsd/sys/kern/uipc_syscalls.cc:707
+  linux_recv bsd/sys/compat/linux/linux_socket.cc:866
+  recv bsd/sys/kern/uipc_syscalls_wrap.cc:183
 ```
 # Bottom-up Direction
 # Other Components
