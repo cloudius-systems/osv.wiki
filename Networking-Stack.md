@@ -68,6 +68,49 @@ The `post_packet()` pushes an `mbuf` onto the net channel only if one exists. Bu
  
 The `tcp_setup_net_channel()` is key as it binds the "consumers" of a net channel by calling [`add_poller()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L61-L73) and [`add_epoll`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L89-L96). It also registers a new net channel in [the RCU hashtable](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L136-L138) kept as part of the `classifier`.
 
+Another question remains: how do "consumers" consume data of net channels? The `post_packet()` method discussed above [wake](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L48-L53)s all interested consumers after a successful push. The consumers include the [`_waiting_thread`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/include/osv/net_channel.hh#L37) - a member of the net channel - and pollers and "epollers" woken by [wake_pollers()](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L41-L59). Now, how does an `mbuf` exactly get consumed? The critical places in the `bsd/` tree are sprinkled with calls to [`process_queue()`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/core/net_channel.cc#L33-L39) which pops an `mbuf` of a queue and passes it by invoking a callback method `_process_packet` which was set when constructing the net channel. This may be illustrated by this stack trace:
+```c++
+0xffff800001de8040 >/tests/misc-tc  3        24.416126421 net_packet_handling  b'IP truncated-ip - 1366 bytes missing! 192.168.122.1.9999 > 192.168.122.15.20728: Flags [.], seq 10059266:10060706, ack 2978885776, win 65535, length 1440'
+  log_packet_handling(mbuf*, int) core/net_trace.cc:153
+  std::_Function_handler<void (mbuf*), tcp_setup_net_channel::{lambda(mbuf*)#1}>::_M_invoke(std::_Any_data const&, mbuf*&&) bsd/sys/netinet/tcp_input.cc:3193
+  operator() bsd/sys/netinet/tcp_input.cc:3231
+  __invoke_impl<void, tcp_setup_net_channel(tcpcb*, ifnet*)::<lambda(mbuf*)>&, mbuf*> /usr/include/c++/11/bits/invoke.h:61
+  __invoke_r<void, tcp_setup_net_channel(tcpcb*, ifnet*)::<lambda(mbuf*)>&, mbuf*> /usr/include/c++/11/bits/invoke.h:154
+  _M_invoke /usr/include/c++/11/bits/std_function.h:290
+  std::function<void (mbuf*)>::operator()(mbuf*) const /usr/include/c++/11/bits/std_function.h:590
+  net_channel::process_queue() core/net_channel.cc:37
+  int sbwait_tmo<osv::clock::uptime>(socket*, sockbuf*, boost::optional<std::chrono::time_point<osv::clock::uptime, osv::clock::uptime::duration> >) bsd/sys/kern/uipc_sockbuf.cc:167
+  sbwait bsd/sys/kern/uipc_sockbuf.cc:190
+  soreceive_generic bsd/sys/kern/uipc_socket.cc:1464
+  kern_recvit bsd/sys/kern/uipc_syscalls.cc:607
+  sys_recvfrom bsd/sys/kern/uipc_syscalls.cc:673
+  sys_recvfrom bsd/sys/kern/uipc_syscalls.cc:707
+  linux_recv bsd/sys/compat/linux/linux_socket.cc:866
+  recv bsd/sys/kern/uipc_syscalls_wrap.cc:183 #libc API call
+```
+The [`sbwait_tmo()`](https://github.com/cloudius-systems/osv/blob/17bb6ae35c31b79615913a4a0363dae0a151c6f6/bsd/sys/kern/uipc_sockbuf.cc#L141-L171) in the stack above waits on the net channel associated with the socket object in question and once awoken proceeds to call `process_queue()` as can be seen in the shortened version of the code:
+```c++
+int sbwait_tmo(socket* so, struct sockbuf *sb, boost::optional<std::chrono::time_point<Clock>> timeout)
+{
+...
+	if (so->so_nc && !so->so_nc_busy) {
+		so->so_nc_busy = true;
+		sched::thread::wait_for(SOCK_MTX_REF(so), *so->so_nc, sb->sb_cc_wq, tmr, sc);
+		so->so_nc_busy = false;
+		so->so_nc_wq.wake_all(SOCK_MTX_REF(so));
+	} else {
+		sched::thread::wait_for(SOCK_MTX_REF(so), so->so_nc_wq, sb->sb_cc_wq, tmr, sc);
+	}
+...
+	if (so->so_nc) {
+		so->so_nc->process_queue();
+	}
+
+	return 0;
+}
+```
+Lastly, the `_process_packet` invoked by `process_queue()` is actually the function [`tcp_net_channel_packet()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L3190-L3215) that disassembles the `mbuf` popped of a net channel queue and pushes it up the stack by calling the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) function which by itself is long and pretty complicated.
+
 Coming back to the original code, if the "fast path" fails when `post_packet()` returns false, the `if_input` function - "slow path" is called. Here is an example of a "slow path" execution:
 ```c++
 0xffff800001783040 virtio-net-rx    0        19.881495336 net_packet_in        b'IP 192.168.122.1.36398 > 192.168.122.15.8000: Flags [F.], seq 2496090, ack 233281200, win 65535, length 0'
