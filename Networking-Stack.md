@@ -146,7 +146,7 @@ The `netisr_dispatch_src` - the FreeBSD stack routine - is what the `if_input` m
 
 To conclude, fast path because it directly calls net channel rather than traversing all traditional stack call paths that involve many locks - slow path.
 # Top-down Direction
-There are many ways the network stack can be dissected and analyzed but one common one is to look at the direction of traffic and how it travels through the layers. One direction is a top-down one starting with the libc functions like `send`, `recv` and others implemented in `bsd/sys/kern/uipc_syscalls_wrap.cc` called by an application at the socket layer, that convert user buffers to TCP packets, attach IP headers to those TCP packets, and finally egress via the network card driver. Here is an example of a stacktrace illustrating this:
+There are many ways the network stack can be dissected and analyzed but one common one is to look at the direction of traffic and how it travels through the layers. One direction is a top-down one starting with the libc functions like `send()`, `recv()` and others implemented in `bsd/sys/kern/uipc_syscalls_wrap.cc` called by an application at the socket layer, that convert user buffers to TCP packets, attach IP headers to those TCP packets, and finally egress via the network card driver. Here is an example of a stacktrace illustrating the `send()` function call traversing all the way down the stack to push out an `mbuf` onto the network interface (note `ether_output_frame()`):
 ```c++
 0xffff8000019db040 >/tests/misc-tc  2       121.338417028 virtio_net_tx_packet_size vring 0xffffa000011a9200 vec_sz 3
   virtio::net::txq::try_xmit_one_locked(virtio::net::net_req*) drivers/virtio-net.cc:712
@@ -191,7 +191,7 @@ In another example below:
   linux_recv bsd/sys/compat/linux/linux_socket.cc:866
   recv bsd/sys/kern/uipc_syscalls_wrap.cc:183
 ```
-we have the `recv()` function trying to receive data over a socket that traverses over the net channel and eventually hits the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) that triggers TCP output to send an ACK. Just like in the former stacktrace, the [`ether_output_frame()`](https://github.com/cloudius-systems/osv/blob/17bb6ae35c31b79615913a4a0363dae0a151c6f6/bsd/sys/net/if_ethersubr.cc#L376-L399) is the one which calls the `if_transmit` - a member of the `struct ifnet` associated with the relevant network device.
+we have the `recv()` function trying to receive data over a socket that traverses over the net channel and eventually hits the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) that triggers TCP output to send an ACK. Just like in the former stacktrace, the [`ether_output_frame()`](https://github.com/cloudius-systems/osv/blob/17bb6ae35c31b79615913a4a0363dae0a151c6f6/bsd/sys/net/if_ethersubr.cc#L376-L399) is the one which calls the `if_transmit` - a member of the `struct ifnet` - to push out an `mbuf` onto the associated network card.
 # Bottom-up Direction
 # Other Components
 ## ARP Cache
