@@ -191,6 +191,7 @@ In another example below:
   linux_recv bsd/sys/compat/linux/linux_socket.cc:866
   recv bsd/sys/kern/uipc_syscalls_wrap.cc:183
 ```
+we have the `recv()` function trying to receive data over a socket that traverses over the net channel and eventually hits the [`tcp_do_segment()`](https://github.com/cloudius-systems/osv/blob/8f1f36c3132bcb397615a0c86bed3a228e3bd08a/bsd/sys/netinet/tcp_input.cc#L1010-L2609) that triggers TCP output to send an ACK. Just like in the former stacktrace, the [`ether_output_frame()`](https://github.com/cloudius-systems/osv/blob/17bb6ae35c31b79615913a4a0363dae0a151c6f6/bsd/sys/net/if_ethersubr.cc#L376-L399) is the one which calls the `if_transmit` - a member of the `struct ifnet` associated with the relevant network device.
 # Bottom-up Direction
 # Other Components
 ## ARP Cache
