@@ -221,8 +221,35 @@ A good part of this direction has been extensively discussed in the section abou
   thread_main_c arch/x64/arch-switch.hh:325
   thread_main arch/x64/entry.S:116
 ```
-# Protocols
-# Transports
+# Domains and Protocols
+### Switch Tables
+As `mbuf`s travel up and down the stack, relevant functions get called to process them depending on family and protocol. To accommodate it, OSv re-uses the switch tables from FreeBSD.
+
+For example, the `netisr_dispatch_src()` is called by a network driver (through `ether_input()` which `if_input` member of `struct ifnet` is set to) to propagate an `mbuf` up the stack:
+```c++
+int netisr_dispatch_src(u_int proto, uintptr_t source, struct mbuf *m)
+{
+    ...
+    netisr_proto[proto].np_handler(m);
+    ...
+}
+```
+In this case, the ether `netisr` handler - `ip_input()` - gets called for the protocol `NETISR_ETHER` (the `np_handler` gets set by `netisr_register()` routine).
+
+The `ip_input()` ends up calling the `tcp_input()` function using the switch table `ip_protox` like so:
+```c++
+void ip_input(struct mbuf *m)
+{
+    uint8_t protocol;
+    int hlen;
+    m = ip_preprocess_packet(m, protocol, hlen);
+    if (!m) {
+        return;
+    }
+    (*inetsw[ip_protox[protocol]].pr_input)(m, hlen);
+}
+```
+The switch tables for the `inet` domain are setup in [`bsd/sys/netinet/in_proto.cc`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/netinet/in_proto.cc#L108-L212).
 # Other Components
 ## ARP Cache
 ## Route Cache
