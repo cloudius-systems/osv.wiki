@@ -26,15 +26,13 @@ curl http://localhost:8000/os/threads # Just to trigger some networking activity
   linux_socket bsd/sys/compat/linux/linux_socket.cc:616
   socket bsd/sys/kern/uipc_syscalls_wrap.cc:333
 ```
-# Structures
-### Mbuf (Memory Buffer) - header (32 bytes) + data = 256 bytes
-- header:
-	- m_next
-	- m_nextpkt
-	- m_data - pointer to where data starts
-	- m_len - length of data
-- chain - collection of mbufs connected with m_next
-- queue - chains of mbufs connected with m_nextpkt
+# Data Structures
+There is a number of data structures that are key to understanding the networking stack. Most of them originate from FreeBSD and only some have been extended with OSv-specific data, especially for net channel needs.
+### Mbuf (Memory Buffer)
+The [`struct mbuf`](https://github.com/cloudius-systems/osv/blob/master/bsd/sys/sys/mbuf.h#L151-L167) is a key structure used to exchange data between a network driver and the other part of the stack. It is used at the very bottom of the stack. It is made of the header (32 bytes) followed by data. Typically constructed to carry multiple mbufs as a linked list - "mbuf chain". For more details read [here](https://www.freebsd.org/cgi/man.cgi?query=mbuf&sektion=9&format=html).
+### Socket
+The [`struct socket`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/bsd/sys/sys/socketvar.h#L60-L133) represents a socket object behind a socket API and typically maps to a single connection. 
+### More [TODO]
 # Net Channels: Slow Path vs Fast Path
 The net channel is a **direct bottom-up traffic line** flowing from a **network driver acting as a producer** to an app thread calling **`recv()`, `poll()`, `epoll()`** among others acting as a **consumer**. The net channels are designed to **avoid most of the locking** involved when typically traversing layer by layer. Relatedly, one can see many references in the code to both "fast path" and "slow path". To understand both and net channels, one can start looking at this code in [`virtio-net`](https://github.com/cloudius-systems/osv/blob/1970fd6c40ce538e0d8d2fb03a6a2a60b8882829/drivers/virtio-net.cc#L542-L545)  driver (there is a similar code in the `vmxnet3` driver):
 ```c++
@@ -228,3 +226,5 @@ A good part of this direction has been extensively discussed in the section abou
 # Other Components
 ## ARP Cache
 ## Route Cache
+# References
+- http://haifux.org/lectures/122/FreeBSD_kernel_networking.pdf
