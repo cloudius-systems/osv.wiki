@@ -1,5 +1,7 @@
 ## Introduction
-By design, OSv has always been a "fat" unikernel and provided a large subset of `glibc` functionality, drivers for many devices, and hypervisors 
+By design, OSv has always been a "fat" unikernel and by default provided a large subset of `glibc` functionality, full standard C++ library (`libstdc++`), and included the ZFS implementation, drivers for many devices, and supported many hypervisors. On one hand, it made running arbitrary applications on any hypervisor very easy using a single universal kernel. On another hand, such universality would come with the price of the much-bloated kernel with many symbols and drivers and possibly ZFS unused thus causing inefficient memory usage, longer boot time, and potential security vulnerabilities. In addition, the C++ applications linked against a version of `libstdc++` different than the version the kernel was linked against, may simply not work.
+
+To address these issues, release 0.57 introduces a new experimental build mode to hide the non-`glibc` symbols and `libstdc++`, extracts ZFS code out of kernel in form of a dynamically linked library, provides another optional build option to tailor kernel for a set of specific device drivers - '**driver profiles**', and finally allows to build a version of the kernel with only `glibc` symbols to support a specific application. The following paragraphs explain these changes and features in more detail. 
 ## Hiding most symbols and standard C++ library
 See https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
 
