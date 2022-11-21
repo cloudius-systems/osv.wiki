@@ -12,7 +12,9 @@ To address these, release 0.57 added a new build option `conf_hide_symbols` that
 ./scripts/build image=native-example fs=rofs conf_hide_symbols=1 -j$(nproc)
 ```
 
-See https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
+The benefits ...
+
+For more insight, look at https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
 
 
 ## ZFS support as an external library
