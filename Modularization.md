@@ -8,14 +8,17 @@ As [issue 97](https://github.com/cloudius-systems/osv/issues/97) explains, OSv b
 
 To address these, release 0.57 added a new build option `conf_hide_symbols` that would hide most non-`glibc` and the `libstdc++` symbols if enabled. In essence, most source files except the ones under the `musl/` and `libc/` directories would be compiled with the special compiler flags - `-fvisibility=hidden` and `-fvisibility-inlines-hidden` (C++ only) if `conf_hide_symbols` enabled. On another hand, the symbols to be exposed as public (like the `glibc` ones), would be annotated with `OSV_***_API` macros that translate to `__attribute__ ((visibility ("default")))`. Finally, in order to remove all unneeded code - "garbage", all files would be compiled with the flags `-ffunction-sections -fdata-sections` and linked with the flag `--gc-sections`. For more details about symbol visibility please read [this article](https://gcc.gnu.org/wiki/Visibility).
 
+The `scripts/generate_version_script.sh` and the `/exported_symbols` ... 
+
 ```
 ./scripts/build image=native-example fs=rofs conf_hide_symbols=1 -j$(nproc)
 ```
 
-The benefits ... from 6M to 3.6M
+The kernel ELF file, built with most symbols hidden as above is roughly 3.6M in size, compared to 6M - a reduction of ~ 40%. This great reduction stems from the fact that the `libstdc++` is no longer linked with `--whole-archive`, the symbol table is much smaller and unsued code is garbage collected. Please note the resulting kernel is still universal as it exports all `glibc` symbols and includes all device drivers.
 
-For more insight, look at https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
+The `conf_hide_symbols` is disabled by default because there are still some OSv modules like `httpserver-api` and more importantly some unit tests that depend on some internal C++ ABI of OSv. For more details look at this [issue](https://github.com/cloudius-systems/osv/issues/1186).
 
+For more insight into the technical details, please look at this [commit](https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c) and [that one](https://github.com/cloudius-systems/osv/commit/730fd82ef76d7f4d201fe60960c31fa8d3766371).
 
 ## ZFS support as an external library
 ZFS is one of the three filesystems that OSv implements. The original code comes from FreeBSD circa 2014 and has been since integrated and adapted to work within OSv. ZFS is one of the best file systems for persistent mutable data and what ones needs to run mysql or elasticsearch on OSv for example. Although a lot of effort has gone into integrating ZFS into OSv, its sheer code base volume makes OSv kernel bigger than it needs to be and there are a plethora of stateless use cases like redis, memcached, microservices, etc where ZFS is not needed and instead we can use ROFS now. ZFS-less kernel is expected to be at least 1MB smaller, which should make OSv images smaller, use less memory, and boot slightly faster. So it would be nice to make it optional as a shared library.
