@@ -12,7 +12,7 @@ To address these, release 0.57 added a new build option `conf_hide_symbols` that
 ./scripts/build image=native-example fs=rofs conf_hide_symbols=1 -j$(nproc)
 ```
 
-The benefits ...
+The benefits ... from 6M to 3.6M
 
 For more insight, look at https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
 
