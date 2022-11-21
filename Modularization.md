@@ -1,16 +1,23 @@
 ## Introduction
 By design, OSv has always been a "fat" unikernel and by default has provided a large subset of `glibc` functionality and has included full standard C++ library (`libstdc++`), the ZFS implementation, drivers for many devices, and has supported many hypervisors. On one hand, it makes running arbitrary applications on any hypervisor very easy using a single universal kernel. On another hand, such universality comes with the price of the bloated kernel with many symbols and drivers and possibly ZFS unused, thus causing inefficient memory usage, longer boot time, and potential security vulnerabilities. In addition, the C++ applications linked against a version of `libstdc++` different than the version the kernel was linked against, may simply not work.
 
-To address these issues, release 0.57 introduced a new experimental build mode to hide the non-`glibc` symbols and `libstdc++` and extracted ZFS code out of the kernel in form of a dynamically linked library. It also provided another build option to tailor the kernel to a set of specific device drivers - '**driver profiles**', and finally allowed building a version of the kernel with only `glibc` symbols needed to support a specific application. The following paragraphs explain these changes and features in more detail. 
+To address these issues, release 0.57 introduced a new experimental build mode to hide the non-`glibc` symbols and `libstdc++` and extracted ZFS code out of the kernel in form of a dynamically linked library. It also provided another build option to tailor the kernel to a set of specific device drivers - '**driver profiles**', and finally allowed building a version of the kernel with a subset of `glibc` symbols needed to support a specific application. The following paragraphs explain these changes and features in more detail. 
+
 ## Hiding most symbols and standard C++ library
+As [issue 97](https://github.com/cloudius-systems/osv/issues/97) explains, OSv by default exports all symbols including full standard C++ library which has many negative implications - overly large kernel ELF, thus slower boot time and potential for a collision of the kernel symbols with the application ones. The C++ applications may not work if linked with the version of `libstdc++` different than the OSv kernel.
+
+To address these, release 0.57 added a new build option `conf_hide_symbols` that would hide most non-`glibc` and the `libstdc++` symbols if enabled. In essence, most source files except the ones under the `musl/` and `libc/` directories would be compiled with the special compiler flags - `-fvisibility=hidden` and `-fvisibility-inlines-hidden` (C++ only) if `conf_hide_symbols` enabled. On another hand, the symbols to be exposed as public (like the `glibc` ones), would be annotated with `OSV_***_API` macros that translate to `__attribute__ ((visibility ("default")))`. Finally, in order to remove all unneeded code - "garbage", all files would be compiled with the flags `-ffunction-sections -fdata-sections` and linked with the flag `--gc-sections`. For more details about symbol visibility please read [this article](https://gcc.gnu.org/wiki/Visibility).
+
+```
+./scripts/build image=native-example fs=rofs conf_hide_symbols=1 -j$(nproc)
+```
+
 See https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c
 
-This patch adds new build configuration option - conf_hide_symbols -
-that allows to build OSv kernel with all non-glibc symbols hidden
-when enabled (set to 1). By default the conf_hide_symbols is set to disabled
-so the kernel is still built with all symbols exported. 
+
 ## ZFS support as an external library
 ZFS is one of the three filesystems that OSv implements. The original code comes from FreeBSD circa 2014 and has been since integrated and adapted to work within OSv. ZFS is one of the best file systems for persistent mutable data and what ones needs to run mysql or elasticsearch on OSv for example. Although a lot of effort has gone into integrating ZFS into OSv, its sheer code base volume makes OSv kernel bigger than it needs to be and there are a plethora of stateless use cases like redis, memcached, microservices, etc where ZFS is not needed and instead we can use ROFS now. ZFS-less kernel is expected to be at least 1MB smaller, which should make OSv images smaller, use less memory, and boot slightly faster. So it would be nice to make it optional as a shared library.
+
 ## Driver Profiles
 This patch introduces new build mechanism that allows creating
 custom kernel with specific list of device drivers intended to target
@@ -39,6 +46,7 @@ driver is enabled or not (1, 0) and is included by relatively few source
 file like arch-setup.cc. The extra benefit of this approach is that
 every time we change value of drivers_profile, all relevant files are
 recompiled and new kernel linked.
+
 ## App-specific kernel
 See https://github.com/cloudius-systems/osv/commit/d19ccb1cde100ab4a5c8e6db9a0d69560cabbd04
 
