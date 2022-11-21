@@ -20,10 +20,14 @@ The list of the public symbols exported by the kernel is actually enforced durin
 
 For more insight into the technical details, please look at this [commit](https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c) and [that one](https://github.com/cloudius-systems/osv/commit/730fd82ef76d7f4d201fe60960c31fa8d3766371).
 
-## ZFS support as an external library
+## ZFS as a module
 ZFS is one of the three filesystems that OSv implements. The original code comes from FreeBSD circa 2014 and has been since integrated and adapted to work within OSv. ZFS is one of the best file systems for persistent mutable data and what one needs to run mysql or elasticsearch on OSv for example. Although a lot of effort has gone into integrating ZFS into OSv, its sheer code base volume made OSv kernel bigger than it needs to be and there are a plethora of stateless use cases like redis, memcached, microservices, etc where ZFS is not needed and instead we can use ROFS now.
 
-To allow to optionally include ZFS, we extracted the ZFS code out of the kernel in form of a dynamically shared library as part of the 0.57 release. The ZFS-less kernel is now roughly 800K smaller, thus making OSv images smaller, using less memory, and booting slightly faster. The ZFS library - `libsolaris.so` - can be loaded from the ROFS filesystem and the ZFS filesystem mounted on the same or different disk as explained in this [wiki](https://github.com/cloudius-systems/osv/wiki/Filesystems#zfs).
+To allow to optionally include ZFS, we extracted the ZFS code out of the kernel in form of a dynamically shared library (aka module) as part of the 0.57 release. The ZFS-less kernel is now roughly 800K smaller, thus making OSv images smaller, using less memory, and booting slightly faster. The ZFS library - `libsolaris.so` - can be loaded from the ROFS filesystem and the ZFS filesystem mounted on the same or different disk as explained in this [wiki](https://github.com/cloudius-systems/osv/wiki/Filesystems#zfs) and illustrated by this example:
+
+```
+./scripts/build image=native-example,zfs fs=rofs_with_zfs #Include zfs module that puts /usr/lib/fs/libsolaris.so on RoFS filesystem
+```
 
 Please look at this [commit](https://github.com/cloudius-systems/osv/commit/d7a627484b34aa8254d8fe444972aa18fe007ca7) to better understand how ZFS code got extracted from the kernel and this [one](https://github.com/cloudius-systems/osv/commit/9cc49b385637f3e5233d869a9c9428bfbc1d4222) to get insight into the logic behind loading the `libsolaris.so` and mounting the ZFS filesystem.
 
