@@ -4,11 +4,9 @@ By design, OSv has always been a "fat" unikernel and by default has provided a l
 To address these issues, release 0.57 introduced a new experimental build mode to hide the non-`glibc` symbols and `libstdc++` and extracted ZFS code out of the kernel in form of a dynamically linked library. It also provided another build option to tailor the kernel to a set of specific device drivers - '**driver profiles**', and finally allowed building a version of the kernel with a subset of `glibc` symbols needed to support a specific application. The following paragraphs explain these changes and features in more detail. 
 
 ## Hiding most symbols and standard C++ library
-As [issue 97](https://github.com/cloudius-systems/osv/issues/97) explains, OSv by default exports all symbols including full standard C++ library which has many negative implications - overly large kernel ELF, thus slower boot time and potential for a collision of the kernel symbols with the application ones. The C++ applications may not work if linked with the version of `libstdc++` different than the OSv kernel.
+As [issue 97](https://github.com/cloudius-systems/osv/issues/97) explains, OSv by default exports all symbols including full standard C++ library. This has many negative implications - overly large kernel ELF, thus slower boot time, and potential for a collision of the kernel symbols with the application ones. On top of this, the C++ applications may not work if linked with the version of `libstdc++` different than the OSv kernel.
 
 To address these, release 0.57 added a new build option `conf_hide_symbols` that would hide most non-`glibc` and the `libstdc++` symbols if enabled. In essence, most source files except the ones under the `musl/` and `libc/` directories would be compiled with the special compiler flags - `-fvisibility=hidden` and `-fvisibility-inlines-hidden` (C++ only) if `conf_hide_symbols` enabled. On another hand, the symbols to be exposed as public (like the `glibc` ones), would be annotated with `OSV_***_API` macros that translate to `__attribute__ ((visibility ("default")))`. Finally, in order to remove all unneeded code - "garbage", all files would be compiled with the flags `-ffunction-sections -fdata-sections` and linked with the flag `--gc-sections`. For more details about symbol visibility please read [this article](https://gcc.gnu.org/wiki/Visibility).
-
-The `scripts/generate_version_script.sh` and the `/exported_symbols` ... 
 
 ```
 ./scripts/build image=native-example fs=rofs conf_hide_symbols=1 -j$(nproc)
@@ -17,6 +15,8 @@ The `scripts/generate_version_script.sh` and the `/exported_symbols` ...
 The kernel ELF file, built with most symbols hidden as above is roughly 3.6M in size, compared to 6M - a reduction of ~ 40%. This great reduction stems from the fact that the `libstdc++` is no longer linked with `--whole-archive`, the symbol table is much smaller and unsued code is garbage collected. Please note the resulting kernel is still universal as it exports all `glibc` symbols and includes all device drivers.
 
 The `conf_hide_symbols` is disabled by default because there are still some OSv modules like `httpserver-api` and more importantly some unit tests that depend on some internal C++ ABI of OSv. For more details look at this [issue](https://github.com/cloudius-systems/osv/issues/1186).
+
+The list of the public symbols exported by the kernel is actually enforced during the build process based on the symbol list files for each advertised library like `libc.so.6` located and maintained under the directory `/exported_symbols` (for more details look at this [readme](https://github.com/cloudius-systems/osv/blob/master/exported_symbols/README.md)). These files are concatenated using `scripts/generate_version_script.sh` to the `$(out)/version_script` and fed to the linker as an argument to `--version-script`  flag.  
 
 For more insight into the technical details, please look at this [commit](https://github.com/cloudius-systems/osv/commit/af2d371a61f6ab1eb5a066a0c3e93230faf6611c) and [that one](https://github.com/cloudius-systems/osv/commit/730fd82ef76d7f4d201fe60960c31fa8d3766371).
 
