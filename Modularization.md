@@ -33,33 +33,36 @@ To allow to optionally include ZFS, we extracted the ZFS code out of the kernel 
 Please look at this [commit](https://github.com/cloudius-systems/osv/commit/d7a627484b34aa8254d8fe444972aa18fe007ca7) to better understand how ZFS code got extracted from the kernel and this [one](https://github.com/cloudius-systems/osv/commit/9cc49b385637f3e5233d869a9c9428bfbc1d4222) to get insight into the logic behind loading the `libsolaris.so` and mounting the ZFS filesystem.
 
 ## Driver Profiles
-This patch introduces new build mechanism that allows creating
-custom kernel with specific list of device drivers intended to target
-given hypervisor. Such kernel benefits from smaller size and better
-security as all unneeded code is removed.
+The release 0.57 introduced a new build mechanism that allows the creation of a custom kernel with a specific list of device drivers intended to target a given hypervisor. Such kernel benefits from the smaller size and better security as all unneeded code is removed.
 
-In essence, we introduce new build script and makefile parameter:
-`drivers_profile`. This new parameter is intended to specify a
-drivers profile which is simply a list of device drivers to be linked
-into kernel with some extra functionality like PCI or ACPI these drivers
-depend on. Each profile is specified in a tiny make include file (*.mk)
-under new conf/profiles/$(arch) directory and included by the main
-makefile as requested by drivers_profile parameter. The main makefile
-has number of new ifeq conditions that add given driver object file
-to the linked objects list depending on the value (0 or 1) of given
-conf_drivers_* variable specified in the relevant profile file.
-Sometimes it is necessary to conditionally enable/disable given
-code depending on the drivers selected. The good example of it is
-arch-setup.cc which actually registers individual drivers and this
-is where we need some kind of #if-way of registering given driver.
-To that end, this patch adds new script gen-drivers-config-header and
-new rule to the makefile, which automatically generates driver-config.h
-header file under build/$(mode)/gen/include/osv. The driver-config.h
-is comprised of the #define CONF_drivers_* macros that specify if given
-driver is enabled or not (1, 0) and is included by relatively few source
-file like arch-setup.cc. The extra benefit of this approach is that
-every time we change value of drivers_profile, all relevant files are
-recompiled and new kernel linked.
+In essence, we introduce a new build script and makefile parameter: `drivers_profile`. This new parameter is intended to specify a **drivers profile** which is simply a list of device drivers to be linked into the kernel with some extra functionality like PCI or ACPI these drivers
+depend on. Each profile is specified in a tiny make include file (*.mk) under the `conf/profiles/$(arch)` directory and included by the main makefile as requested by the `drivers_profile` parameter. The main makefile has a number of `ifeq` expressions that add conditionally given driver object file to the linked objects list depending on the value (0 or 1) of the given `conf_drivers_*` variable specified in the relevant profile file.
+
+The benefits of using drivers are most profound when building a kernel with most symbols hidden. Below you can see examples of some build commands along with the kernel size produced:
+
+```
+./scripts/build fs=rofs conf_hide_symbols=1 image=native-example #all drivers
+3632K	build/release/kernel-stripped.elf
+
+./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=virtio-pci
+3380K	build/release/kernel-stripped.elf
+
+./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=vmware
+3308K	build/release/kernel-stripped.elf
+
+./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=virtio-mmio
+3120K	build/release/kernel-stripped.elf
+
+./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=base #most drivers out
+3036K	build/release/kernel-stripped.elf
+
+It is also possible to enable or disable individual drivers on top of what given profiles defines like so:
+
+./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=base \
+  conf_drivers_acpi=1 conf_drivers_virtio_fs=1 conf_drivers_virtio_net=1 conf_drivers_pvpanic=1
+```
+
+To get a better understanding of how the driver profiles are implemented please look at this [commit](https://github.com/cloudius-systems/osv/commit/ffb91b1ef9fd15e340ab603de2ea0969d5273552).
 
 ## App-specific kernel
 See https://github.com/cloudius-systems/osv/commit/d19ccb1cde100ab4a5c8e6db9a0d69560cabbd04
