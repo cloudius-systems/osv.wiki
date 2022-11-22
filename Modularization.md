@@ -56,7 +56,8 @@ The benefits of using drivers are most profound when building a kernel with most
 ./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=base #most drivers out
 3036K	build/release/kernel-stripped.elf
 
-It is also possible to enable or disable individual drivers on top of what given profiles defines like so:
+It is also possible to enable or disable individual drivers on 
+top of what given profiles defines like so:
 
 ./scripts/build fs=rofs conf_hide_symbols=1 image=native-example drivers_profile=base \
   conf_drivers_acpi=1 conf_drivers_virtio_fs=1 conf_drivers_virtio_net=1 conf_drivers_pvpanic=1
