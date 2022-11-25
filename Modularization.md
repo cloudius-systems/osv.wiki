@@ -12,7 +12,7 @@ To address these, release 0.57 added a new build option `conf_hide_symbols` that
 ./scripts/build image=native-example fs=rofs conf_hide_symbols=1 -j$(nproc)
 ```
 
-The kernel ELF file, built with most symbols hidden as above is roughly 3.6M in size, compared to 6M - a reduction of ~ 40%. This great reduction stems from the fact that the `libstdc++` is no longer linked with `--whole-archive`, the symbol table is much smaller and unsued code is garbage collected. Please note the resulting kernel is still universal as it exports all `glibc` symbols and includes all device drivers.
+The kernel ELF file, built with most symbols hidden as above is roughly 3.6M in size, compared to 6M - a reduction of ~ 40%. This great reduction stems from the fact that the `libstdc++` is no longer linked with `--whole-archive`, the symbol table is much smaller and unsued code is garbage collected. Please note the resulting kernel is still **universal** as it exports all `glibc` symbols and includes all device drivers.
 
 The `conf_hide_symbols` is disabled by default because there are still some OSv modules like `httpserver-api` and more importantly some unit tests that depend on some internal C++ ABI of OSv. For more details look at this [issue](https://github.com/cloudius-systems/osv/issues/1186).
 
@@ -66,13 +66,38 @@ top of what given profiles defines like so:
 To get a better understanding of how the driver profiles are implemented please look at this [commit](https://github.com/cloudius-systems/osv/commit/ffb91b1ef9fd15e340ab603de2ea0969d5273552).
 
 ## App-specific kernel
-See https://github.com/cloudius-systems/osv/commit/d19ccb1cde100ab4a5c8e6db9a0d69560cabbd04
-
-This patch introduces another new build mechanism that allows creating
-custom kernel exporting only symbols required by specific application.
-Such kernel benefits from smaller size and better security as all unneeded
-code is removed. This patch addresses remaining part of the modularization/librarization
-functionality as explained by the issue https://github.com/cloudius-systems/osv/issues/1110 and this part of the roadmap -
-https://github.com/cloudius-systems/osv/wiki/Roadmap#modularizationlibrarization.
+The release 0.57 introduced another new build mechanism that allows the creation of a **custom** kernel by exporting only symbols required by a specific application. Such kernel benefits from the smaller size and better security as all unneeded code is removed. This new build mechanism is part of the modularization/librarization functionality explained by [the issue 1110](https://github.com/cloudius-systems/osv/issues/1110) and [this part of the roadmap](https://github.com/cloudius-systems/osv/wiki/Roadmap#modularizationlibrarization).
 This idea was also mentioned in the P99 OSv presentation - see slide 12.
+
+In essence, this new mechanism relies on two new scripts that analyze the build manifest, detect application ELF files, identify symbols required from the OSv kernel, and finally, produce an application-specific version script under `build/last/app_version_script`:
+- `scripts/list_manifest_files.py` - reads `build/last/usr.manifest` and produces a list of file paths on the host filesystem
+- `scripts/generate_app_version_script.sh` - iterates over manifest files produced by `list_manifest_files.py`, identifies undefined symbols in the ELF files using `objdump` that are also exported by OSv kernel, and finally generates `build/last/app_version_script`
+
+Please note that this new functionality only works when building a **kernel with most symbols hidden** (`conf_hide_symbols=1`).
+
+To take advantage of this new feature one would follow these steps:
+1. Build an image for a given application.
+2. Run `scripts/generate_app_version_script.sh` to produce app_version_script.
+3. Re-build the image with kernel exporting only symbols needed by an app like so:
+
+```
+./scripts/build fs=rofs conf_hide_symbols=1 image=golang-pie-example \
+ conf_version_script=build/last/app_version_script
+```
+
+In the example above, the version script generated for the golang ELF list only 30 symbols.
+
+Some experiments show that for many apps this can reduce kernel size by close to 0.5MB. For example, the size of the kernel tailored to the
+golang app above is 3196K vs 3632K of the generic ones. Obviously, this feature can be used together with the driver profiles to further reduce kernel size. The kernel produced with the build command below to run the same golang app on firecracker is only 2688K in size:
+
+```
+./scripts/build fs=rofs conf_hide_symbols=1 image=golang-pie-example \
+ drivers_profile=virtio-mmio conf_version_script=build/last/app_version_script
+```
+
+Please note that some application use `dlsym()` to dynamically resolve symbols which would be missed by this technique. In such scenarios
+such symbols would have to be manually added to app_version_script.
+
+For more details please see this [commit](https://github.com/cloudius-systems/osv/commit/d19ccb1cde100ab4a5c8e6db9a0d69560cabbd04).
+
 ## Future enhancements
