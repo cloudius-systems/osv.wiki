@@ -101,3 +101,4 @@ such symbols would have to be manually added to app_version_script.
 For more details please see this [commit](https://github.com/cloudius-systems/osv/commit/d19ccb1cde100ab4a5c8e6db9a0d69560cabbd04).
 
 ## Future enhancements
+In the future, we may componentize other functional elements of the kernel. For example, the DHCP lookup could be either loaded from a separate library or compiled in/out depending on the build option. There may be other examples of such functionality.
