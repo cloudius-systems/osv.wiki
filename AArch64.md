@@ -8,12 +8,12 @@ On both QEMU and Firecracker the `virtio-blk`, `virtio-net` and `virtio-rng` and
 _Overall the aarch64 support is pretty much **on-par with x86_64**._
 
 ## Recent Improvements
-- Move kernel to 63rd GB of virtual memory - https://github.com/cloudius-systems/osv/commit/850ce0e32c2bc444ef1a56695e9c19776b5c5411
-- Handle system calls - https://github.com/cloudius-systems/osv/commit/5666619470c2b051c5e03a8659609605be55d4b4
-- Handle exceptions on the dedicated stack - https://github.com/cloudius-systems/osv/commit/a6fbc361adf239dbfd50c35b4202e1f680c81fb8
-- Force TLB flush when `mprotect` changes permission - https://github.com/cloudius-systems/osv/commit/fd2435925a9b8b680cf38f254c057bdc2064a4ba
-- Implement signal handler - https://github.com/cloudius-systems/osv/commit/d8d271914ea846ace1763cc2e960e47d7342a4ee
-- Fix ZFS support - https://github.com/cloudius-systems/osv/commit/ea9cb449b516e0f209a8bd9049218cd487062f07
+- Move kernel to [63rd GB of virtual memory](https://github.com/cloudius-systems/osv/commit/850ce0e32c2bc444ef1a56695e9c19776b5c5411)
+- Handle [system calls](https://github.com/cloudius-systems/osv/commit/5666619470c2b051c5e03a8659609605be55d4b4)
+- Handle exceptions on [the dedicated stack](https://github.com/cloudius-systems/osv/commit/a6fbc361adf239dbfd50c35b4202e1f680c81fb8)
+- Force TLB flush when [`mprotect` changes permission](https://github.com/cloudius-systems/osv/commit/fd2435925a9b8b680cf38f254c057bdc2064a4ba)
+- Implement [signal handler](https://github.com/cloudius-systems/osv/commit/d8d271914ea846ace1763cc2e960e47d7342a4ee)
+- Fix [ZFS support](https://github.com/cloudius-systems/osv/commit/ea9cb449b516e0f209a8bd9049218cd487062f07)
 - Support Java and Golang
 - Support running on Firecracker without a need to build the kernel specifically for it
 
