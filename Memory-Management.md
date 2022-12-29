@@ -29,38 +29,74 @@ TODO: Describe how exactly pre-SMP and post-SMP memory allocation differs.
 
 The `malloc_large/free_large()` functions draw/release memory directly from/to `free_page_ranges` in both pre-and post-SMP-enabled phases. 
 
-# Mapping
-* Page tables
-* Code in mmu.cc
+# Virtual Memory Mapping
 
+## Linear
+### x86_64
 ```
- ------  0x 0000 0000 0000 0000
- |    | 
- ------  0x 0000 0040 0020 0000  elf_start     --\ 
- |    |                                          |- Kernel (Core ELF) - < 8MB 
- ------  0x 0000 0040 00a0 0000  elf_start + elf_size 
- |    | 
- |-----  0x 0000 1000 0000 0000  program_base  - 16 T --\  
- |    |                                          |- s_program - 8G 
- |----|  0x 0000 1002 0000 0000  --\           --X 
- |    |                             |- Program   | 
- |----|  0x 0000 1004 0000 0000  --/             | 
- |    |                                          |- ELF Namespaces(max: 32) - 256G 
- |    |  ......................                  | 
- |    |                                          | 
- |----|  0x 0000 1042 0000 0000                --/ 
- |    |
- |----|  0x 0000 2000 0000 0000  VMAs start    --\
- |    |                                          | - VMAs (mmap)  
- |-----  0x 0000 8000 0000 0000  VMAs end      --/
- |    | 
- ------  0x ffff 8000 0000 0000  phys_mem      --\ 
- |    |                                          |- Main Area - 16T 
- ------  0x ffff 9000 0000 0000                --X 
- |    |                                          |- Page Area - 16T 
- ------  0x ffff a000 0000 0000                --X 
- |    |                                          |- Mempool Area - 16T 
- ------  0x ffff b000 0000 0000                --X 
- |    |                                          |- Debug Area - 80T 
- ------  0x ffff ffff ffff ffff                --/
-``` 
+               vaddr            paddr     size perm memattr name
+            40200000           200000   67d434 rwxp  normal kernel
+    ffff800000000000                0 40000000 rwxp  normal main
+    ffff8000000f0000            f0000    10000 rwxp  normal dmi
+    ffff8000000f5a10            f5a10      17c rwxp  normal smbios
+    ffff800040000000         40000000 3ffdd000 rwxp  normal main
+    ffff80007fe00000         7fe00000   200000 rwxp  normal acpi
+    ffff8000feb91000         feb91000     1000 rwxp  normal pci_bar
+    ffff8000feb92000         feb92000     1000 rwxp  normal pci_bar
+    ffff8000fec00000         fec00000     1000 rwxp  normal ioapic
+    ffff900000000000                0 40000000 rwxp  normal page
+    ffff900040000000         40000000 3ffdd000 rwxp  normal page
+    ffffa00000000000                0 40000000 rwxp  normal mempool
+    ffffa00040000000         40000000 3ffdd000 rwxp  normal mempool
+```
+### aarch64
+```
+               vaddr            paddr     size perm memattr name
+             8000000          8000000    10000 rwxp     dev gic_dist
+             8010000          8010000    10000 rwxp     dev gic_cpu
+             9000000          9000000     1000 rwxp     dev pl011
+             9010000          9010000     1000 rwxp     dev pl031
+            10000000         10000000 2eff0000 rwxp     dev pci_mem
+            3eff0000         3eff0000    10000 rwxp     dev pci_io
+           fc0000000         40000000   84e000 rwxp  normal kernel
+          4010000000       4010000000 10000000 rwxp     dev pci_cfg
+    ffff80000a000000          a000000      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000200          a000200      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000400          a000400      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000600          a000600      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000800          a000800      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000a00          a000a00      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000c00          a000c00      200 rwxp  normal virtio_mmio_cfg
+    ffff80000a000e00          a000e00      200 rwxp  normal virtio_mmio_cfg
+    ffff80004084e000         4084e000 7f7b2000 rwxp  normal main
+    ffff90004084e000         4084e000 7f7b2000 rwxp  normal page
+    ffffa0004084e000         4084e000 7f7b2000 rwxp  normal mempool
+```
+
+###  Non-Linear (example)
+```
+(gdb) osv mmap
+0x0000000000000000 0x0000000000000000 [0.0 kB]         flags=none     perm=none
+0x0000100000000000 0x0000100000009000 [36.0 kB]        flags=fpmF     perm=r    offset=0x00000000 path=/usr/lib/fs/libsolaris.so
+0x0000100000009000 0x000010000009c000 [588.0 kB]       flags=fpmF     perm=rx   offset=0x00009000 path=/usr/lib/fs/libsolaris.so
+0x000010000009c000 0x00001000000c4000 [160.0 kB]       flags=fpmF     perm=r    offset=0x0009c000 path=/usr/lib/fs/libsolaris.so
+0x00001000000c4000 0x00001000000c6000 [8.0 kB]         flags=fpmF     perm=r    offset=0x000c3000 path=/usr/lib/fs/libsolaris.so
+0x00001000000c6000 0x00001000000c9000 [12.0 kB]        flags=fpmF     perm=rw   offset=0x000c5000 path=/usr/lib/fs/libsolaris.so
+0x00001000000c9000 0x00001000000e2000 [100.0 kB]       flags=fp       perm=rw  
+0x00001000000e2000 0x00001000000e3000 [4.0 kB]         flags=fmF      perm=r    offset=0x00000000 path=/libvdso.so
+0x00001000000e3000 0x00001000000e4000 [4.0 kB]         flags=fmF      perm=rx   offset=0x00001000 path=/libvdso.so
+0x00001000000e4000 0x00001000000e5000 [4.0 kB]         flags=fmF      perm=r    offset=0x00002000 path=/libvdso.so
+0x00001000000e5000 0x00001000000e6000 [4.0 kB]         flags=fmF      perm=r    offset=0x00002000 path=/libvdso.so
+0x00001000000e6000 0x00001000000e7000 [4.0 kB]         flags=fmF      perm=rw   offset=0x00003000 path=/libvdso.so
+0x00001000000e7000 0x00001000000e8000 [4.0 kB]         flags=fmF      perm=r    offset=0x00000000 path=/hello
+0x00001000000e8000 0x00001000000e9000 [4.0 kB]         flags=fmF      perm=rx   offset=0x00001000 path=/hello
+0x00001000000e9000 0x00001000000ea000 [4.0 kB]         flags=fmF      perm=r    offset=0x00002000 path=/hello
+0x00001000000ea000 0x00001000000eb000 [4.0 kB]         flags=fmF      perm=r    offset=0x00002000 path=/hello
+0x00001000000eb000 0x00001000000ec000 [4.0 kB]         flags=fmF      perm=rw   offset=0x00003000 path=/hello
+0x0000200000000000 0x0000200000001000 [4.0 kB]         flags=p        perm=none
+0x0000200000001000 0x0000200000002000 [4.0 kB]         flags=p        perm=none
+0x0000200000002000 0x0000200000101000 [1020.0 kB]      flags=p        perm=rw   // Most likely stack
+0x0000200000101000 0x0000200000102000 [4.0 kB]         flags=p        perm=none
+0x0000200000102000 0x0000200000201000 [1020.0 kB]      flags=p        perm=rw   // Most likely stack
+0x0000400000000000 0x0000400000000000 [0.0 kB]         flags=none     perm=none
+```
