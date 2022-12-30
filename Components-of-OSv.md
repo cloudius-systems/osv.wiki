@@ -2,8 +2,9 @@ The most extensive description of what OSv is and how it works you can find in o
 
 But I'll also write now a brief introduction to OSv's software components. For brevity, I'll omit a lot of details and smaller features, and assume x86 architecture. I can elaborate on anything that people have questions about. I hope this will be helpful and that I didn't forget anything.
 
+# Diagram
+In the diagram below, you can see the major components of OSv across the logical layers. Starting with libc at the top, which is greatly based on musl, then the core layer in the middle, comprised of ELF dynamic linker, VFS, networking stack, thread scheduler, page cache, RCU, and memory management components. Then finally down, the layer composed of the clock, block, and networking device drivers that allow OSv to interact with hypervisors like VMware and VirtualBox or the ones based on KVM and XEN.
 [[https://github.com/cloudius-systems/osv/blob/master/documentation/OSv_Component_Diagram.png|alt=Component Diagram]]
-In this diagram, you can see the major components of OSv across the logical layers. Starting with libc at the top, which is greatly based on musl, then the core layer in the middle, comprised of ELF dynamic linker, VFS, networking stack, thread scheduler, page cache, RCU, and memory management components. Then finally down, the layer composed of the clock, block, and networking device drivers that allow OSv to interact with hypervisors like VMware and VirtualBox or the ones based on KVM and XEN.
 
 # The OSv Kernel
 
