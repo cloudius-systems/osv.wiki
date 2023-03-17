@@ -27,4 +27,4 @@ Please see full example [here](https://github.com/cloudius-systems/osv-apps/tree
 To build OSv image with Golang app using capstan please see this [example](https://github.com/wkozaczuk/docker_osv_runner/blob/master/apps/golang-example/README.md).
 
 ### Troubleshooting
-Golang applications use directly SYSCALL instructions to make system calls instead of libc and therefore there might still be some missing system calls in OSv. It is pretty trivial to add one as you can see in this [source code](https://github.com/cloudius-systems/osv/blob/master/linux.cc#L367-L419).
+Golang applications use directly SYSCALL instructions to make system calls instead of libc and therefore there might still be some missing system calls in OSv. It is pretty trivial to add one as you can see in this [source code](https://github.com/cloudius-systems/osv/blob/d76e530402a18f60383206a158089a7858b88c12/linux.cc#L367-L419).
