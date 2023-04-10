@@ -1,4 +1,5 @@
 # Introduction
+
 # Implemented
 * `accept4`
 * `bind`
@@ -73,6 +74,7 @@
 * `uname`
 * `unlinkat`
 * `write`
+
 # Trivial to Implement
 * `accept`
 * `access`
@@ -84,8 +86,10 @@
 * `epoll_create`
 * `eventfd`
 * `fallocate`
+* `faccessat`
 * `fchdir`
 * `fstatfs`
+* `futimesat`
 * `getitimer`
 * `getrlimit`
 * `getrusage`
@@ -103,9 +107,16 @@
 * `readv`
 * `rename`
 * `rmdir`
+* `sched_get_priority_max`
+* `sched_get_priority_min`
 * `sendfile`
+* `sethostname`
 * `setitimer`
 * `setrlimit`
+* `shmget`
+* `shmat`
+* `shmctl`
+* `shmdt`
 * `shutdown`
 * `socketpair`
 * `symlink`
@@ -120,5 +131,6 @@
 * `umask`
 * `unlink`
 * `utime`
+* `utimensat`
 * `utimes`
 * `writev`
