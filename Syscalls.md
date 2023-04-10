@@ -91,6 +91,7 @@
 * `fstatfs`
 * `futimesat`
 * `getitimer`
+* `getpriority`
 * `getrlimit`
 * `getrusage`
 * `gettimeofday`
@@ -112,6 +113,7 @@
 * `sendfile`
 * `sethostname`
 * `setitimer`
+* `setpriority`
 * `setrlimit`
 * `shmget`
 * `shmat`
