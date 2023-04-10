@@ -12,6 +12,8 @@
 * `epoll_pwait`
 * `epoll_wait`
 * `eventfd2`
+* `exit`
+* `exit_group`
 * `fcntl`
 * `fdatasync`
 * `flock`
@@ -65,8 +67,6 @@
 * `stat`
 * `statfs`
 * `symlinkat`
-* `sys_exit`
-* `sys_exit_group`
 * `sys_getcwd`
 * `sys_getdents64`
 * `sys_ioctl`
