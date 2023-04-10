@@ -22,6 +22,8 @@
 * `fsync`
 * `ftruncate`
 * `futex`
+* `getcwd`
+* `getdents64`
 * `getgid`
 * `get_mempolicy`
 * `getpeername`
@@ -31,6 +33,7 @@
 * `getsockopt`
 * `gettid`
 * `getuid`
+* `ioctl`
 * `listen`
 * `long_mmap`
 * `lseek`
@@ -67,10 +70,6 @@
 * `stat`
 * `statfs`
 * `symlinkat`
-* `sys_getcwd`
-* `sys_getdents64`
-* `sys_ioctl`
-* `sys_memfd_create`
 * `tgkill`
 * `uname`
 * `unlinkat`
