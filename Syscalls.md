@@ -20,11 +20,15 @@
 * `fsync`
 * `ftruncate`
 * `futex`
+* `getgid`
 * `get_mempolicy`
 * `getpeername`
+* `getpid`
 * `getrandom`
 * `getsockname`
 * `getsockopt`
+* `gettid`
+* `getuid`
 * `listen`
 * `long_mmap`
 * `lseek`
@@ -50,6 +54,7 @@
 * `rt_sigprocmask`
 * `sched_getaffinity_syscall`
 * `sched_setaffinity_syscall`
+* `sched_yield`
 * `select`
 * `sendmsg`
 * `sendto`
@@ -69,5 +74,5 @@
 * `tgkill`
 * `uname`
 * `unlinkat`
-* `write` 
+* `write`
 # Easy to Implement
