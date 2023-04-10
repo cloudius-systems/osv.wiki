@@ -56,8 +56,8 @@
 * `renameat`
 * `rt_sigaction`
 * `rt_sigprocmask`
-* `sched_getaffinity_syscall`
-* `sched_setaffinity_syscall`
+* `sched_getaffinity`
+* `sched_setaffinity`
 * `sched_yield`
 * `select`
 * `sendmsg`
