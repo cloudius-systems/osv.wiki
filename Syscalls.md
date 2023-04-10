@@ -1,4 +1,5 @@
 # Introduction
+Unlike Linux, where `libc` functions like `mmap()` delegate to the corresponding system calls (`SYS_mmap` in this example), in OSv the opposite happens. Just like in Linux, OSv implements the `SYSCALL` and `SVC` instructions for `x86_64` and `aarch64` respectively (see `syscall_entry` in `arch/x64/entry.S` and `handle_system_call` in `arch/aarch64/entry.S`). This low-level assembly code delegates to `syscall_wrapper()` and eventually `syscall()` functions implemented in `linux.cc`. The `syscall()` function has a `case` statement that invokes the relevant `libc` function.
 
 # Implemented
 * `accept4`
