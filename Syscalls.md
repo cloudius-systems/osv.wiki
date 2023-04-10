@@ -35,13 +35,12 @@
 * `getuid`
 * `ioctl`
 * `listen`
-* `long_mmap`
 * `lseek`
 * `madvise`
 * `mincore`
 * `mkdir`
 * `mkdirat`
-* `mprotect`
+* `mmap`
 * `munmap`
 * `nanosleep`
 * `open`
