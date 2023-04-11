@@ -3,9 +3,31 @@ By design, most applications running on OSv do not execute system calls when cal
 
 Some applications like Golang or statically linked applications (see [this](https://github.com/cloudius-systems/osv/wiki/OSv-Linux-ABI-Compatibility#executable-formats) for more details) bypass the `libc` layer and invoke systems calls directly using the `SYSCALL` (`x86_64`) or `SVC` (`aarch64`) instructions. To support those, OSv implemented the system handler machinery in assembly for both `x86_64` and `aarch64`.
 
-Unlike Linux, where `libc` functions like `mmap()` delegate to the corresponding system calls (`SYS_mmap` in the example above), in OSv the opposite happens. Just like in Linux, OSv implements the `SYSCALL` and `SVC` instructions for `x86_64` and `aarch64` respectively (see `syscall_entry` in `arch/x64/entry.S` and `handle_system_call` in `arch/aarch64/entry.S`). This tricky low-level assembly code switches to a dedicated system call stack, saves all necessary registers, and delegates to `syscall_wrapper()` and eventually `syscall()` functions implemented in `linux.cc`. The `syscall()` function has a `case` statement that invokes the relevant `libc` function.
+Unlike Linux, where `libc` functions like `mmap()` delegate to the corresponding system calls (`SYS_mmap` in the example above), in OSv the opposite happens. Just like in Linux, OSv implements the `SYSCALL` and `SVC` instructions for `x86_64` and `aarch64` respectively (see `syscall_entry` in `arch/x64/entry.S` and `handle_system_call` in `arch/aarch64/entry.S`). This tricky low-level assembly code switches to a dedicated system call stack, saves all necessary registers, and delegates to `syscall_wrapper()` and eventually `syscall()` functions implemented in C++ in `linux.cc`. Finally, the `syscall()` function has a `case` statement that calls the relevant `libc` function.
+
+Sometimes there is no `libc` function `syscall()` that can directly invoke by a simple preprocessor statement like below:
+```c
+SYSCALL2(listen, int, int);
+```
+
+In those cases like `futex()` or `getdents64()` we implement relevant functions which we delegate to like so:
+```c
+int futex(int *uaddr, int op, int val, const struct timespec *timeout,
+         int *uaddr2, uint32_t val3)
+{
+     switch (op & FUTEX_CMD_MASK) {
+...
+}
+
+SYSCALL6(futex, int *, int, int, const struct timespec *, int *, uint32_t);
+```
 
 # Implemented
+Please note that even if OSv does not implement (aka expose) a specific system call by delegating to the relevant `libc` function, the `syscall()` function would log such a fact and return `ENOSYS` instead of crashing:
+```
+syscall(): unimplemented system call <nnn>
+```
+Here is a list of 73 system calls OSv exposes as of April 2023:
 * `accept4`
 * `bind`
 * `clock_getres`
@@ -81,6 +103,7 @@ Unlike Linux, where `libc` functions like `mmap()` delegate to the corresponding
 * `write`
 
 # Trivial to Implement
+Most of the time implementing (or exposing) new system calls is very trivial as long as there is a corresponding `libc` function in OSv (see the introduction section). Here is a list of 60 systems calls that should be trivial to expose:
 * `accept`
 * `access`
 * `alarm`
