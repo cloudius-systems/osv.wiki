@@ -34,46 +34,47 @@ The `malloc_large/free_large()` functions draw/release memory directly from/to `
 ## Linear
 ### x86_64
 ```
-               vaddr            paddr     size perm memattr name
-            40200000           200000   67d434 rwxp  normal kernel
-    ffff800000000000                0 40000000 rwxp  normal main
-    ffff8000000f0000            f0000    10000 rwxp  normal dmi
-    ffff8000000f5a10            f5a10      17c rwxp  normal smbios
-    ffff800040000000         40000000 3ffdd000 rwxp  normal main
-    ffff80007fe00000         7fe00000   200000 rwxp  normal acpi
-    ffff8000feb91000         feb91000     1000 rwxp  normal pci_bar
-    ffff8000feb92000         feb92000     1000 rwxp  normal pci_bar
-    ffff8000fec00000         fec00000     1000 rwxp  normal ioapic
-    ffff900000000000                0 40000000 rwxp  normal page
-    ffff900040000000         40000000 3ffdd000 rwxp  normal page
-    ffffa00000000000                0 40000000 rwxp  normal mempool
-    ffffa00040000000         40000000 3ffdd000 rwxp  normal mempool
+       vaddr            paddr     size perm memattr name
+    40200000           200000   67c434 rwxp  normal kernel
+400000000000                0 40000000 rwxp  normal main
+4000000f0000            f0000    10000 rwxp  normal dmi
+4000000f5a10            f5a10      17c rwxp  normal smbios
+400040000000         40000000 3ffdd000 rwxp  normal main
+40007fe00000         7fe00000   200000 rwxp  normal acpi
+4000feb91000         feb91000     1000 rwxp  normal pci_bar
+4000feb92000         feb92000     1000 rwxp  normal pci_bar
+4000fec00000         fec00000     1000 rwxp  normal ioapic
+500000000000                0 40000000 rwxp  normal page
+500040000000         40000000 3ffdd000 rwxp  normal page
+600000000000                0 40000000 rwxp  normal mempool
+600040000000         40000000 3ffdd000 rwxp  normal mempool
 ```
 ### aarch64
 ```
-               vaddr            paddr     size perm memattr name
-             8000000          8000000    10000 rwxp     dev gic_dist
-             8010000          8010000    10000 rwxp     dev gic_cpu
-             9000000          9000000     1000 rwxp     dev pl011
-             9010000          9010000     1000 rwxp     dev pl031
-            10000000         10000000 2eff0000 rwxp     dev pci_mem
-            3eff0000         3eff0000    10000 rwxp     dev pci_io
-           fc0000000         40000000   84e000 rwxp  normal kernel
-          4010000000       4010000000 10000000 rwxp     dev pci_cfg
-    ffff80000a000000          a000000      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000200          a000200      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000400          a000400      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000600          a000600      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000800          a000800      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000a00          a000a00      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000c00          a000c00      200 rwxp  normal virtio_mmio_cfg
-    ffff80000a000e00          a000e00      200 rwxp  normal virtio_mmio_cfg
-    ffff80004084e000         4084e000 7f7b2000 rwxp  normal main
-    ffff90004084e000         4084e000 7f7b2000 rwxp  normal page
-    ffffa0004084e000         4084e000 7f7b2000 rwxp  normal mempool
+       vaddr            paddr     size perm memattr name
+     8000000          8000000    10000 rwxp     dev gic_dist
+     8010000          8010000    10000 rwxp     dev gic_cpu
+     9000000          9000000     1000 rwxp     dev pl011
+     9010000          9010000     1000 rwxp     dev pl031
+    10000000         10000000 2eff0000 rwxp     dev pci_mem
+    3eff0000         3eff0000    10000 rwxp     dev pci_io
+   fc0000000         40000000   7de000 rwxp  normal kernel
+  4010000000       4010000000 10000000 rwxp     dev pci_cfg
+40000a000000          a000000      200 rwxp  normal virtio_mmio_cfg
+40000a000200          a000200      200 rwxp  normal virtio_mmio_cfg
+40000a000400          a000400      200 rwxp  normal virtio_mmio_cfg
+40000a000600          a000600      200 rwxp  normal virtio_mmio_cfg
+40000a000800          a000800      200 rwxp  normal virtio_mmio_cfg
+40000a000a00          a000a00      200 rwxp  normal virtio_mmio_cfg
+40000a000c00          a000c00      200 rwxp  normal virtio_mmio_cfg
+40000a000e00          a000e00      200 rwxp  normal virtio_mmio_cfg
+4000407de000         407de000 7f822000 rwxp  normal main
+5000407de000         407de000 7f822000 rwxp  normal page
+6000407de000         407de000 7f822000 rwxp  normal mempool
 ```
 
 ###  Non-Linear (example)
+All the non-linear mappings fall within `0x000000000000 : 0x400000000000` minus any collisions with the devices memory linear mappings.
 ```
 (gdb) osv mmap
 0x0000000000000000 0x0000000000000000 [0.0 kB]         flags=none     perm=none
