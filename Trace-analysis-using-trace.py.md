@@ -153,22 +153,47 @@ trace list -bl
 
 # Symbol resolution
 
-The backtrace which is associated with trace samples contains only raw addresses. The script is using `addr2line` to resolve these symbols. For that to work it needs to have an object file with debug information. By default it uses `build/release/loader.elf` for that. You can change the default by passing `-d` or `--debug`, in which case it uses `build/debug/loader.elf`. You can also point it to arbitrary object file using `-e` or `--exe` option. You can disable symbol resolution by passing `-x` or `--no-resolve` in which case only raw addresses are displayed.
+The backtrace which is associated with trace samples contains only raw addresses. The script is using `addr2line` to resolve these symbols. For that to work it needs to have an object file with debug information. By default, it uses `build/release/loader.elf` for that. You can change the default by passing `-d` or `--debug`, in which case it uses `build/debug/loader.elf`. You can also point it to an arbitrary object file using `-e` or `--exe` option. You can disable symbol resolution by passing `-x` or `--no-resolve` in which case only raw addresses are displayed.
 
-The user should ensure that correct object is used. There could be no sign, other than suspicious symbol chain in the trace, that the wrong object file was used for symbol resolution.
+The user should ensure that the correct object is used. There could be no sign, other than a suspicious symbol chain in the trace, that the wrong object file was used for symbol resolution.
 
-By default only function name is displayed. More information can be added using these options, any combination is allowed:
+By default, only the function name is displayed. More information can be added using these options, any combination is allowed:
 * `-L`, `--show-line-number`, eg: `log:320`
 * `-A`, `--show-address`, eg: `log @ 0x2032e3`
 * `-F`, `--show-file-name`, eg: `log /home/tgrabiec/src/osv/include/osv/trace.hh`
 
 Applying all of the above (`-LAF`) will yield `log /home/tgrabiec/src/osv/include/osv/trace.hh:320 @ 0x2032e3`
 
+Unless explicitly instructed, the `trace.py` is not able to resolve any application symbols as it simply does not know what ELF objects were loaded. In order to make stack traces display the names of the application symbols we have to make sure that the **applications objects are still loaded** by OSv when `gdb` connects to extract the stack traces and write the corresponding symbols file - `tracefile.symbols` - when calling `trace.py extract`. This is actually the case when capturing trace data when an app is simply still running on OSv (any type of server-type app). If on another hand the app completes before OSv shutdown and all objects are unloaded, one has to start OSv with the extra option `-w` (wait for debugger) to allow connecting to OSv from debugger and setting a breakpoint at `core/app.cc:220` which is the point where all app ELF objects are loaded and forcing resolution of application symbols with `osv syms`:
+```
+(gdb) conn
+(gdb) hbr core/app.cc:220
+(gdb) c
+(gdb) osv syms
+(gdb) c
+```
+
+In order to make `trace.py` use the symbols file one has to use the `-S` option like so:
+```
+./scripts/trace.py prof -FLS
+```
+
+and see stack traces look this:
+```
+0x100000119277 /usr/lib/golang/src/runtime/mheap.go 1950 runtime.newMarkBits
+0x100000114a04 /usr/lib/golang/src/runtime/mgcsweep.go 471 runtime.(*mspan).sweep
+0x10000010824a /usr/lib/golang/src/runtime/mcentral.go 214 runtime.(*mcentral).uncacheSpan
+0x100000107c3b /usr/lib/golang/src/runtime/mcache.go 276 runtime.(*mcache).releaseAll
+0x40351825 core/mempool.cc 356 memory::pool::free(void*)
+0x402403b6 ./bsd/sys/sys/mbuf.h 609 m_freem
+0x40388884 /usr/include/c++/11/bits/std_mutex.h 228 epoll_file::wait(epoll_event*, int, int)
+```
+
 Symbol resolution options can be used with all commands which display backtrace.
 
 # Timed tracepoints
 
-Tracepoints only carry information about a point in time a particular place in code was reached. However we can use a pair of trace samples to calculate the amount of time it took to execute the code between them. By convention the ending sample has the name starting with the name of entry sample and ending with either `_ret` or `_err`. The pair can be used to create a so called **timed trace**, which is basically the entry trace plus duration.
+Tracepoints only carry information about a point in time a particular place in code was reached. However, we can use a pair of trace samples to calculate the amount of time it took to execute the code between them. By convention, the ending sample has the name starting with the name of the entry sample and ending with either `_ret` or `_err`. The pair can be used to create a so-called **timed trace**, which is basically the entry trace plus duration.
 
 You can print timed trace summary using `--timed` option of `summary` command:
 ```sh
@@ -261,7 +286,7 @@ Wait profile is using time spent in `sched::thread::wait()` to annotate the call
 
 **Example**
 
-First collect some traces by running OSv like this:
+First, collect some traces by running OSv like this:
 
 ```sh
 $ scripts/run.py -H --trace=vfs_pwritev* --trace=sched_wait* --trace-backtrace -e "tests/misc-fs-stress.so ff"
@@ -389,9 +414,9 @@ By default samples are presented in on tree. The tool allows to group samples by
 
 By default frames closer to the tracepoint call-site are closer to the root. We call this kind of profile callee-oriented, because callees are higher. It shows paths leading *to* tracepoint. 
 
-You can reverse the orientation by passing `-r` or `--caller-oriented`. In this case we will have the most-bottom frames in the root, its callees branching from them, and finally tracepoint call-sites in the leafs. This orientation is useful to show how bigger operations are composed. 
+You can reverse the orientation by passing `-r` or `--caller-oriented`. In this case, we will have the most bottom frames in the root, its callees branching from them, and finally tracepoint call-sites in the leaves. This orientation is useful to show how bigger operations are composed. 
 
-NOTE: be careful with caller-oriented profiles. If the maximum backtrace length used during collecting of trace is too low it may not cover bottom-most frames (`thread_main()`) for some samples. As a result traces which would otherwise end up in a single root will be spread across multiple 1st-level nodes.
+NOTE: be careful with caller-oriented profiles. If the maximum backtrace length used during the collecting of trace is too low it may not cover bottom-most frames (`thread_main()`) for some samples. As a result, traces that would otherwise end up in a single root will be spread across multiple 1st-level nodes.
 
 Example of memory_malloc hit profile, caller oriented:
 ```text
@@ -426,7 +451,7 @@ $ trace prof -r
 
 **Function rooting**
 
-Some times you want to focus on particular function. For example, I would like to know the paths leading to memory allocation which are coming from `dsl_pool_sync()`. There's an option which allows that: `--function`. If that option is used with `--caller-oriented`, it will show callees of that function. Otherwise it will show the callers.
+Sometimes you want to focus on a particular function. For example, I would like to know the paths leading to memory allocation which are coming from `dsl_pool_sync()`. There's an option that allows that: `--function`. If that option is used with `--caller-oriented`, it will show callees of that function. Otherwise, it will show the callers.
 
 Example (caller oriented, showing callees of `dsl_pool_sync`):
 ```text
