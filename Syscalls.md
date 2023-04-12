@@ -5,7 +5,7 @@ Some applications like Golang or statically linked applications (see [this](http
 
 Unlike Linux, where `libc` functions like `mmap()` delegate to the corresponding system calls (`SYS_mmap` in the example above), in OSv the opposite happens. Just like in Linux, OSv implements the `SYSCALL` and `SVC` instructions for `x86_64` and `aarch64` respectively (see `syscall_entry` in `arch/x64/entry.S` and `handle_system_call` in `arch/aarch64/entry.S`). This tricky low-level assembly code (~50 instructions) switches to a dedicated system call stack, saves all necessary registers, and delegates to `syscall_wrapper()` and eventually `syscall()` functions implemented in C++ in `linux.cc`. Finally, the `syscall()` function has a `case` statement that calls the relevant `libc` function implemented by OSv.
 
-Sometimes there is no `libc` function `syscall()` that can directly invoke by a simple preprocessor statement like below:
+Sometimes there is no `libc` function that `syscall()` can directly invoke by a simple preprocessor statement like below:
 ```c
 SYSCALL2(listen, int, int);
 ```
