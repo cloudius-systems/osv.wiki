@@ -106,15 +106,14 @@ In order for all apps to be tested following tools need to be installed:
 # Environment Variables
 Following environment variables can be used to customize running the tests:
 * `OSV_KERNEL` - the path of the `kernel.elf` used to run the tests apps on
-* `TESTER` - name of the tester app used to stress test http apps: `ab` (default) or `wrk`
+* `TESTER` - the name of the tester app used to stress test http apps: `ab` (default) or `wrk`
 * `TESTER_CONCURRENCY` - number of concurrent requests used when stress-testing http apps
 * `TESTER_COUNT` - number of requests made by `ab`
-* `TESTER_DURATION` - duration of stress test run in seconds if `TESTER` is `wrk`
+* `TESTER_DURATION` - duration of a stress test run in seconds if `TESTER` is `wrk`
 * `TESTER_THREADS` - number of worker threads if `TESTER` is `wrk`
-* `OSV_FC_NIC` - name of the physical NIC to be used when setting up firecracker networking (see this [wiki page](https://github.com/cloudius-systems/osv/wiki/Running-OSv-on-Firecracker#networking))
+* `OSV_FC_NIC` - the name of the physical NIC to be used when setting up firecracker networking (see this [wiki page](https://github.com/cloudius-systems/osv/wiki/Running-OSv-on-Firecracker#networking))
 * `YCSB_HOME` - location of the YCSB testing project directory used to stress tests redis and keydb
 
 # To Improve
-- Currently running MySQL test requires `sudo` to setup vhost networking and asks for a password in the middle of running the tests. It would be nice to use TAP device instead (could re-use one used by firecracker) and have it setup and checked before running the test.
 - Ffmpeg tests do not work on firecracker on Fedora (DNS resolution fails as some firewall rules are not configured correctly).
 - It would be nice to modify the main scripts to check for all prerequisites (tools, networking) ahead of time. 
