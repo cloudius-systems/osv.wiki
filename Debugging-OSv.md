@@ -643,7 +643,10 @@ Note that the detector requires a lot of memory, so you may need to start a larg
 You can use 'perf kvm' for profiling:
 
 <pre>
-perf kvm --guestvmlinux=build/release/loader.elf top
+perf kvm --guest --guestkallsyms=build/last/osv.kallsyms top -e "cycles:ppp" -p $(pgrep qemu-system)
+
+perf kvm --guest --guestkallsyms=build/last/osv.kallsyms record -e "cycles:ppp" -p $(pgrep qemu-system) -v
+perf kvm --guest --guestkallsyms=build/last/osv.kallsyms report --stdio
 </pre>
 
 You can also use a timer-based sampling profiler described [here](https://github.com/cloudius-systems/osv/wiki/Trace-analysis-using-trace.py#cpu-sampler).
