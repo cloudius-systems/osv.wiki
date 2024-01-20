@@ -20,6 +20,7 @@
 
 ## Various finer-level improvements
 * Optimize futex - see https://github.com/cloudius-systems/osv/issues/853
+* Add some spinning to `mutex_lock` - see #28 (there is already some patch by Nadav on the mailing list) 
 * [#28](https://github.com/cloudius-systems/osv/issues/28) - Optimize atomic operations on UP (single-VCPU)
 * [#1016](https://github.com/cloudius-systems/osv/issues/1016) - Add support for smb2/3 (samba) file system T
    * There is already a [patch sent to the list](https://groups.google.com/d/msg/osv-dev/QToC22-QHiA/ejSOMGe7BwAJ)
@@ -28,7 +29,6 @@
 * Fix networking bugs
    * https://github.com/cloudius-systems/osv/issues/420
    * https://github.com/cloudius-systems/osv/issues/454
-* 
 * Optimize memory allocator to better deal with "small" amount of memory - https://github.com/cloudius-systems/osv/issues/1013
 * Improve XEN support
    * https://github.com/cloudius-systems/osv/issues/498
