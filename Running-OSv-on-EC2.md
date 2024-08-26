@@ -1,30 +1,26 @@
 ### EC2 modes of operation ###
-Since it is based on Xen, EC2 has two modes of operation: Paravirtualization (PV), and Hardware assisted Virtualization (HVM). PV is a work in progress, and actually [quite exciting to work with](https://github.com/cloudius-systems/osv) but it currently cannot boot. You are welcome to help by [Forking us on github](https://github.com/cloudius-systems/osv). Here, we will tell you how to run HVM images.
+These days EC2 instance types fall into two categories - old XEN-based like `t2.*` and new KVM-based (aka "Nitro") like `t3.*`. OSv can run on both XEN and KVM-based instances. OSv can not be deployed to [ARM-based EC2 instances like Graviton](https://github.com/cloudius-systems/osv/issues/1295).
+#### KVM
+The KVM-based Nitro EC2 instances require [NVMe block device driver](https://github.com/cloudius-systems/osv/commit/707bf67228885789276246f87724160f59389ec3) and [ENA networking driver](https://github.com/cloudius-systems/osv/pull/1283) which OSv implements.
+#### XEN
+The old XEN-based EC2 has two modes of operation: Paravirtualization (PV), and Hardware-assisted Virtualization (HVM). PV is a work in progress, and actually [quite exciting to work with](https://github.com/cloudius-systems/osv) but it currently cannot boot. You are welcome to help by [Forking us on github](https://github.com/cloudius-systems/osv). 
 
-### Preparation of HVM Images ###
-However possible to run native Linux HVM images, it is a lot easier to adapt Microsoft Windows images, which is what we do. You can build your own custom OSv image and upload it into EC2, merely replacing the disk of a Windows VM with an OSv disk. Instructions on how to do this will be available soon.
+### Deploying to AWS ###
+Regardless of the EC2 type, the same OSv image can be deployed to both using the script `deploy_to_aws.sh` like so:
 
-### OSv AMIs ###
-For direct links to latest OSv AMI list: [[Latest-EC2-AMI-list]]
+```
+./scripts/build fs=rofs image=golang-pie-httpserver,httpserver-monitoring-api fs_size_mb=128
 
-For other versions, go to [EC2](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#LaunchInstanceWizard:), click the Community AMIs tab, and look for OSv.
-Choose your favorite OSv Virtual Appliance and version. 
+./scripts/deploy_to_aws.sh vpc-xyz subnet-abc OSv-57-golang-http-api-rofs-kvm t3.nano #New KVM/Nitro instance
 
-1. launch an AMI 
-1. Select instance type
-1. Proceed (Next) to set Configure Instance Details.
-1. Proceed (Next) to set Add Storage.
-1. Proceed (Next) to set Tag Instance. 
-1. Proceed (Next) to set Security Group. **Make sure to enable SSH on port 22.**
-1. click Review and Launch.
-1. click Launch.
-1. create a new key-pair or use an existing one
+./scripts/deploy_to_aws.sh vpc-xyz subnet-abc OSv-57-golang-http-api-rofs-xen t2.nano #Old Xen instance
+```
 
-*You are good to go!*
+The script uploads the latest built image as a snapshot, registers it as a new AMI, and creates a single EC2 instance using a simple cloud formation stack.
 
-* Launch your instance 
-* Click "Instances" to watch the new OSv instance status: Once it move to state "running" you can connect to it.
-* Copy the public DNS name available on the instance dashboard.
+Finally, it waits for stack completion and prints the public DNS name of the created instance.
+
+For small images like in the examples, the whole process takes less than 2-5 minutes (depending on connectivity speed to AWS).
 
 ### Managing a running instance
 
@@ -38,15 +34,3 @@ OSv provides two management tools that utilize OSv Rest API:
 You can secure remote management of an instance by: [configuring SSL via cloud init](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#in-the-cloud).
 * Connecting to a secured OSv instance Dashboard requires additional [browser configuration](https://github.com/cloudius-systems/osv/wiki/Configuring-SSL#configuring-client-side)
 * Connecting to a secured OSv via CLI over HTTPS requires additional [params](https://github.com/cloudius-systems/osv/wiki/Command-Line-Interface-(CLI)#connecting-to-osv-using-host-cli-over-https)
-   
-
-## Creating your own Image ##
-To upload your own image, use the release-ec2.sh script found under the scripts directory. For the different options call
-```
-scripts/release-ec2.sh --help
-```
-
-Note that only raw image format is supported on EC2. so make sure to compile with
-```
-make img_format=raw
-```
