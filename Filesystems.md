@@ -12,6 +12,8 @@ In order to build an image with a specific type of filesystem, you need to speci
 ```
 # RamFS
 # RoFS
+# Ext
+The ext2/3/4 filesystem support was added in the form of a shared pluggable module [libext](https://github.com/cloudius-systems/osv/tree/master/modules/libext) on top of the [lwext4](https://github.com/gkostka/lwext4) library. For more details on how to build images with ext support and have OSv mount a secondary disk with the ext filesystem, please read this [readme](https://github.com/cloudius-systems/osv/tree/master/modules/libext#building-image-with-ext4-support).
 # ZFS
 The ZFS code has been based on the FreeBSD implementation as of circa 2014 and since adapted to work in OSv. The ZFS is a sophisticated filesystem that traces its roots in Solaris and you can find some resources about it on this [Wiki page](https://github.com/cloudius-systems/osv/wiki/ZFS). The majority of the ZFS code can be found under the subtree `bsd/sys/cddl/`. The ZFS filesystem driver has been fairly recently extracted from the kernel as a separate shared library `libsolaris.so` which is dynamically loaded during boot time from a different filesystem (most likely BootFS or RoFS) before ZFS filesystem can be mounted.
 
