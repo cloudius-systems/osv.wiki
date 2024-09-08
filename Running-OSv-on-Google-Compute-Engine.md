@@ -1,47 +1,53 @@
-##### Step 1: Create a GCE project
-Create GCE project on Google's web console:
+##### Step 1: Use a default GCE project or Create a new one
 
 https://cloud.google.com/console
 
-##### Step 2: Download and Install SDK
+##### Step 2: Download, Install and Init SDK
 https://cloud.google.com/sdk/
 
-##### Step 3: Download or generate OSv GCE image
-Download the image from our [website](http://osv.io/downloads/)
+```
+wget https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-linux-x86_64.tar.gz
+tar xfx ./google-cloud-cli-linux-x86_64.tar.gz 
+./google-cloud-sdk/install.sh
 
-To generate your own:
+gcloud init
 ```
-$ cd src/osv
-$ make image=default
-$ scripts/gen-gce-tarball.sh
+
+##### Step 3: Create an OSv image to deploy to GCE
+
 ```
-##### Step 4: Login to GCE
+$ cd osv
+$ ./scripts/build image=golang-pie-httpserver,httpserver-monitoring-api
 ```
-$ gcloud auth login
+##### Step 4: Set the project id and zone id
 ```
-##### Step 5: Set the project id for the following cmd
+$ gcloud config set project <YOUR_PROJECT_ID>
+$ gcloud config set compute/zone <YOUR_ZONE> #for example us-east1-c
 ```
-$ gcloud config set project $project_id
+##### Step 5: Deploy the OSv image as a new GCE instance
 ```
-##### Step 6: Upload disk tarball to Google Cloud Storage
+./scripts/deploy_to_gce.sh create <OSV-IMAGES-FOLDER> <OSV-INSTANCE-NAME>
 ```
-$gsutil mb gs://$buckets_name
-$gsutil cp build/release/osv.tar.gz gs://$buckets_name/osv.tar.gz
+
+The script `deploy_to_gce.sh` does the following:
+- creates an image tarball of the last built OSv image
+- copies the image tarball to the Google storage folder specified by `<OSV-IMAGES-FOLDER>`
+- creates a GCE instance image of the tarball in GCS
+- creates and starts a new GCE instance of the image created above
+- creates firewall rules to allow networking traffic on ports 8000 and 9000
+
+Also, the script takes a third optional parameter: the instance type. The default one is `f1-micro`.
+
+##### Step 6: Describe the image
 ```
-where ```$buckets_name``` is your own unique bucket name
-##### Step 7: Create an image which can be used to start instance
+$ ./scripts/deploy_to_gce.sh describe <OSV-IMAGES-FOLDER> <OSV-INSTANCE-NAME>
 ```
-$ gcutil addimage osv gs://$buckets_name/osv.tar.gz
+##### Step 7: Test the image
 ```
-##### Step 8: Start a new instance
+$ curl http://<PUBLIC_IP>:8000/os/dmesg
+$ curl http://<PUBLIC_IP>:9000/
 ```
-$ gcutil addinstance --image=osv  --machine_type=f1-micro  --zone=us-central1-a  $instance_name
+##### Step 8: Optionally delete the GCE instance and all related artifacts
 ```
-##### Step 9: Get serial output or ssh into your OSv instance
-```
-$ gcutil getserialportoutput $instance_name 
-```
-or
-```
-$ gcutil ssh $instance_name
+$ ./scripts/deploy_to_gce.sh delete <OSV-IMAGES-FOLDER> <OSV-INSTANCE-NAME>
 ```
