@@ -9,14 +9,19 @@ The key methods:
 * `std::shared_ptr<object>`**`get_library`**`(std::string name, ..)` - the main method called by `osv::application` constructor and `libc/dlfcn.cc:dlopen()` to instantiate an `elf::object` representing newly loaded ELF. The method delegates the key part of the ELF loading logic to `program::load_object(..)` (see next below), then builds a static TLS template if present by calling `init_static_tls()` on the new `object` and finally invokes the `DT_INIT`/`DT_INIT_ARRAY` functions by delegating to `program::init_library()`.
 * `std::shared_ptr<elf::object>`**`load_object`**`(std::string name, ..)` - locates an ELF file on the filesystem, creates an instance of `elf::object` to represent it, and finally orchestrates new ELF initialization logic by invoking a number of key `object` methods on it - `load_segments()`, `process_headers()`, `load_needed()`, `relocate()` and `fix_permissions()`. For example, the `load_segments()` memory-maps all `PT_LOAD` segments into memory, the `load_needed()` finds and loads all dependant child objects per `DT_NEEDED`, and the `relocate()` processes all relocations. Please note that even though the new object is a member of `_modules_rcu`, it is _**NOT visible**_ yet from symbol-lookup perspective at this point.
 * `void`**`init_library`**`(int argc, char** argv)` - invokes `DT_INIT`/`DT_INIT_ARRAY` functions on the ELF object and its dependant children in the correct order and eventually makes the new object _**visible**_ for symbol lookup (please see `object::lookup_symbol(const char* name,..)`). The `init_library()` is typically invoked later (delayed) to run on the new application thread to make sure that the init functions have access to the app thread-local variables if needed.
-* `symbol_module`**`lookup`**`(const char* name)` - iterates over all objects returned by `program::modules_list program::modules_get()` and calls `object::lookup_symbol(name)` for each to finally return a `symbol_module` tuple for the **first found** occurrence. The `modules_list` holds a list of `elf::object`s maintained in search-priority order and managed as a RCU (Read-Copy-Update)[] structure.  
+* `symbol_module`**`lookup`**`(const char* name)` - iterates over all objects returned by `program::modules_list program::modules_get()` and calls `object::lookup_symbol(name)` for each to finally return a `symbol_module` tuple for the **first found** occurrence. The `modules_list` holds a list of `elf::object`s maintained in search-priority order and managed as an RCU (Read-Copy-Update)[] structure.  
 
 ## [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458)
 Represents an ELF object and implements logic to load an ELF file into memory and process its headers and relocations.
 
-The key methods used during an app and it libraries loading are:
+The key methods used during loading an app and its libraries:
 * `void`**`load_segments()`** - memory-maps all `PT_LOAD` segments of the ELF file into memory
-* `void`**`load_needed()`** - loads dependant ELF objects specified in DT_NEEDED and delegates to `program::load_object()`
+* `void`**`process_headers()`** - processes all headers after loading the ELF file (its PT_LOAD segments) into memory - see above
+  - the important `_ehdr` of type [`Elf64_Ehdr`](https://github.com/cloudius-systems/osv/blob/82fe3a2c678b7e7a5bb12f636863e1026decea1c/include/osv/elf.hh#L90-L105) is located at the base (`_base`) of the ELF in memory
+  - iterates over the entries of type `Elf64_Phdr` (program header) of the array `_phdrs` and,
+  - depending on the type of the header (`p_type`) - `PT_DYNAMIC`, `PT_INTERP`, `PT_TLS`, `PT_GNU_EH_FRAME` among others - it identifies addresses of some important data structures describing ELF:
+    - `_dynamic_table` - pointer to the dynamic table (see the `dynamic_*()` and `_dynamic_*()` functions 
+    - TLS segment location and size in file and location in memory 
 * `void`**`relocate()`** - the top method that processes all relocations - _references to those variables or functions that may be defined in the same object (self) or a different one_ - by calling:
   - `relocate_pltgot()`,
   - `relocate_rela()`,
@@ -41,23 +46,27 @@ The key methods used during an app and it libraries loading are:
   - the aarch64 relocations include:
     - regular variables: `R_AARCH64_NONE`, `R_AARCH64_NONE2`, `R_AARCH64_ABS64`, `R_AARCH64_COPY`, `R_AARCH64_GLOB_DAT`, `R_AARCH64_JUMP_SLOT`, `R_AARCH64_RELATIVE`, `R_AARCH64_IRELATIVE`, and
     - TLS relocations - `R_AARCH64_TLS_TPREL64`
+* `void`**`load_needed()`** - loads dependant ELF objects specified in DT_NEEDED and delegates to `program::load_object()`
+
 
 Other methods used:
 * `bool`**`arch_init_reloc_dyn`**`(struct init_table *t, u32 type, u32 sym, void *addr, void *base, Elf64_Sxword addend)` - used solely to relocate symbols in OSv kernel ELF and is indirectly called by loader `premain()` function
-* `T* `**`object::dynamic_ptr`**`(unsigned tag)` - returns locations of various entries in the ELF dynamic table; the `_dynamic_table` address is  like:
-  - `DT_SYMTAB`
-  - `DT_STRTAB`
-  - `DT_HASH`
-  - `DT_GNU_HASH`
-  - `DT_RELA`
-  - `DT_RELR`
-  - `DT_JMPREL`
-  - `DT_PLTGOT`
-  - `DT_INIT`
-  - `DT_INIT_ARRAY`
-  - `DT_FINI`
-  - `DT_FINI_ARRAY`
-  - `DT_VERSYM`
+* `T* `**`object::dynamic_ptr`**`(unsigned tag)` - returns locations of various entries in the ELF dynamic table; the `_dynamic_table` address is identified by `process_headers()` and the table holds various entries of type `Elf64_Dyn` with fields:
+  -  depending on `d_tag` the `d_val` specifies the value OR `d_ptr` specifies the pointer
+  - `d_tag` specifies the type:
+    - `DT_SYMTAB` - the dynamic symbol table
+    - `DT_STRTAB` - the dynamic string tabl
+    - `DT_HASH` - the symbol hash table
+    - `DT_GNU_HASH`
+    - `DT_RELA` - relocation table with Elf64_Rela entries
+    - `DT_RELR`
+    - `DT_JMPREL`
+    - `DT_PLTGOT` - the linkage table
+    - `DT_INIT` - the initialization function
+    - `DT_INIT_ARRAY`
+    - `DT_FINI` - the termination function
+    - `DT_FINI_ARRAY`
+    - `DT_VERSYM`
 * `void*`**`resolve_pltgot`**`(unsigned index)`
   - finds relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and,
   - finds the symbol by calling `object::symbol()` and,
@@ -75,6 +84,8 @@ Other methods used:
    * `Elf64_Sym* object::lookup_symbol_gnu(const char* name)` - uses GNU hashmap
 
 ## [`elf::file`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L460-L472)
+* `void load_elf_header()`
+* `void load_program_headers()`
 ## [`elf::memory_image`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L474-L492)
 ## [`elf::symbol_module`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L483-L492)
 ## [`osv::app_registry`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/app.hh#L57-L72)
