@@ -14,26 +14,45 @@ The key methods:
 ## [`elf::object`](https://github.com/cloudius-systems/osv/blob/cccc7d4035f8c81e263340df1ba4c5db305714a1/include/osv/elf.hh#L332-L458)
 Represents an ELF object and implements logic to load an ELF file into memory and process its headers and relocations.
 
-The key methods are:
+The key methods used during an app and it libraries loading are:
 * `void`**`load_segments()`** - memory-maps all `PT_LOAD` segments of the ELF file into memory
 * `void`**`load_needed()`** - loads dependant ELF objects specified in DT_NEEDED and delegates to `program::load_object()`
-* `void`**`relocate()`** - the top method that processes the ELF object relocations by calling `relocate_rela()` and `relocate_pltgot()`; _the relocations of function or variable symbols are in other words references to those variables or functions that may be defined in the same object (self) or a different one_
-* `void`**`relocate_rela()`** - iterates over the table of relocation entries per `DT_RELA` and calls `arch_relocate_rela()` for each `Elf64_Rela*` and passes its relocation type (`p->r_info & 0xffffffff`), index in the symbol table of the object being relocated (`p->r_info >> 32`), address of the relocation (`_base + p->r_offset`: where to write the relocation value to) and addend (`p->r_addend`) 
-* `bool`**`arch_relocate_rela`**`(u32 type, u32 sym, void *addr, Elf64_Sxword addend)` - based on the relocation type (`type` argument) determines the relocation value (symbol relocated address or object module index or `st_value` (?) for TLS) and writes it to the relocation address (`addr` argument):
-  * `R_X86_64_COPY` - calls `object::symbol_other(sym)` to find symbol in other objects
-  * `R_X86_64_64` - calls `object::symbol(sym, true)` to find the symbol in all objects (see below) and calculates the value as `symbol.relocated_addr() + addend`
-  * `R_X86_64_RELATIVE` - calculates the value as `_base + addend`
-  * `R_X86_64_JUMP_SLOT`, `R_X86_64_GLOB_DAT` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates the value as `symbol.relocated_addr()`
-  * `R_X86_64_DTPMOD64` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and calculates value as the module index of the object where the symbol was found in; for `STN_UNDEF` uses index of `this` object
-  * `R_X86_64_DTPOFF64` - (TLS) ???
-  * `R_X86_64_TPOFF64` - (TLS)???
-* `void`**`relocate_pltgot()`** - called from `object:relocate()` to process the PLT (Procedure Linkage Table) relocations mostly for functions; it iterates over entries in `DT_JMPREL` and either calls **`object::arch_relocate_jump_slot()`** if `bind_now` or sets the jump slots to resolve lazily later (`PLT_GOT`)
-* `bool`**`arch_relocate_jump_slot`**`(u32 sym, void *addr, Elf64_Sxword addend, bool ignore_missing)` - calls `object::symbol(sym, true)` to find symbol in all objects (see below) and writes `symbol.relocated_addr()` to the relocation jump slot address (`addr` argument)  
-* `void*`**`resolve_pltgot`**`(unsigned index)` - finds relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and finds symbol by calling `object::symbol()` and calls **`object::arch_relocate_jump_slot()`** to write the symbol`s relocated address
-* `symbol_module`**`symbol`**`(unsigned idx, bool ignore_missing)` - entry point to symbol lookup; accepts symbol index, finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) and searches for a symbol **by name** in all objects programs knows about by calling **`program::lookup(name)`**; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns; returns `symbol_module` that is a tuple of the object the symbol resides and the symbol definition (`Elf64_Sym *`); called by following methods during relocation phase:
-  * `arch_relocate_rela()`
-  * `arch_relocate_jump_slot()`
-  * `resolve_pltgot()`
+* `void`**`relocate()`** - the top method that processes all relocations - _references to those variables or functions that may be defined in the same object (self) or a different one_ - by calling:
+  - `relocate_pltgot()`,
+  - `relocate_rela()`,
+  - `relocate_relr()`
+* `void`**`relocate_pltgot()`** - processes mostly the function relocations found in the PLT (Procedure Linkage Table); iterates over entries in `DT_JMPREL` and either:
+  - calls `object::symbol(sym, true)` to find the symbol and `object::arch_relocate_jump_slot()` if `bind_now`
+  - sets the jump slots to resolve lazily later (`PLT_GOT`) or
+  - calls `object::arch_relocate_tls_desc()` otherwise
+* `bool`**`arch_relocate_jump_slot`**`(u32 sym, void *addr, Elf64_Sxword addend, bool ignore_missing)` writes `symbol.relocated_addr()` to the relocation jump slot address (the `addr` argument)
+* `void`**`arch_relocate_tls_desc`**`(u32 sym, void *addr, Elf64_Sxword addend)` - processes so called TLS descriptor relocations:
+  - in essence, it setups function calls - `__tlsdesc_static` or `__tlsdesc_dynamic` - to access thread-local variables in an arch-specific way
+* `void`**`relocate_rela()`** - processes mostly variable relocations: iterates over the table of relocation entries per `DT_RELA` and calls `arch_relocate_rela()` for each `Elf64_Rela*` and passes:
+  - its relocation type (`p->r_info & 0xffffffff`),
+  - index in the symbol table of the object being relocated (`p->r_info >> 32`),
+  - address of the relocation (`_base + p->r_offset`: where to write the relocation value to) and
+  - addend (`p->r_addend`) 
+* `bool`**`arch_relocate_rela`**`(u32 type, u32 sym, void *addr, Elf64_Sxword addend)` - based on the relocation type (`type` argument) determines the relocation value (symbol relocated address or object module index or `st_value` for TLS) and writes it to the relocation address (`addr` argument)
+  - the exact implementation and types of the relocation processed are very arch-specific. In many cases, it calls `object::symbol(unsigned idx, bool ignore_missing = false)` or `object::symbol_other(unsigned idx)`
+  - the x64 relocations include:
+    - regular variables: `R_X86_64_NONE`, `R_X86_64_COPY`, `R_X86_64_64`, `R_X86_64_RELATIVE`, `R_X86_64_IRELATIVE`, `R_X86_64_JUMP_SLOT`, `R_X86_64_GLOB_DAT`, and
+    - TLS relocations - `R_X86_64_DTPMOD64`, `R_X86_64_DTPOFF64`, `R_X86_64_TPOFF64`
+
+Other methods used:
+* `bool`**`arch_init_reloc_dyn`**`(struct init_table *t, u32 type, u32 sym, void *addr, void *base, Elf64_Sxword addend)` - used solely to relocate symbols in OSv kernel ELF and is indirectly called by loader `premain()` function
+* `void*`**`resolve_pltgot`**`(unsigned index)`
+  - finds relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and,
+  - finds the symbol by calling `object::symbol()` and,
+  - calls **`object::arch_relocate_jump_slot()`** to write the symbol`s relocated address
+* `symbol_module`**`symbol`**`(unsigned idx, bool ignore_missing)` - entry point to the **symbol lookup logic**:
+  - finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) using the passed-in index (`idx`) and,
+  - searches for a symbol **by name** in all objects the programs knows about by calling **`program::lookup(name)`**; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns,
+  - returns the `symbol_module` which is a tuple of the object the symbol resides in and the symbol definition (`Elf64_Sym *`);
+  - called by following methods during the relocation phase:
+    * `arch_relocate_rela()`
+    * `arch_relocate_jump_slot()`
+    * `resolve_pltgot()`
 * `Elf64_Sym*`**`lookup_symbol`**`(const char* name)` - looks up symbol by name by delegating to either `lookup_symbol_old` or `lookup_symbol_gnu`; bails out if object not visible (during construction)
    * `Elf64_Sym* object::lookup_symbol_old(const char* name)` - ???
    * `Elf64_Sym* object::lookup_symbol_gnu(const char* name)` - uses GNU hashmap
