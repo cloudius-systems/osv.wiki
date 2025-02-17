@@ -7,7 +7,7 @@ Represents the dynamic linker's view of the running program. Typically there is 
 
 The key methods:
 * `std::shared_ptr<object>`**`get_library`**`(std::string name, ..)` - the main method called by `osv::application` constructor and `libc/dlfcn.cc:dlopen()` to instantiate an `elf::object` representing newly loaded ELF. The method delegates the key part of the ELF loading logic to `program::load_object(..)` (see next below), then builds a static TLS template if present by calling `init_static_tls()` on the new `object` and finally invokes the `DT_INIT`/`DT_INIT_ARRAY` functions by delegating to `program::init_library()`.
-* `std::shared_ptr<elf::object>`**`load_object`**`(std::string name, ..)` - locates an ELF file on the filesystem, creates an instance of `elf::object` to represent it and finally orchestrates new ELF initialization logic by invoking a number of key `object` methods on it - `load_segments()`, `process_headers()`, `load_needed()`, `relocate()` and `fix_permissions()`. For example, the `load_segments()` memory-maps all `PT_LOAD` segments into memory, the `load_needed()` finds and loads all dependant child objects per `DT_NEEDED`, and the `relocate()` processes all relocations. Please note that even though the new object is a member of `_modules_rcu`, it is _**NOT visible**_ yet from symbol-lookup perspective at this point.
+* `std::shared_ptr<elf::object>`**`load_object`**`(std::string name, ..)` - locates an ELF file on the filesystem, creates an instance of `elf::object` to represent it, and finally orchestrates new ELF initialization logic by invoking a number of key `object` methods on it - `load_segments()`, `process_headers()`, `load_needed()`, `relocate()` and `fix_permissions()`. For example, the `load_segments()` memory-maps all `PT_LOAD` segments into memory, the `load_needed()` finds and loads all dependant child objects per `DT_NEEDED`, and the `relocate()` processes all relocations. Please note that even though the new object is a member of `_modules_rcu`, it is _**NOT visible**_ yet from symbol-lookup perspective at this point.
 * `void`**`init_library`**`(int argc, char** argv)` - invokes `DT_INIT`/`DT_INIT_ARRAY` functions on the ELF object and its dependant children in the correct order and eventually makes the new object _**visible**_ for symbol lookup (please see `object::lookup_symbol(const char* name,..)`). The `init_library()` is typically invoked later (delayed) to run on the new application thread to make sure that the init functions have access to the app thread-local variables if needed.
 * `symbol_module`**`lookup`**`(const char* name)` - iterates over all objects returned by `program::modules_list program::modules_get()` and calls `object::lookup_symbol(name)` for each to finally return a `symbol_module` tuple for the **first found** occurrence. The `modules_list` holds a list of `elf::object`s maintained in search-priority order and managed as a RCU (Read-Copy-Update)[] structure.  
 
@@ -38,15 +38,32 @@ The key methods used during an app and it libraries loading are:
   - the x64 relocations include:
     - regular variables: `R_X86_64_NONE`, `R_X86_64_COPY`, `R_X86_64_64`, `R_X86_64_RELATIVE`, `R_X86_64_IRELATIVE`, `R_X86_64_JUMP_SLOT`, `R_X86_64_GLOB_DAT`, and
     - TLS relocations - `R_X86_64_DTPMOD64`, `R_X86_64_DTPOFF64`, `R_X86_64_TPOFF64`
+  - the aarch64 relocations include:
+    - regular variables: `R_AARCH64_NONE`, `R_AARCH64_NONE2`, `R_AARCH64_ABS64`, `R_AARCH64_COPY`, `R_AARCH64_GLOB_DAT`, `R_AARCH64_JUMP_SLOT`, `R_AARCH64_RELATIVE`, `R_AARCH64_IRELATIVE`, and
+    - TLS relocations - `R_AARCH64_TLS_TPREL64`
 
 Other methods used:
 * `bool`**`arch_init_reloc_dyn`**`(struct init_table *t, u32 type, u32 sym, void *addr, void *base, Elf64_Sxword addend)` - used solely to relocate symbols in OSv kernel ELF and is indirectly called by loader `premain()` function
+* `T* `**`object::dynamic_ptr`**`(unsigned tag)` - returns locations of various entries in the ELF dynamic table; the `_dynamic_table` address is  like:
+  - `DT_SYMTAB`
+  - `DT_STRTAB`
+  - `DT_HASH`
+  - `DT_GNU_HASH`
+  - `DT_RELA`
+  - `DT_RELR`
+  - `DT_JMPREL`
+  - `DT_PLTGOT`
+  - `DT_INIT`
+  - `DT_INIT_ARRAY`
+  - `DT_FINI`
+  - `DT_FINI_ARRAY`
+  - `DT_VERSYM`
 * `void*`**`resolve_pltgot`**`(unsigned index)`
   - finds relocation info under `dynamic_ptr<Elf64_Rela>(DT_JMPREL)` and symbol index and,
   - finds the symbol by calling `object::symbol()` and,
   - calls **`object::arch_relocate_jump_slot()`** to write the symbol`s relocated address
 * `symbol_module`**`symbol`**`(unsigned idx, bool ignore_missing)` - entry point to the **symbol lookup logic**:
-  - finds its name in the object symbols table (`dynamic_ptr<Elf64_Sym>(DT_SYMTAB)`) using the passed-in index (`idx`) and,
+  - finds its name in the object symbols table (`DT_SYMTAB`) using the passed-in index (`idx`) and,
   - searches for a symbol **by name** in all objects the programs knows about by calling **`program::lookup(name)`**; if symbol not found it aborts if `ignore_missing` is `false` otherwise just warns,
   - returns the `symbol_module` which is a tuple of the object the symbol resides in and the symbol definition (`Elf64_Sym *`);
   - called by following methods during the relocation phase:
