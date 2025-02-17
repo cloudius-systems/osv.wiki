@@ -53,11 +53,17 @@ The main program (kernel?) gets instantiated by `elf::create_main_program()` cal
 `application::new_program()` instantiates new program for new ELF namespace with new base address.
  
 # TLS (Thread Local Storage)
-Thread local storage (TLS) is a mechanism that allows applications and shared libraries to use variables stored in memory area specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations and provide certain functions like `__tls_get_addr` among other things.
+Thread local storage (TLS) is a mechanism that allows applications and shared libraries to use variables stored in a memory area specific to a given thread. These include variables marked with `__thread` and C++ `thread_local` modifiers. For TLS variables to work correctly, the OSv dynamic linker needs to recognize TLS segments in an ELF file, construct static TLS blocks in memory, process relevant relocations (aka references to those variables), and provide certain functions like `__tls_get_addr` among other things. There are many aspects of making TLS work - where the variable is defined, who accesses it, and when. For example, a TLS variable may be:
+- defined in OSv kernel, an app executable or shared library, 
+- referenced by the same ELF object code (self) or another one,
+- referenced by a relocation or dynamically via `dlsym()`
+- located in an ELF loaded because of `DT_NEEDED` or by `dlopen()`
 
 Before we delve into what OSv dynamic linker does to support TLS, it is important to understand two different formats of static TLS block layout - so-called *Variant I* and *Variant II* - and 4 different models of accessing TLS variables: *local-exec*, *initial-exec*, *general-dynamic* and *local-dynamic*.
 
-Static TLS block is an area of memory allocated for each thread independently, intended to store thread-local variables and built from a *template* derived when loading the main application and its dependant libraries. The template, in essence, specifies the total size of the TLS block, the offsets in it for each ELF object including OSv kernel, and any initial values for the TLS variables in those objects. The static TLS does not _change_ once the thread is created and running; that is why it is called "static" after all. In *Variant I* (used in AArch64 port) the data is laid out from left-to-right (local-exec for PIEs, kernel followed with other objects). In *Variant II* (used in X86_64 port) the data is laid out from right-to-left which is exactly opposite to *Variant I*.
+Static TLS block is an area of memory allocated for each thread independently, intended to store thread-local variables and built from a *template* derived when loading the main application and its dependant libraries. The template, in essence, specifies the total size of the TLS block, the offsets in it for each ELF object including the OSv kernel, and any initial values for the TLS variables in those objects. The static TLS does not _change_ once the thread is created and running; that is why it is called "static" after all. Bear in mind that the kernel threads' static TLS block will only be large enough just for kernel TLS variables, but the application threads' TLS block will be larger to accommodate both the kernel and the application and its libraries variables. The **static** also means that the offsets to the variables in the static block from so-called thread register (`FS` on x64 and `TPIDR_EL0/1` on aarch64) are constant.
+
+In *Variant I* (used in AArch64 port) the data is laid out from **left to right** (local-exec for PIEs, kernel followed with other objects). In *Variant II* (used in X86_64 port) the data is laid out from **right to left** which is exactly opposite to *Variant I*.
 - Variant I
 ```
     // (1) - TLS memory area layout with app as shared library
@@ -82,6 +88,8 @@ Static TLS block is an area of memory allocated for each thread independently, i
     //       |SO_3 |SO_2 |KERNEL        | EXE  |
     //       |-----|-----|--------------|------|
 ``` 
+The dynamic TLS means that the memory where TLS variables live (typically in `dlopen`-ed library) is allocated dynamically after the application starts and is NOT part of the static TLS block. It also means that offsets to the thread register will NOT be constant. Therefore the `_tls_get_addr()` or dynamic TLS descriptors are used to accommodate access to those variables. The dynamic TLS access is also therefore slower than the static one.
+
 ## Flow
 The role of the dynamic linker with respect to TLS handling is to connect the "dots" which at a high-level can be divided into 4 phases:
 - processing TLS program header to detect the size and other specifics of TLS data,
