@@ -8,8 +8,11 @@ A queue at the given index `c` is typically populated by the `sched::wakeup_impl
 
 The incoming wakup queues are consumed by the [`cpu::handle_incoming_wakeups()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L521C6-L559) method that iterates over all cpu queues to [enqueue](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L561-L565) the **waking** threads onto this cpu `runqueue` (see below). The threads placed on the cpu `runqueue` are changed from **waking** to **queued**. In the rare case when the dequeued thread is the current running one, its state is changed to **running** and skips runqueue. The `handle_incoming_wakeups()` is called by the _idle_ thread (see the [`do_idle()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L470-L496)), `reschedule_from_interrupt()` and [`thread::yield()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871C6-L901).
 
-In summary, the `incoming_wakeups` queues serve as an intermediary step for threads between **waiting** and **queued**, and `handle_incoming_wakeups()` processes those queues to populate the given cpu's runqueue.
+In summary, the `incoming_wakeups` queues serve as an intermediary step for threads between **waiting** and **queued**, and `handle_incoming_wakeups()` processes those queues to populate the given cpu's `runqueue`.
 # Runqueue
+Unlike the incoming wakeup queues, each cpu holds a single `runqueue`. The `runqueue` is implemented using the boost' [red-black tree](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L984C13-L984C19) and holds a list of threads in the state of **queued** enqueued by the `handle_incoming_wakeups()` (see above) and destined to run next to this cpu. The threads are ordered by [priority and runtime](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L972-L982) as described in the thread scheduler chapter of the OSv paper (also see the [definitions](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L270-L371) of `runtime` and `realtime`).
+
+The threads are dequeued from the `runqueue` mainly by the `reschedule_from_interrupt()` if it determines to switch the current running thread. The other consumers are the [load balancer](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L795-L845) thread and the [`thread::pin()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L642-L748) used to _pin_ a thread to a given cpu. In the load-balancing case, the same thread is enqueued onto a `runqueue` of another cpu. In other words, it gets _migrated_ between the current and other cpu as part of load balancing. The pinning case is way more complicated.
 # Timers
 # Idle thread
 # Rescheduling
@@ -19,4 +22,5 @@ In summary, the `incoming_wakeups` queues serve as an intermediary step for thre
 # Waiting
 # Waking
 # Load balancing
+# Pinning
 # Real-time scheduling
