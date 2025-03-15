@@ -1,0 +1,3 @@
+This page explains the basic mechanics of the OSv thread scheduler in terms of what happens in which parts of the code. Before reading this page, one should familiarize oneself with the "The Thread Scheduler" section of [the OSv Usenix paper](https://www.usenix.org/system/files/conference/atc14/atc14-paper-kivity.pdf).
+# Introduction
+The core part of the scheduler implementation is the [`reschedule_from_interrupt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L245-L427).
