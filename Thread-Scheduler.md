@@ -48,7 +48,7 @@ Now that we better understand the handling of the incoming wakeups, runqueue, an
 - if the thread `p` is **running** (most common case), it determines if `p` [should continue to run or get switched out](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L288-L334);
   - the `p` will continue running if:
     - the `runqueue` is empty (the `preemption_timer` is cancelled then), or
-    - the _realtime_ priority of `p` [is higher than the priority`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L301) of the thread `t at the head of the `runqueue`, or
+    - the _realtime_ priority of `p` [is higher than the priority](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L301) of the thread `t` at the head of the `runqueue`, or
     - the _runtime_ of `p` is less than the _runtime_ of thread `t` at the head of the `runqueue` (the `preemption_timer` is cancelled and optionally set for delta between runtimes of `p` and `t`), or
     - the _realtime_ priority of `p` is higher than the priority of thread `t` and we were called from `yield()` - the 2 above where for the opposite case,
   - otherwise the `p` gets changed to **queued** and added back the `runqueue` if not called from `yield()`
@@ -56,7 +56,7 @@ Now that we better understand the handling of the incoming wakeups, runqueue, an
 - if we are still here (`p` should stop running), the [next thread `n` is selected to run](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L355-L360) - it is simply the one at the head of the `runqueue`; the `n` is dequeued from the `runqueue`,
 - the next thread `n` [is changed to **running**](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L375-L376),
 - if `n` is not a realtime thread, the `preemption_timer` is set to preempt the `n` [accordingly](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L384-L397) depending if it is called from `yield()` or not,
-- finally, the new thread `n` is **switched to** and from this moment new thread `n` is running.
+- finally, the new thread `n` is **switched to** and from this moment new thread `n` is **running**.
 ## Preemption
 ### Preemption lock
 ## Voluntary switch
