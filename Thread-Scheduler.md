@@ -49,7 +49,7 @@ Now that we better understand the handling of the incoming wakeups, runqueue, an
   - the `p` will continue running if:
     - the `runqueue` is empty (the `preemption_timer` is cancelled then), or
     - the _realtime_ priority of `p` [is higher than the priority](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L301) of the thread `t` at the head of the `runqueue`, or
-    - the _runtime_ of `p` is less than the _runtime_ of thread `t` at the head of the `runqueue` (the `preemption_timer` is cancelled and optionally set for delta between runtimes of `p` and `t`), or
+    - the _runtime_ of `p` is less than the _runtime_ of thread `t` at the head of the `runqueue` (the `preemption_timer` is cancelled then and optionally set for delta between runtimes of `p` and `t`), or
     - the _realtime_ priority of `p` is higher than the priority of thread `t` and we were called from `yield()` - the 2 above where for the opposite case,
   - otherwise the `p` gets changed to **queued** and added back the `runqueue` if not called from `yield()`
 - if the `p` is NOT **running** already, it still gets switched out but is NOT added to the `runqueue`
