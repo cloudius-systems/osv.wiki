@@ -60,12 +60,12 @@ Now that we better understand the handling of the incoming wakeups, runqueue, an
   - switching to a new thread involves switching regular stack, exception and interrupt one if applicable (on x86_64 only), thread pointer register and finally the instruction pointer itself (it is the same for all threads); this can be more or less tricky depending on the architecture - on x86_64 the switching is implemented by the method [thread::switch_to()](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/arch-switch.hh#L91-L134) with some inlined assembly; on arm64 it is all implemented [in assembly](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/sched.S#L6-L93) to have full control of what registers are used.
 
 The `cpu::reschedule_from_interrupt()` is most of the time called indirectly from these 2 wrapper functions, which do it a little bit differently and are used in different scenarios:
-- [`preempt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1171-L1183) - used when exception is taken (involuntary case),
-- [`cpu::schedule()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L231-L243) in most other voluntary cases.
+- [`preempt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1171-L1183) - when exception is taken (the involuntary case),
+- [`cpu::schedule()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L231-L243) - in most other voluntary cases.
 
 The `cpu::reschedule_from_interrupt()` is also called by:
-- [`thread::pin(cpu *target_cpu)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L589-L639) when pinning the thread to a cpu,
-- [`thread::yield()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871-L901)
+- [`thread::pin(cpu *target_cpu)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L589-L639) - when pinning the thread to a cpu,
+- [`thread::yield()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871-L901) - when thread yields itself.
 ## Preemption
 ### Preemption lock
 ## Voluntary switch
