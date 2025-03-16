@@ -69,6 +69,12 @@ The `cpu::reschedule_from_interrupt()` is also called by:
 - [`thread::pin(cpu *target_cpu)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L589-L639) - when pinning the thread to a cpu,
 - [`thread::yield()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871-L901) - when thread yields itself.
 ## Preemption
+Involuntary or uncontrolled way to reschedule the current thread when taking an exception (interrupt being a special case):
+- `preemption_timer` exception
+- other timer exception
+- non-timer exception
+  - synchronous page fault
+Called from the generic interrupt handler - on [aarch64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/exceptions.cc#L178) and [x86_64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/exceptions.cc#L266).
 ### Preemption lock
 ## Voluntary switch
 # Waiting
