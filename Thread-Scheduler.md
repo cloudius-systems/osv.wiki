@@ -74,6 +74,7 @@ Involuntary or uncontrolled way to reschedule the current thread when taking an 
 - other timer exception
 - non-timer exception
   - synchronous page fault
+
 Called from the generic interrupt handler - on [aarch64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/exceptions.cc#L178) and [x86_64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/exceptions.cc#L266).
 ### Preemption lock
 ## Voluntary switch
