@@ -6,7 +6,7 @@ The term voluntary or involuntary may be misleading as one may expect a thread t
 
 The state machine of the thread scheduler is described [here](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L782-L809).
 # Incoming wakeups
-Each [sched::cpu](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L992-L1056) holds an array of incoming wakeup queues - `incoming_wakeups`. The length of the `incoming_wakeups` array is equal to the [number of cpus](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/smp.cc#L217), and each entry of the `incoming_wakeup_queue` type is a lock-less single-producer single-consumer queue ([spsc](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/lockless-queue.hh#L22)) that holds a list of threads in the **waking** state to be woken up on this cpu.
+Each [sched::cpu](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L992-L1056) holds an array of incoming wakeup queues - `incoming_wakeups`. The length of the `incoming_wakeups` array is equal to the [number of cpus](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/smp.cc#L217) sourcing wake-ups, and each entry of the `incoming_wakeup_queue` type is a lock-less single-producer single-consumer queue ([spsc](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/lockless-queue.hh#L22)) that holds a list of threads in the **waking** state to be woken up on this cpu.
 
 A queue at the given index `c` is typically populated by the `sched::wakeup_impl()` executed on the same or different originating cpu `c` when [waking a thread](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1329) `t`. Before a thread `t` is _woken up_ and appended to its cpu's incoming wakeup queue, it changes its typical state of **waiting** (or **sending_lock**) to the one of **waking**.
 
@@ -71,12 +71,19 @@ The `cpu::reschedule_from_interrupt()` is also called by:
 
 _Mention realtime scheduler work in progress._
 ## Preemption
-Preemption is an involuntary or uncontrolled way to reschedule the current thread when handling an interrupt. Types of interrupts include those triggered by the CPU timers (`preemption_timer` and others), inter-processor ones (so-called IPIs) and others signaled by devices.
+Preemption is an involuntary or uncontrolled way to reschedule the current thread which happens only when handling an interrupt. Types of interrupts include those triggered by the CPU timers (`preemption_timer` and others), inter-processor ones (so-called IPIs) and others signaled by devices.
 
 The generic interrupt handler - the [aarch64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/exceptions.cc#L178) and [x86_64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/exceptions.cc#L266) version calls a specific interrupt handler routine first and afterward executes the [`preempt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1171-L1183) function. For device interrupt handler it is common to wake another thread to delegate the work.
 ### Preemption lock
 Please note that the `preempt()` function will only `reschedule_from_interrupt()` if the current thread is **preemptable**, otherwise it sets the `needs_reschedule` to true. The idle thread is an example of the one that can never be preempted. Other threads can temporarily disable preemption by using the [`preempt_lock`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/preempt-lock.hh#L13). The `preempt_lock` is a cheap way to provide thread safety for variables accessed by single cpu, because a thread in a `preempt_lock` critical section even if interrupted will resume back where it left. The `sched::preempt_enable()` called when unlocking the `preempt_lock` invokes `cpu::schedule()` if `needs_reschedule` is set and interrupts are enabled.
 ## Voluntary switch
+The voluntary or controller rescheduling happens mostly when a given thread needs to _wait_:
+- for some time to pass, or
+- for a condition to occur, or
+- trying to acquire a mutex in the contended case
+In all cases above the `cpu::schedule` is called. 
+
+The voluntary re-scheduling is also executed by the scheduler explicitly when [completing](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1455-L1520), [pinning](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L589-L639), or [yielding](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871-L901) a thread.
 # Waiting
 # Waking
 # Load balancing
