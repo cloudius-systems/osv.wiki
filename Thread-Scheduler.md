@@ -101,11 +101,17 @@ The `thread::prepare_wait()` and `thread::stop_wait()` are used by the [`wait_gu
 
 Waiting for some time to pass (aka _sleeping_) is implemented by [`thread::sleep()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1474-L1488) and [`thread::sleep_impl()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1623-L1626) which in essence involves setting a timer for a specified duration and then waiting for the timer interrupt - `wait_until([&] { return t.expired(); })`.
 # Waking
+The **waiting** threads are either woken by interrupt (especially the "sleeping" ones but also the "worker" threads used to implement device drivers) or by another thread explicitly calling some version of `thread::wake*()`. The `thread::do_wake_with()` and most `thread::wake*` and  methods call the underlying [thread::wake_impl()](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1310-L1341):
+- [`thread::wake()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1343-L1354)
+- [`thread::wake_with_irq_disabled()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1356-L1364)
+- [`thread::wake_lock()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1366C14-L1397)
+- [`thread_handle::wake()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1628-L1643)
+- [`thread_handle::wake_from_kernel_or_with_irq_disabled()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1645C6-L1656)
 - [`thread::do_wake_with(Action action, unsigned allowed_initial_states_mask)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1415-L1443)
+Following methods call `thread::do_wake_with()`:
 - [`thread::wake_with_irq_or_preemption_disabled(Action action)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1453-L1458)
 - [`thread::wake_with(Action action)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1460-L1472)
 - [`thread::wake_with_from_mutex(Action action)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1474-L1488)
-
 # Load balancing
 # Pinning
 # Real-time scheduling
