@@ -87,7 +87,7 @@ The voluntary re-scheduling is also executed by the scheduler explicitly when [c
 # Waiting
 Most threads when running reach a point many times in their lifetime when they need to pause to wait for some condition to occur or some time to pass. To accommodate it, in summary, the scheduler changes the **running** thread to **waiting**, registers it as waiting for a specified condition, switches out to another thread, and hopefully eventually switches it back in and makes it **running** again after the condition is met. It should also be obvious, that some other thread must wake the **waiting** thread. So most of the time waiting is followed by waking. Sometimes threads will stay **waiting** forever until they are terminated by design.
 
-The most common sequence of state transitions handled by the thread scheduler is this: **running** -> **waiting** -> **waking** -> **queued** -> **running**.
+The <ins>most common sequence of state transitions handled by the thread scheduler</ins> is this: **running** -> **waiting** -> **waking** -> **queued** -> **running**.
 
 The process of making a thread wait is pretty involved and there are many flavors of it. It involves following building blocks - [`thread::prepare_wait()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1253-L1267) which prepares to wait, [`thread::wait()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1422-L1427) which reschedules to next thread, and [`thread::stop_wait()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1429-L1449) which makes this thread running again.
 
