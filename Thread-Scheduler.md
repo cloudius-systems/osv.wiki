@@ -47,14 +47,14 @@ The [`cpu::reschedule_from_interrupt()`](https://github.com/cloudius-systems/osv
 Now that we better understand the handling of the incoming wakeups, runqueue, and cpu timers, it should be easier to appreciate what the `cpu::reschedule_from_interrupt()` does. In essence, it determines if the current thread `p` running on this CPU should switch to a new thread `n` or if `p` should continue running. In detail, it executes the  following steps in this order:
 - calls `handle_incoming_wakeups()` to add any **waking** threads to this cpu's `runqueue`,
 - does some [runtime accounting](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L270-L285) for the current **running** thread `p`,
-- if the thread `p` is **running** (most common case), it determines if `p` [should continue to run or get switched out](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L288-L334);
+- if the thread `p` is **running** (most likely involuntary case), it determines if `p` [should continue to run or get switched out](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L288-L334);
   - the `p` will continue running if:
     - the `runqueue` is empty (the `preemption_timer` is cancelled then), or
     - the _realtime_ priority of `p` [is higher than the priority](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L301) of the thread `t` at the head of the `runqueue`, or
     - the _runtime_ of `p` is less than the _runtime_ of thread `t` at the head of the `runqueue` (the `preemption_timer` is cancelled then and optionally set for delta between runtimes of `p` and `t`), or
     - the _realtime_ priority of `p` is higher than the priority of thread `t` and we were called from `yield()`; the 2 above apply when NOT called from `yield()`,
   - otherwise the `p` gets changed to **queued** and added back the `runqueue` if not called from `yield()`
-- if the `p` is NOT **running** already, it still gets switched out but is NOT added to the `runqueue`
+- if the `p` is NOT **running** (most likely **waiting**), it gets switched out but is NOT added to the `runqueue`
 - if we are still here (`p` should stop running), the [next thread `n` is selected to run](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L355-L360) - it is simply the one at the head of the `runqueue`; the `n` is dequeued from the `runqueue`,
 - the next thread `n` [is changed to](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L375-L376) **running**,
 - if `n` is not a realtime thread, the `preemption_timer` is set to preempt the `n` [accordingly](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L384-L397) depending if it is called from `yield()` or not,
