@@ -2,7 +2,7 @@ This page explains the basic mechanics of the OSv thread scheduler in terms of w
 # Introduction
 The core part of the scheduler implementation is the [`cpu::reschedule_from_interrupt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L245-L427). At a high level, this method determines if the current thread `p` running on this CPU should switch to a new thread `n` or if `p` should continue running. The key observation is that every kernel or application thread at some point will invoke `reschedule_from_interrupt()` either **involuntarily** (aka preemption) or **voluntarily** - waiting for some condition to occur, sleeping, or yielding. And this method would be called many times during the thread's lifetime from the moment it starts until it is terminated.
 
-Voluntary or involuntary term may be misleading as one may expect a thread to voluntarily give up running, which is only a case when **yielding**. The alternative nomenclature may call it **controlled** and **uncontrolled**, respectively - meaning the preemption when taking an exception is an uncontrolled re-scheduling, and in all other cases, it is controlled or synchronous one. However, in the remaining part of this page, we will use the terms voluntary and involuntary.
+The term voluntary or involuntary may be misleading as one may expect a thread to voluntarily give up running, which is only a case when **yielding**. The alternative nomenclature may call it **controlled** and **uncontrolled**, respectively - meaning the preemption when handling an interrupt is an uncontrolled re-scheduling, and in all other cases, it is a controlled or synchronous one. However, in the remaining part of this page, we will use the terms voluntary and involuntary.
 
 The state machine of the thread scheduler is described [here](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L782-L809).
 # Incoming wakeups
@@ -62,21 +62,20 @@ Now that we better understand the handling of the incoming wakeups, runqueue, an
   - switching to a new thread involves switching regular stack, exception and interrupt one if applicable (on x86_64 only), thread pointer register and finally the instruction pointer itself (it is the same for all threads); this can be more or less tricky depending on the architecture - on x86_64 the switching is implemented by the method [thread::switch_to()](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/arch-switch.hh#L91-L134) with some inlined assembly; on arm64 it is all implemented [in assembly](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/sched.S#L6-L93) to have full control of what registers are used.
 
 The `cpu::reschedule_from_interrupt()` is most of the time called indirectly from these 2 wrapper functions, which do it a little bit differently and are used in different scenarios:
-- [`preempt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1171-L1183) - when exception is taken (the involuntary case),
+- [`preempt()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1171-L1183) - when an interrupt is handled (the involuntary case),
 - [`cpu::schedule()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L231-L243) - in most other voluntary cases.
 
 The `cpu::reschedule_from_interrupt()` is also called by:
 - [`thread::pin(cpu *target_cpu)`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L589-L639) - when pinning the thread to a cpu,
 - [`thread::yield()`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871-L901) - when thread yields itself.
-## Preemption
-Involuntary or uncontrolled way to reschedule the current thread when taking an exception (interrupt being a special case):
-- `preemption_timer` exception
-- other timer exception
-- non-timer exception
-  - synchronous page fault
 
-Called from the generic interrupt handler - on [aarch64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/exceptions.cc#L178) and [x86_64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/exceptions.cc#L266).
+_Mention realtime scheduler work in progress._
+## Preemption
+Preemption is an involuntary or uncontrolled way to reschedule the current thread when handling an interrupt. Types of interrupts include those triggered by the CPU timers (`preemption_timer` and others), inter-processor ones (so-called IPIs) and others signaled by devices.
+
+The generic interrupt handler - the [aarch64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/aarch64/exceptions.cc#L178) and [x86_64](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/arch/x64/exceptions.cc#L266) version calls a specific interrupt handler routine first and afterward executes the `preempt()`(https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/sched.hh#L1171-L1183) function. For device interrupt handler it is common to wake another thread to delegate the work.
 ### Preemption lock
+Please note that the `preempt()` function will only `reschedule_from_interrupt()` if the current thread is **preemptable**. The idle thread is an example of the one that can never be preempted. Other threads can temporarily disable preemption by using the [`preempt_lock`](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/include/osv/preempt-lock.hh#L13). The `preempt_lock` is a cheap way to provide thread safety around variables accessed by single cpu, because a thread in a `preempt_lock` critical section even if interrupted will resume back where it left. The `sched::preempt_enable()` called when unlocking the `preempt_lock` ...
 ## Voluntary switch
 # Waiting
 # Waking
