@@ -81,6 +81,7 @@ The voluntary or controlled rescheduling happens mostly when a given thread `p` 
 - for some time to pass, or
 - for a condition to occur, or
 - trying to acquire a mutex in the contended case.
+
 In all cases above the `cpu::schedule()` is called to switch to another thread `n` while waiting for the condition to occur so that the original thread `p` can be resumed and switched back in.
 
 The voluntary re-scheduling is also executed by the scheduler explicitly when [completing](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L1455-L1520), [pinning](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L589-L639), or [yielding](https://github.com/cloudius-systems/osv/blob/2a8035a19395e64c1ba831dbca081bfd45c9b5b4/core/sched.cc#L871-L901) a thread.
