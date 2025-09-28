@@ -23,11 +23,15 @@ It is also worth noting that most malloc functions (except for `malloc_large`) e
 * 1024 < x <= 4096
 * x > 4096
 
-If we are in _SMP-enabled_ mode and the requested size is less or equal to 1024 bytes, the allocation is going to be delegated to [malloc pools](https://github.com/cloudius-systems/osv/blob/69ea10059c579ccdfbcd154c13a466e18fd81a38/core/mempool.cc#L176-L352). Malloc pools are setup per-CPU and dedicated to specific size range (2^(k-1) < x <=2^k where k is less or equal 10). The way `std_malloc()` handles <= 4K allocations directly impacts varying degrees of underlying physical memory utilization. For example,  any request above 1024 bytes will use the whole page and in the worst-case scenario waste 3K of physical memory. Similarly, malloc pool allocations in worst-case scenarios may waste up to half of the 2^k-1 segment size. 
+If we are in _SMP-enabled_ mode and the requested size is less than or equal to 1024 bytes, the allocation is going to be delegated to [malloc pools](https://github.com/cloudius-systems/osv/blob/69ea10059c579ccdfbcd154c13a466e18fd81a38/core/mempool.cc#L176-L352). Malloc pools are set up per-CPU and dedicated to a specific size range (2^(k-1) < x <=2^k where k is less than or equal to 10). The way `std_malloc()` handles <= 4K allocations directly impacts varying degrees of underlying physical memory utilization. For example,  any request above 1024 bytes will use the whole page and, in the worst-case scenario, waste 3K of physical memory. Similarly, malloc pool allocations in worst-case scenarios may waste up to half of the 2^k-1 segment size. 
 
-TODO: Describe how exactly pre-SMP and post-SMP memory allocation differs.
+TODO: Describe how exactly pre-SMP and post-SMP memory allocation differ.
 
 The `malloc_large/free_large()` functions draw/release memory directly from/to `free_page_ranges` in both pre-and post-SMP-enabled phases. 
+
+The drawing below illustrates how the `malloc()`, `mmu::map_anon()`, and `mmu::vm_fault()` interact with various parts of the memory management subsystem. Please note that the drawing only shows the interactions when the SMP is enabled.
+
+![Memory Allocation Diagram](https://github.com/cloudius-systems/osv/blob/master/documentation/Memory%20Allocation.drawio.svg)
 
 # Virtual Memory Mapping
 
